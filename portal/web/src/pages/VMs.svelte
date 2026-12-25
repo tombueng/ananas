@@ -10,6 +10,7 @@
   import { tv } from '../lib/texte-vmsnap.js';
   import SerielleKonsole from '../components/SerielleKonsole.svelte';
   import VncBildschirm from '../components/VncBildschirm.svelte';
+  import HaosAssistent from '../components/HaosAssistent.svelte';
   import { resource } from '../lib/resource.svelte.js';
   import { api } from '../lib/api.js';
   import { confirm } from '../lib/confirm.svelte.js';
@@ -24,6 +25,7 @@
   let snapOpen = $state(''); // name of the VM with the snapshot panel open
   let konsole = $state(''); // name of the VM with the serial console open
   let bildschirm = $state(''); // name of the VM with the screen open
+  let haosOffen = $state(false);
 
   const cockpit = $derived(vms.data?.cockpit_url ? expandHost(vms.data.cockpit_url) : '');
   function consoleUrl(v) {
@@ -65,6 +67,7 @@
 
 <div class="page">
   <PageHeader title={t('vm.title')} intro={t('vm.intro')}>
+    <button class="btn small" type="button" onclick={() => (haosOffen = true)}><Icon name="plus" size={15} />{tv('vh.title')}</button>
     {#if cockpit}
       <a class="btn small" href={cockpit} target="_blank" rel="noopener noreferrer"><Icon name="external" size={15} />{t('vm.openCockpit')}</a>
     {/if}
@@ -80,7 +83,8 @@
     </EmptyState>
   {:else if !vms.data.vms.length}
     <EmptyState icon="vms" title={t('vm.empty')} detail={t('vm.empty.d')}>
-      {#if cockpit}<a class="btn primary" href={cockpit} target="_blank" rel="noopener noreferrer">{t('vm.openCockpit')}</a>{/if}
+      <button class="btn primary" type="button" onclick={() => (haosOffen = true)}>{tv('vh.title')}</button>
+      {#if cockpit}<a class="btn" href={cockpit} target="_blank" rel="noopener noreferrer">{t('vm.openCockpit')}</a>{/if}
     </EmptyState>
   {:else}
     {#each vms.data.vms as v (v.name)}
@@ -138,6 +142,8 @@
     {/each}
   {/if}
 </div>
+
+<HaosAssistent bind:open={haosOffen} onstarted={() => setTimeout(() => vms.reload(), 3000)} />
 
 <style>
   .vm {

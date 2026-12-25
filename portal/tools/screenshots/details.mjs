@@ -18,8 +18,8 @@ const { chromium } = req(process.env.PLAYWRIGHT_CORE);
 
 // labels per language (taken from the UI texts)
 const L = {
-  de: { neu: 'Neuer Agent', tabs: { auth: 'Anmeldung', folders: 'Ordner', rights: 'Rechte', conn: 'Verbindungen', behav: 'Verhalten' }, start: 'Speichern und starten', install: 'Installieren', mehr: 'Mehr erfahren', close: 'Schließen' },
-  en: { neu: 'New agent', tabs: { auth: 'Sign-in', folders: 'Folders', rights: 'Rights', conn: 'Connections', behav: 'Behaviour' }, start: 'Save and start', install: 'Install', mehr: 'Read more', close: 'Close' },
+  de: { haos: 'Home-Assistant-VM anlegen', haosStart: 'Anlegen und starten', neu: 'Neuer Agent', tabs: { auth: 'Anmeldung', folders: 'Ordner', rights: 'Rechte', conn: 'Verbindungen', behav: 'Verhalten' }, start: 'Speichern und starten', install: 'Installieren', mehr: 'Mehr erfahren', close: 'Schließen' },
+  en: { haos: 'Create Home Assistant VM', haosStart: 'Create and start', neu: 'New agent', tabs: { auth: 'Sign-in', folders: 'Folders', rights: 'Rights', conn: 'Connections', behav: 'Behaviour' }, start: 'Save and start', install: 'Install', mehr: 'Read more', close: 'Close' },
 };
 
 let srv;
@@ -54,6 +54,13 @@ for (const lang of langs) for (const theme of themes) {
   await page.locator('input[type=password]').first().fill('admin');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(2500);
+
+  // vms: Home Assistant OS assistant, then its job
+  await page.goto(BASE + '/vms'); await page.waitForTimeout(2200); await closeOthers(page); await page.waitForTimeout(400);
+  if (await tryClick(page.getByRole('button', { name: l.haos }))) {
+    await shot('vm-haos');
+    if (await tryClick(page.getByRole('button', { name: l.haosStart }))) { await page.waitForTimeout(3500); await shot('vm-haos-laeuft'); await page.keyboard.press('Escape'); }
+  }
 
   // catalog: details of an app
   await page.goto(BASE + '/catalog'); await page.waitForTimeout(2200); await closeOthers(page); await page.waitForTimeout(400);

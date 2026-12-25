@@ -196,6 +196,8 @@ socket = "/var/run/docker.sock"
 uri = "qemu:///system"
 # Link to the Cockpit console. {host} is replaced by the host name in the browser.
 cockpit_url = "https://{host}:9090/machines"
+# Folder for the disks of VMs created by the portal (Home Assistant OS assistant).
+image_dir = "/var/lib/libvirt/images"
 
 [updates]
 # Run the apt simulation at most this often (minutes).

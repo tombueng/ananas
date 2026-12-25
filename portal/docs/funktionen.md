@@ -48,7 +48,7 @@ Apps unter eigenen Adressen mit Zertifikaten erreichbar machen, mit Zugriffsschu
 ![Gateway](bilder/de/dark/gateway.webp)
 
 ## Virtuelle Maschinen
-VMs (libvirt) anlegen, starten, Snapshots; z. B. Home Assistant OS.
+VMs (libvirt): starten, Snapshots, Klone und ein Assistent, der eine Home-Assistant-OS-VM aus dem offiziellen Abbild anlegt.
 
 ![Virtuelle Maschinen](bilder/de/dark/vms.webp)
 

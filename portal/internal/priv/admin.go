@@ -104,6 +104,8 @@ type Args struct {
 	Process *ProcessArgs `json:"process,omitempty"`
 	// VM snapshots and clones (vmsnap.go)
 	VMSnap *VMSnapArgs `json:"vm_snap,omitempty"`
+	// Home Assistant OS assistant (vmhaos.go)
+	HAOS *model.HAOSParams `json:"haos,omitempty"`
 	// automatic updates page (autoupdate.go)
 	AutoUpdate *AutoUpdateArgs `json:"auto_update,omitempty"`
 	// btrfs quotas (quotas.go)

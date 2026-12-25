@@ -21,9 +21,19 @@ Here you see the virtual machines (VMs) of the NAS, for example Home Assistant. 
 
 The portal asks before shutting down or restarting.
 
-## New VMs
+## Creating a Home Assistant VM
 
-Create new VMs in **Cockpit** under *Virtual machines*. They show up here automatically.
+**Create Home Assistant VM** (top of the page) downloads the official Home Assistant OS image from GitHub, creates a VM from it and starts it. You choose the name, memory, processor cores and the network bridge; the VM gets its own address in that network. Nothing on your disks changes except the new image file.
+
+![Create Home Assistant VM](../bilder/en/dark/detail-vm-haos.webp)
+
+It runs as a job with a log: download (the checksum is compared when GitHub publishes one), unpack, create the VM, start it. If a step fails the portal removes what is half done. After the start Home Assistant needs a few minutes for its first setup; then open it on port 8123 of the VM's address. The VM starts with the NAS.
+
+Requirements: an amd64 machine with KVM (`/dev/kvm`), `libvirt`, `xz`, UEFI firmware (`ovmf`), a network bridge (see Network) and about 8 GB free in the image folder (`vms.image_dir`). The dialog says what is missing.
+
+## Other VMs
+
+Create other VMs in **Cockpit** under *Virtual machines*. They show up here automatically.
 
 ## When libvirt is not reachable
 

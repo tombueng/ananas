@@ -199,6 +199,7 @@ Die Tabelle zeigt **102 Apps**. Portal-SSO: 16 automatisch, 19 von Hand, 67 nein
 | Memos (`memos`) | Haushalt | 256 | von Hand | amd64, arm64 | nein | Dump | ja | 5230 | Note Station |
 | Paperless-ngx (`paperless-ngx`) | Haushalt | 1536 | ja (automatisch) | amd64, arm64 | nein | Dump, Ausschluss | ja | 8000 | – |
 | Radicale (`radicale`) | Haushalt | 64 | nein | amd64, arm64 | nein | – | ja | 5232 | – |
+| Immich (`immich`) | Medien | 4096 | nein (manuell) | amd64, arm64 | nein | Dump, Ausschluss | ja | 2285 | – |
 | Tandoor Recipes (`tandoor`) | Haushalt | 768 | ja (automatisch) | amd64, arm64 | nein | Dump, Ausschluss | ja | 8109 | – |
 | Trilium Next (`trilium`) | Haushalt | 512 | von Hand | amd64, arm64 | nein | Dump | ja | 8095 | Note Station |
 | Vikunja (`vikunja`) | Haushalt | 256 | ja (automatisch) | amd64, arm64 | nein | Dump | ja | 3456 | – |

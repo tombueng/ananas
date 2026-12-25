@@ -81,6 +81,7 @@ Kommandozeile überschreibt: `--http`, `--https` (`off` schaltet HTTPS ab), `--s
 | `[docker]` | `socket` | `/var/run/docker.sock` | Docker-Engine-Socket |
 | `[vms]` | `uri` | `qemu:///system` | libvirt-URI für `virsh` und `virt-clone`; die Schalter der VM-Snapshots liegen in `<helper.state_dir>/vm-snapshots.json` ([VM-Snapshots](../admin/vm-snapshots.md)) |
 | | `cockpit_url` | `https://{host}:9090/machines` | Link zur Cockpit-Konsole; `{host}` = Hostname aus der Adresszeile |
+| | `image_dir` | `/var/lib/libvirt/images` | Ordner für die Platten von VMs, die das Portal anlegt (Home-Assistant-Assistent) |
 | `[updates]` | `cache_minutes` | `30` | apt-Simulation höchstens so oft (1–1440) |
 | | `unattended_log` | `/var/log/unattended-upgrades/unattended-upgrades.log` | Protokoll der automatischen Updates |
 | | `unattended_conf` | `/etc/apt/apt.conf.d/53ananas-neustart` | enthält `Automatic-Reboot-Time` (änderbar im Portal) |

@@ -1,0 +1,62 @@
+# Immich – Fotos und Videos (AGPL-3.0), https://immich.app
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  immich:
+    image: ghcr.io/immich-app/immich-server:v3.4.3
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:2283"
+    environment:
+      TZ: ${TZ}
+      DB_HOSTNAME: database
+      DB_USERNAME: immich
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE_NAME: immich
+      REDIS_HOSTNAME: redis
+    volumes:
+      - ./library:/data
+    depends_on:
+      database:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    mem_limit: 1536m
+
+  machine-learning:
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      MACHINE_LEARNING_MODEL_TTL: "300"
+      MACHINE_LEARNING_WORKERS: "1"
+    volumes:
+      - ./model-cache:/cache
+    mem_limit: 2048m
+
+  redis:
+    image: valkey/valkey:9
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      retries: 12
+    mem_limit: 128m
+
+  database:
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: immich
+      POSTGRES_DB: immich
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    volumes:
+      - ./db:/var/lib/postgresql/data
+    shm_size: 128mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U immich -d immich"]
+      interval: 10s
+      retries: 12
+    mem_limit: 512m

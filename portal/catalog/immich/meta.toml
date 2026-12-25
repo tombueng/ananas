@@ -1,0 +1,45 @@
+id = "immich"
+name = "Immich"
+description = "Fotos und Videos vom Handy sichern, durchsuchen und mit Gesichtserkennung ordnen."
+description_en = "Back up photos and videos from your phone, search them and sort them with face recognition."
+long_description = """Immich ist eine Foto- und Videoverwaltung für die eigene NAS. Die Apps für Android und iPhone laden Aufnahmen automatisch hoch; im Browser gibt es Zeitleiste, Karte, Alben, Teilen per Link und eine Suche nach Inhalt, Ort, Personen und Datum. Gesichter und Motive werden auf der NAS erkannt; nichts verlässt das Gerät.
+
+Funktionen: automatische Sicherung vom Handy, Zeitleiste und Karte, Alben mit Freigabe, Gesichtserkennung, Smart-Suche nach Beschreibung („Strand im Sommer“), Videos mit Umwandlung, Papierkorb, mehrere Benutzer mit eigenen Fotos, externe Bibliotheken (vorhandene Fotoordner nur lesend einbinden).
+
+Hinweise: Vier Container (Anwendung, Bilderkennung, PostgreSQL mit Vektorerweiterung, Valkey), zusammen etwa 4 GB RAM; die Erkennung belastet nach dem ersten Einlesen großer Sammlungen den Prozessor lange. Empfohlen sind 8 GB RAM. Die Daten liegen im Unterordner library, die Datenbank in db. Beim ersten Aufruf das Administratorkonto anlegen. Die Handy-App braucht eine Adresse, die auch unterwegs erreichbar ist (VPN oder Gateway)."""
+long_description_en = """Immich manages photos and videos on your own NAS. The Android and iPhone apps upload new shots automatically; in the browser there are a timeline, a map, albums, sharing by link and a search by content, place, people and date. Faces and subjects are recognised on the NAS; nothing leaves the device.
+
+Features: automatic backup from the phone, timeline and map, albums with sharing, face recognition, smart search by description ("beach in summer"), videos with transcoding, trash, several users with their own photos, external libraries (mount existing photo folders read-only).
+
+Notes: four containers (application, image recognition, PostgreSQL with a vector extension, Valkey), about 4 GB of RAM together; after the first import of a large collection the recognition keeps the processor busy for a long time. 8 GB of RAM are recommended. The data is in the library subfolder, the database in db. Create the administrator account on the first visit. The phone app needs an address that also works away from home (VPN or gateway)."""
+category = "Medien"
+image = "ghcr.io/immich-app/immich-server:v3.4.3"
+license = "AGPL-3.0-only"
+homepage = "https://immich.app"
+web_port = 2285
+web_scheme = "http"
+memory_mb = 4096
+arch = ["amd64", "arm64"]
+ports = ["2285/tcp"]
+folders = ["library", "db", "model-cache"]
+notice = "Beim ersten Aufruf das Administratorkonto anlegen. Braucht etwa 4 GB RAM (empfohlen: 8 GB). Läuft nicht auf 32-Bit-ARM."
+notice_en = "Create the administrator account on the first visit. Needs about 4 GB of RAM (8 GB recommended). Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "DB_PASSWORD"
+generate = "password"
+
+[customization]
+sso = "manual"
+no_sso = "Immich kann OAuth (OpenID Connect) unter Administration > Einstellungen > Anmeldung; die Einrichtung geschieht nicht automatisch (Aussteller, Client-ID und Geheimnis eines Portal-Clients eintragen); es gilt die lokale Anmeldung."
+no_sso_en = "Immich supports OAuth (OpenID Connect) under Administration > Settings > Authentication; set-up is not automatic (enter the issuer, client ID and secret of a portal client); local sign-in applies."
+
+[backup]
+dump_service = "database"
+dump_command = "pg_dumpall --clean --if-exists --username=\"$POSTGRES_USER\""
+dump_file = "immich.sql"
+exclude = ["model-cache/", "library/thumbs/", "library/encoded-video/"]

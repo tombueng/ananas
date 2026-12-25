@@ -48,7 +48,7 @@ Make apps reachable under their own addresses with certificates and access prote
 ![Gateway](bilder/en/dark/gateway.webp)
 
 ## Virtual machines
-VMs (libvirt): create, start, snapshots; for example Home Assistant OS.
+VMs (libvirt): start, snapshots, clones, and an assistant that creates a Home Assistant OS VM from the official image.
 
 ![Virtual machines](bilder/en/dark/vms.webp)
 

@@ -25,9 +25,19 @@ Vor dem Herunterfahren und Neustarten fragt das Portal nach.
 
 *Snapshots…* unter einer VM legt Snapshots einer ausgeschalteten VM an, löscht sie und klont die VM. Wiederherstellen zeigt nur die Befehle. Optional macht das Portal vor *Herunterfahren* und *Neustart* automatisch einen Snapshot. Einzelheiten: [VM-Snapshots und Klone](../admin/vm-snapshots.md).
 
-## Neue VMs
+## Home-Assistant-VM anlegen
 
-Neue VMs legst du in **Cockpit** unter *Virtuelle Maschinen* an. Sie erscheinen danach automatisch hier.
+**Home-Assistant-VM anlegen** (oben auf der Seite) lädt das offizielle Home-Assistant-OS-Abbild von GitHub, legt daraus eine VM an und startet sie. Du wählst Name, Arbeitsspeicher, Prozessorkerne und die Netzwerkbrücke; die VM bekommt in diesem Netz eine eigene Adresse. Auf deinen Datenträgern ändert sich nur die neue Abbilddatei.
+
+![Home-Assistant-VM anlegen](../bilder/de/dark/detail-vm-haos.webp)
+
+Der Ablauf läuft als Auftrag mit Protokoll: herunterladen (die Prüfsumme wird verglichen, wenn GitHub eine nennt), entpacken, VM anlegen, starten. Schlägt ein Schritt fehl, räumt das Portal das Halbfertige weg. Nach dem Start braucht Home Assistant einige Minuten für die erste Einrichtung; danach erreichst du es auf Port 8123 der Adresse der VM. Die VM startet mit dem NAS.
+
+Voraussetzungen: ein amd64-Gerät mit KVM (`/dev/kvm`), `libvirt`, `xz`, UEFI-Firmware (`ovmf`), eine Netzwerkbrücke (siehe Netzwerk) und etwa 8 GB freier Platz im Abbildordner (`vms.image_dir`). Was fehlt, nennt der Dialog.
+
+## Andere VMs
+
+Andere VMs legst du in **Cockpit** unter *Virtuelle Maschinen* an. Sie erscheinen danach automatisch hier.
 
 ## Wenn libvirt nicht erreichbar ist
 

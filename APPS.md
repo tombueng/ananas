@@ -1,6 +1,6 @@
 # Supported apps
 
-104 ready-made apps come with the catalog. Each one is installed with a click; folders, ports and sign-in are set up for you. The apps are made by independent projects; the links lead to their sites. Licenses are those of the apps.
+105 ready-made apps come with the catalog. Each one is installed with a click; folders, ports and sign-in are set up for you. The apps are made by independent projects; the links lead to their sites. Licenses are those of the apps.
 
 ## Files (12)
 
@@ -51,7 +51,7 @@
 | [Wallos](https://wallosapp.com) | Keep track of subscriptions and recurring costs, with reminders before payment | GPL-3.0-only | amd64, arm64, armv7 |
 | [Wiki.js](https://js.wiki) | Wiki for family or club: Markdown and visual editor, history, search and permissions | AGPL-3.0-only | amd64, arm64 |
 
-## Media (22)
+## Media (23)
 
 | App | What it does | License | Architectures |
 |---|---|---|---|
@@ -60,6 +60,7 @@
 | [Bazarr](https://www.bazarr.media) | Fetches and manages subtitles for the movies and series from Radarr and Sonarr | GPL-3.0-only | amd64, arm64 |
 | [Calibre-Web](https://github.com/janeczku/calibre-web) | E-book library in the browser: read, download and send to your reader | GPL-3.0-or-later | amd64, arm64 |
 | [Calibre-Web Automated](https://github.com/crocodilestick/Calibre-Web-Automated) | E-book library in the browser that imports and converts dropped books by itself | GPL-3.0-or-later | amd64, arm64 |
+| [Immich](https://immich.app) | Back up photos and videos from your phone, search them and sort them with face recognition | AGPL-3.0-only | amd64, arm64 |
 | [Jellyfin](https://jellyfin.org) | Media server for movies, shows and music – in the browser, on TVs and phones | GPL-2.0-or-later | amd64, arm64 |
 | [Kavita](https://www.kavitareader.com) | Read comics, manga and e-books in the browser | GPL-3.0-only | amd64, arm64 |
 | [Komga](https://komga.org) | Server for comics and manga with web UI and OPDS | MIT | amd64, arm64 |

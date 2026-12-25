@@ -729,6 +729,8 @@ type Docker struct {
 type VMs struct {
 	URI        string `toml:"uri"`
 	CockpitURL string `toml:"cockpit_url"`
+	// ImageDir receives the disk of VMs the portal creates (Home Assistant OS assistant).
+	ImageDir string `toml:"image_dir"`
 }
 
 type Updates struct {
@@ -806,7 +808,7 @@ func Defaults() Config {
 		Hardware: Hardware{Model: "DS218+", StateFile: "/run/ds218plus/state.json", CmdFile: "/run/ds218plus/cmd"},
 		UI:       UI{Theme: "auto", Language: "de", ShowHostnameOnLogin: true},
 		Docker:   Docker{Socket: "/var/run/docker.sock"},
-		VMs:      VMs{URI: "qemu:///system", CockpitURL: "https://{host}:9090/machines"},
+		VMs:      VMs{URI: "qemu:///system", CockpitURL: "https://{host}:9090/machines", ImageDir: "/var/lib/libvirt/images"},
 		Updates: Updates{CacheMinutes: 30, UnattendedLog: "/var/log/unattended-upgrades/unattended-upgrades.log",
 			UnattendedConf: "/etc/apt/apt.conf.d/53ananas-neustart", Images: true, ImageHours: 6},
 		Network: Network{Hide: []string{"lo", "veth", "br-", "docker", "virbr", "vnet", "macvtap"}},

@@ -183,6 +183,7 @@ func (s *Server) Handler() http.Handler {
 	s.v042Routes(mux)
 	s.v051Routes(mux)
 	s.vmSnapRoutes(mux)
+	s.vmHAOSRoutes(mux)
 	s.autoUpdateRoutes(mux)
 	s.quotaRoutes(mux)
 	s.powerRoutes(mux)
