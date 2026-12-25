@@ -1,0 +1,15 @@
+# Trilium Next – Notizen (AGPL-3.0-only), https://triliumnext.github.io/Docs/
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  trilium:
+    image: ghcr.io/triliumnext/trilium:v0.108.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8080"
+    environment:
+      TZ: ${TZ}
+      USER_UID: ${PUID}
+      USER_GID: ${PGID}
+    volumes:
+      - ./data:/home/node/trilium-data
+    mem_limit: 512m

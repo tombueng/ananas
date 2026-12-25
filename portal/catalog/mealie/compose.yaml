@@ -1,0 +1,21 @@
+# Mealie – Rezeptverwaltung (AGPL-3.0), https://mealie.io
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:v3.31.0
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:9000"
+    environment:
+      ALLOW_SIGNUP: "false"
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      BASE_URL: ${BASE_URL}
+    volumes:
+      - ./data:/app/data
+    mem_limit: 1000m

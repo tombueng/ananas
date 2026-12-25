@@ -1,0 +1,49 @@
+id = "filebrowser"
+name = "File Browser"
+description = "Dateien der NAS im Browser ansehen, hochladen, bearbeiten und teilen."
+description_en = "Browse, upload, edit and share the NAS files in the browser."
+long_description = """File Browser ist ein schlanker Dateimanager für den Browser. Er zeigt einen Ordner der NAS an und erlaubt Hochladen, Herunterladen, Umbenennen, Verschieben und das Bearbeiten von Textdateien, ohne dass ein Netzlaufwerk eingebunden werden muss. Er passt für alle, die schnell von unterwegs oder vom Handy an eine Freigabe wollen.
+
+Funktionen: mehrere Benutzer mit eigenem Wurzelordner und Rechten, Freigabelinks mit Ablaufdatum und Passwort, Vorschau für Bilder, Videos und PDFs, Suche, Code-Editor, Befehlsausführung abschaltbar.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM, und läuft auch auf 32-Bit-ARM (DS213j). Der Ordner DATA_DIR erscheint im Container unter /srv. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """File Browser is a slim file manager for the browser. It shows one folder of the NAS and lets you upload, download, rename, move and edit text files without mounting a network drive. It suits anyone who wants quick access to a share from the road or from a phone.
+
+Features: several users with their own root folder and permissions, share links with expiry date and password, previews for images, videos and PDFs, search, a code editor, command execution can be disabled.
+
+Notes: very frugal, about 128 MB of RAM, and it also runs on 32-bit ARM (DS213j). DATA_DIR appears in the container as /srv. There is no sign-in with the portal account."""
+category = "Dateien"
+image = "filebrowser/filebrowser:v2.63.23"
+license = "Apache-2.0"
+homepage = "https://filebrowser.org"
+web_port = 8106
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8106/tcp"]
+folders = ["database", "config"]
+owner = "1000:1000"
+notice = "Gleich nach dem Installieren anmelden und das Passwort des Benutzers admin ändern (Startpasswort steht im Protokoll: docker compose logs; bei älteren Versionen admin/admin). Der Ordner DATA_DIR (Vorgabe /volume1) wird beschreibbar eingebunden: für nur eine Freigabe z. B. /volume1/Cloud eintragen. Läuft auch auf der DS213j."
+notice_en = "Sign in right after installing and change the password of the user admin (the initial password is in the log: docker compose logs; older versions use admin/admin). DATA_DIR (default /volume1) is mounted writable: set e.g. /volume1/Cloud to expose a single share. Also runs on the DS213j."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "DATA_DIR"
+generate = "dir:/volume1|./daten"
+description = "NAS-Ordner, der im Container unter /srv liegt (Vorgabe: ganzes Datenvolume; für nur eine Freigabe z. B. /volume1/Cloud eintragen)"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (nur eigene Benutzer oder Anmeldung über Proxy-Kopfzeile). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (own users or proxy header login only). Run in the LAN only."

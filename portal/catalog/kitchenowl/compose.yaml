@@ -1,0 +1,15 @@
+# KitchenOwl – Einkaufslisten und Rezepte (AGPL-3.0-only), https://kitchenowl.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  kitchenowl:
+    image: tombursch/kitchenowl:v0.8.1
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8080"
+    environment:
+      TZ: ${TZ}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      FRONT_URL: ${PUBLIC_URL}
+    volumes:
+      - ./data:/data
+    mem_limit: 384m

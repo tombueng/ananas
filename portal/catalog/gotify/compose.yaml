@@ -1,0 +1,18 @@
+# Gotify – Push-Server (MIT), https://gotify.net
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  gotify:
+    image: gotify/server:3.1.1
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:80"
+    environment:
+      TZ: ${TZ}
+      GOTIFY_DEFAULTUSER_PASS: ${ADMIN_PASSWORD}
+    volumes:
+      - ./data:/app/data
+    mem_limit: 256m

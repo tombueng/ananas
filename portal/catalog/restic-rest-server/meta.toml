@@ -1,0 +1,35 @@
+id = "restic-rest-server"
+name = "Restic REST Server"
+description = "Sicherungsziel für restic: Rechner sichern ihre Daten verschlüsselt auf die NAS."
+description_en = "Backup target for restic: machines back up their data encrypted to the NAS."
+long_description = """Der Restic REST Server nimmt Sicherungen des Programms restic entgegen. Laptops, Server und andere NAS sichern verschlüsselt und mit Versionsverlauf auf diese NAS, über HTTP im Heimnetz oder über den Sicherungstunnel. Es ist für alle gedacht, die restic oder Programme mit restic-Unterstützung (z. B. Backrest, Autorestic) benutzen.
+
+Funktionen: Anmeldung pro Benutzer (htpasswd), private Sicherungsarchive je Benutzer, Anhängemodus gegen das Löschen durch den Sicherungsclient möglich, einfache Ablage als Dateien. Es ersetzt einen Sicherungsserver wie Hyper Backup als Ziel für Fremdrechner.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM, läuft auch auf 32-Bit-ARM. Die Weboberfläche gibt es nicht; die Adresse wird nur im restic-Befehl benutzt (rest:http://benutzer:passwort@NAS:Port/benutzer/). Die Nutzdaten sind durch das restic-Passwort verschlüsselt, das nur der Sicherungsclient kennt."""
+long_description_en = """The Restic REST Server receives backups from the restic program. Laptops, servers and other NAS devices back up encrypted and with version history to this NAS, over HTTP in the home network or through the backup tunnel. It is meant for anyone who uses restic or programs with restic support (e.g. Backrest, Autorestic).
+
+Features: sign-in per user (htpasswd), private repositories per user, append-only mode so the backup client cannot delete, simple file storage. It replaces a backup server such as Hyper Backup as a target for other computers.
+
+Notes: very frugal, about 128 MB of RAM, and it also runs on 32-bit ARM. There is no web interface; the address is only used in the restic command (rest:http://user:password@NAS:port/user/). The data is encrypted by the restic password, which only the backup client knows."""
+category = "Dateien"
+image = "restic/rest-server:0.15.0"
+license = "BSD-2-Clause"
+homepage = "https://github.com/restic/rest-server"
+web_port = 8107
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8107/tcp"]
+folders = ["data"]
+notice = "Benutzer anlegen: docker compose exec rest-server create_user <name> (fragt das Passwort ab, die Datei .htpasswd liegt im Ordner data). Jeder Benutzer sichert in sein eigenes Archiv (Adresse rest:http://<name>:<passwort>@<NAS>:8107/<name>/). Es gibt keine Weboberfläche; der Browser zeigt nur eine Anmeldeabfrage. Läuft auch auf der DS213j."
+notice_en = "Create users with: docker compose exec rest-server create_user <name> (asks for the password; the .htpasswd file lives in the data folder). Each user backs up into their own repository (address rest:http://<name>:<password>@<NAS>:8107/<name>/). There is no web interface; the browser only shows a sign-in prompt. Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (htpasswd-Benutzer). Nur im LAN oder über den Sicherungstunnel betreiben."
+no_sso_en = "No OpenID sign-in (htpasswd users). Run in the LAN or through the backup tunnel only."

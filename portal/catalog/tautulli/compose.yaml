@@ -1,0 +1,13 @@
+# Tautulli – Statistik für Plex (GPL-3.0-only), https://tautulli.com
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  tautulli:
+    image: tautulli/tautulli:v2.19.1
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8181"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config
+    mem_limit: 384m

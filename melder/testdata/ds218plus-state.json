@@ -1,0 +1,1 @@
+{"time": 1795856394, "cpu_temp": 52.0, "disk_temps": {"ata1": 33.0}, "fan_percent": 30, "fan_mode": "auto", "bays": {"1": "green", "2": "off"}, "disks": {"ata1": "sda"}, "status": "ok"}

@@ -1,0 +1,62 @@
+id = "bookstack"
+name = "BookStack"
+description = "Wiki für Anleitungen und Dokumentation, geordnet in Regalen, Büchern und Kapiteln."
+description_en = "Wiki for guides and documentation, organised in shelves, books and chapters."
+long_description = """BookStack ist ein Wiki, das Wissen wie Bücher ordnet: Regale enthalten Bücher, Bücher Kapitel und Seiten. Es ist für Familien, Vereine und kleine Teams gedacht, die Anleitungen, Hausdokumentation oder Vereinswissen übersichtlich ablegen wollen.
+
+Funktionen: Editor mit Vorschau oder visuell, Versionsverlauf, Rechte pro Regal, Buch oder Seite, Suche mit Filtern, Bilder und Anhänge, Diagramme, Export als PDF oder Webseite, Webhooks und API, Anmeldung per OpenID, SAML oder LDAP möglich.
+
+Hinweise: Zwei Container (BookStack und MariaDB), zusammen etwa 768 MB RAM. Beim ersten Aufruf gilt admin@admin.com mit dem Passwort password; beides sofort ändern. Die Anmeldung mit dem Portal-Konto geht über die Umgebungsvariablen AUTH_METHOD=oidc und OIDC_* in compose.yaml, ist hier aber nicht automatisiert. Läuft nicht auf 32-Bit-ARM."""
+long_description_en = """BookStack is a wiki that organises knowledge like books: shelves hold books, books hold chapters and pages. It is meant for families, clubs and small teams who want to keep guides, house documentation or club knowledge tidy.
+
+Features: an editor with preview or visual mode, revision history, permissions per shelf, book or page, search with filters, images and attachments, diagrams, export as PDF or web page, webhooks and an API, sign-in by OpenID, SAML or LDAP possible.
+
+Notes: two containers (BookStack and MariaDB), about 768 MB of RAM together. On the first visit admin@admin.com with the password password applies; change both immediately. Sign-in with the portal account works through the environment variables AUTH_METHOD=oidc and OIDC_* in compose.yaml, but is not automated here. Does not run on 32-bit ARM."""
+category = "Werkzeuge"
+image = "linuxserver/bookstack:26.09.3"
+license = "MIT"
+homepage = "https://www.bookstackapp.com"
+web_port = 6875
+web_scheme = "http"
+memory_mb = 768
+arch = ["amd64", "arm64"]
+ports = ["6875/tcp"]
+folders = ["config", "db"]
+owner = "1000:1000"
+notice = "Erster Aufruf: admin@admin.com mit Passwort password; sofort E-Mail-Adresse und Passwort ändern. APP_URL (PUBLIC_URL in .env) muss die Adresse sein, unter der BookStack im Browser aufgerufen wird, sonst fehlen Bilder und Stile. Läuft nicht auf 32-Bit-ARM."
+notice_en = "First visit: admin@admin.com with the password password; change e-mail address and password immediately. APP_URL (PUBLIC_URL in .env) must be the address used in the browser, otherwise images and styles are missing. Does not run on 32-bit ARM."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:6875"
+description = "Adresse, unter der BookStack aufgerufen wird"
+
+[[env]]
+name = "APP_KEY"
+generate = "hex32"
+
+[[env]]
+name = "DB_PASSWORD"
+generate = "password"
+
+[customization]
+sso = "manual"
+no_sso = "BookStack kann OpenID (AUTH_METHOD=oidc, OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET in compose.yaml), ersetzt damit aber die lokale Anmeldung ganz, verknüpft vorhandene Konten nicht von selbst über die E-Mail-Adresse und ordnet Rollen nur über „Externe Authentifizierungs-IDs“ an den Rollen zu (in der Datenbank); eine Automatik würde das Administratorkonto aussperren. Bis dahin gilt die lokale Anmeldung."
+no_sso_en = "BookStack can do OpenID (AUTH_METHOD=oidc, OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET in compose.yaml), but that replaces local sign-in entirely, does not link existing accounts by e-mail address by itself, and maps roles only through \"external authentication IDs\" on the roles (in the database); automating it would lock the administrator out. Local sign-in applies."
+
+[backup]
+dump_service = "db"
+dump_command = "mariadb-dump -u root -p\"$MYSQL_ROOT_PASSWORD\" --all-databases --single-transaction"
+dump_file = "mariadb.sql"

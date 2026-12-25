@@ -1,0 +1,46 @@
+id = "n8n"
+name = "n8n"
+description = "Abläufe und Automatisierungen zwischen Diensten bauen (Webhooks, APIs, Zeitpläne)."
+description_en = "Build workflows and automations between services (webhooks, APIs, schedules)."
+long_description = """n8n ist ein Baukasten für Automatisierungen im Browser. Man verbindet Dienste und Datenquellen zu Abläufen, etwa „bei neuer E-Mail eine Notiz anlegen“ oder „jede Nacht eine Datei per API holen und weiterverarbeiten“. Im Gegensatz zu Node-RED liegt der Schwerpunkt auf Web-Diensten und APIs.
+
+Funktionen: grafischer Ablaufeditor, mehrere hundert fertige Anschlüsse (Google, Microsoft, Slack, Telegram, GitHub, Datenbanken, HTTP und mehr), Webhooks als Auslöser, Zeitpläne, eigene Skripte in JavaScript oder Python, Fehlerbehandlung und Wiederholungen, Ausführungsverlauf.
+
+Hinweise: Etwa 400 bis 700 MB RAM. Die Daten (Abläufe, Zugangsdaten) liegen in einer SQLite-Datei im Ordner data und werden mit einem Schlüssel verschlüsselt, der in der Konfiguration steht. Die Anmeldung mit dem Portal-Konto gibt es nur in der kostenpflichtigen Fassung; die freie Fassung hat ein eigenes Konto, das beim ersten Aufruf angelegt wird. Läuft nicht auf 32-Bit-ARM."""
+long_description_en = """n8n is a browser-based toolkit for automations. You connect services and data sources into workflows, for example "create a note on every new e-mail" or "fetch a file through an API every night and process it". In contrast to Node-RED, the focus is on web services and APIs.
+
+Features: graphical workflow editor, several hundred ready-made integrations (Google, Microsoft, Slack, Telegram, GitHub, databases, HTTP and more), webhooks as triggers, schedules, your own scripts in JavaScript or Python, error handling and retries, execution history.
+
+Notes: about 400 to 700 MB of RAM. The data (workflows, credentials) lives in a SQLite file in the data folder and is encrypted with a key kept in the configuration. Sign-in with the portal account exists only in the paid edition; the free edition has its own account, created on the first visit. Does not run on 32-bit ARM."""
+category = "Werkzeuge"
+image = "n8nio/n8n:3.4.2"
+license = "Sustainable Use License (source available)"
+homepage = "https://n8n.io"
+web_port = 5678
+web_scheme = "http"
+memory_mb = 700
+arch = ["amd64", "arm64"]
+ports = ["5678/tcp"]
+folders = ["data"]
+owner = "1000:1000"
+notice = "Erster Aufruf: Besitzerkonto mit E-Mail und Passwort anlegen. Webhooks sind aus dem Internet nur erreichbar, wenn die Adresse (PUBLIC_URL in .env) von außen gilt. Der Schlüssel N8N_ENCRYPTION_KEY in .env gehört zur Sicherung: ohne ihn sind gespeicherte Zugangsdaten nicht lesbar. Lizenz: Sustainable Use (Quelltext offen, gewerbliche Weitergabe eingeschränkt). Läuft nicht auf 32-Bit-ARM."
+notice_en = "First visit: create the owner account with e-mail and password. Webhooks are reachable from the internet only if the address (PUBLIC_URL in .env) is valid from outside. Keep N8N_ENCRYPTION_KEY from .env with your backup: without it, stored credentials cannot be read. Licence: Sustainable Use (source available, commercial redistribution restricted). Does not run on 32-bit ARM."
+needs_ack = true
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:5678"
+description = "Adresse, unter der n8n aufgerufen wird (auch für Webhooks)"
+
+[[env]]
+name = "N8N_ENCRYPTION_KEY"
+generate = "hex32"
+
+[customization]
+sso = "no"
+no_sso = "Anmeldung mit dem Portal-Konto gibt es in n8n nur in der kostenpflichtigen Fassung (SAML/OIDC). Die freie Fassung hat ein eigenes Konto."
+no_sso_en = "Sign-in with the portal account exists in n8n only in the paid edition (SAML/OIDC). The free edition has its own account."

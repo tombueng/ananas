@@ -1,0 +1,28 @@
+# Written by nasportal (SFTP access). Do not edit: the next change overwrites this file.
+[Unit]
+Description=Ananas SFTP access (second sshd: internal-sftp only, chrooted accounts)
+Documentation=file:///usr/share/doc/nasportal/admin/sftp.md
+After=network-online.target local-fs.target
+Wants=network-online.target
+RequiresMountsFor=/volume1
+
+[Service]
+Type=notify
+ExecStartPre=/usr/bin/nasportal sftp verify /etc/ananas-sftp/mounts
+ExecStartPre=/bin/mkdir -p -m 0755 /run/sshd
+ExecStartPre=/usr/sbin/sshd -t -f /etc/ananas-sftp/sshd_config
+ExecStart=/usr/sbin/sshd -D -e -f /etc/ananas-sftp/sshd_config
+ExecReload=/usr/sbin/sshd -t -f /etc/ananas-sftp/sshd_config
+ExecReload=/bin/kill -HUP $MAINPID
+RuntimeDirectory=ananas-sftp
+RuntimeDirectoryMode=0755
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=255
+PrivateMounts=yes
+BindPaths=-/volume1/Fotos:/srv/ananas-sftp/anna/Fotos
+BindPaths=-/volume1/homes/ben:/srv/ananas-sftp/ben/home
+BindReadOnlyPaths=-/volume1/Scans/2024:/srv/ananas-sftp/anna/Scans
+
+[Install]
+WantedBy=multi-user.target

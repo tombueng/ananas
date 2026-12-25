@@ -1,0 +1,16 @@
+# ByteStash – Code-Schnipsel (MIT), https://github.com/jordan-dalby/ByteStash
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  bytestash:
+    image: ghcr.io/jordan-dalby/bytestash:1.6.2
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:5000"
+    environment:
+      TZ: ${TZ}
+      JWT_SECRET: ${JWT_SECRET}
+      TOKEN_EXPIRY: 24h
+      ALLOW_NEW_ACCOUNTS: "true"
+    volumes:
+      - ./data:/data/snippets
+    mem_limit: 192m

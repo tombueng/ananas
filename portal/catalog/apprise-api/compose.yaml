@@ -1,0 +1,18 @@
+# Apprise API – Benachrichtigungs-Verteiler (MIT), https://github.com/caronc/apprise-api
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  apprise:
+    image: caronc/apprise:2.2.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8000"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      APPRISE_STATEFUL_MODE: simple
+    volumes:
+      - ./config:/config
+      - ./plugin:/plugin
+      - ./attach:/attach
+    mem_limit: 192m

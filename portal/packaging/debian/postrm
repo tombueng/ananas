@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+if [ "$1" = "purge" ]; then
+    rm -rf /var/lib/nasportal
+    rm -f /etc/nasportal/config.toml
+    rm -rf /etc/nasportal/oidc
+    rmdir /etc/nasportal 2>/dev/null || true
+    if getent passwd nasportal >/dev/null; then deluser --quiet --system nasportal || true; fi
+    if getent group nasportal >/dev/null; then delgroup --quiet --system nasportal || true; fi
+fi
+if [ -d /run/systemd/system ]; then systemctl daemon-reload || true; fi
+exit 0

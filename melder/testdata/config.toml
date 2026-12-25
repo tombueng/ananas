@@ -1,0 +1,23 @@
+# Configuration for "nasmelder check --testdata testdata --config testdata/config.toml"
+# and for the tests.
+hostname = "nas1"
+# With "run --testdata" the state and status files end up in the project folder.
+state_file = "/opt/ananas/melder/build/testlauf/state.json"
+status_file = "/opt/ananas/melder/build/testlauf/zustand.json"
+
+[checks.snapshots]
+ignore = ["Backup-Remote"]
+
+[checks.docker]
+expected = ["paperless-webserver-1", "paperless-db-1", "paperless-broker-1"]
+
+[[checks.backup.path]]
+name = "Kopia Remote"
+path = "/var/lib/kopia/letzte-sicherung"
+max_age = "26h"
+
+[[checks.backup.path]]
+name = "Home-Assistant-Sicherung"
+path = "/volume1/homeassistant-backup"
+newest = true
+max_age = "8d"

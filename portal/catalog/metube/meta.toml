@@ -1,0 +1,49 @@
+id = "metube"
+name = "MeTube"
+description = "Videos und Audio von Webseiten herunterladen (yt-dlp) – mit Weboberfläche."
+description_en = "Download videos and audio from websites (yt-dlp) with a web interface."
+long_description = """MeTube ist eine Weboberfläche für yt-dlp. Man fügt einen Link ein, wählt Format und Qualität, und die Datei landet im Download-Ordner der NAS. Es ist für alle gedacht, die frei zugängliche Videos, Vorträge oder Podcasts für später oder zum Offline-Ansehen sichern wollen.
+
+Funktionen: Warteschlange mit Fortschritt, Auswahl von Video- oder Audioformat und Qualität, Playlists und Kanäle, Untertitel, Browser-Lesezeichen und Erweiterungen zum Senden von Links, Einstellungen für yt-dlp in compose.yaml. Die heruntergeladenen Dateien kann zum Beispiel Jellyfin oder Audiobookshelf anzeigen.
+
+Hinweise: Etwa 256 MB RAM, bei der Umwandlung von Videos kurzzeitig mehr. Nur Inhalte laden, die man laden darf; das Urheberrecht und die Nutzungsbedingungen der Webseiten gelten. Die Oberfläche hat keine Anmeldung. Läuft nicht auf 32-Bit-ARM."""
+long_description_en = """MeTube is a web interface for yt-dlp. You paste a link, choose format and quality, and the file ends up in the download folder of the NAS. It is meant for anyone who wants to keep freely available videos, talks or podcasts for later or offline viewing.
+
+Features: a queue with progress, choice of video or audio format and quality, playlists and channels, subtitles, browser bookmarklets and extensions to send links, yt-dlp settings in compose.yaml. The downloaded files can be shown by Jellyfin or Audiobookshelf, for example.
+
+Notes: about 256 MB of RAM, briefly more while converting video. Only download content you are allowed to download; copyright and the terms of the websites apply. The interface has no sign-in. Does not run on 32-bit ARM."""
+category = "Medien"
+image = "ghcr.io/alexta69/metube:2026.11.24"
+license = "AGPL-3.0-only"
+homepage = "https://github.com/alexta69/metube"
+web_port = 8111
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8111/tcp"]
+folders = ["state"]
+owner = "1000:1000"
+notice = "Nur Inhalte laden, die man laden darf (Urheberrecht, Nutzungsbedingungen der Seiten). Die Oberfläche hat keine Anmeldung: nur im LAN betreiben. Downloads liegen im Ordner DOWNLOADS_DIR (Vorgabe /volume1/downloads). Läuft nicht auf 32-Bit-ARM."
+notice_en = "Only download content you are allowed to. The interface has no sign-in: run it in the LAN only. Downloads go to DOWNLOADS_DIR (default /volume1/downloads). Does not run on 32-bit ARM."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "DOWNLOADS_DIR"
+generate = "dir:/volume1/downloads|./downloads"
+description = "Ordner für die heruntergeladenen Dateien"
+
+[customization]
+sso = "no"
+no_sso = "Keine Anmeldung und kein OpenID (die Oberfläche ist offen). Nur im LAN betreiben."
+no_sso_en = "No sign-in and no OpenID (the interface is open). Run in the LAN only."

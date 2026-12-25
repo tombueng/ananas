@@ -1,0 +1,40 @@
+id = "baikal"
+name = "Baikal"
+description = "Kalender (CalDAV) und Kontakte (CardDAV) für Handy und PC – schlank, mit Weboberfläche zur Benutzerverwaltung."
+description_en = "Calendars (CalDAV) and contacts (CardDAV) for phone and PC – lean, with a web interface for user management."
+long_description = """Baikal ist ein schlanker Server für Kalender (CalDAV) und Kontakte (CardDAV). Er ist für alle gedacht, die Termine und Adressbuch zwischen Handy, PC und Familie abgleichen wollen, ohne Google oder iCloud zu nutzen.
+
+Funktionen: mehrere Benutzer mit eigenen Kalendern und Adressbüchern, Zugriff von Thunderbird, Apple Kalender und Kontakten, DAVx5 auf Android und anderen Clients, einfache Weboberfläche zur Benutzerverwaltung. Baikal hat selbst keine Termin-Oberfläche, man arbeitet mit den Programmen auf Handy und PC.
+
+Hinweise: Sehr genügsam, etwa 192 MB RAM. Es gibt keine Anmeldung mit dem Portal-Konto, Benutzer werden in Baikal selbst angelegt. Wer zusätzlich Dateien und eine Weboberfläche möchte, ist mit Nextcloud besser bedient."""
+long_description_en = """Baikal is a lean server for calendars (CalDAV) and contacts (CardDAV). It is meant for anyone who wants to sync appointments and address books between phone, PC and family without using Google or iCloud.
+
+Features: multiple users with their own calendars and address books, access from Thunderbird, Apple Calendar and Contacts, DAVx5 on Android and other clients, and a simple web interface for user management. Baikal has no calendar interface of its own; you work with the programs on your phone and PC.
+
+Notes: very frugal, about 192 MB of RAM. There is no sign-in with the portal account; users are created in Baikal itself. If you also want files and a web interface, Nextcloud is the better fit."""
+category = "Haushalt"
+image = "ckulka/baikal:0.10.1-nginx"
+license = "GPL-3.0-only"
+homepage = "https://sabre.io/baikal/"
+web_port = 8101
+web_scheme = "http"
+memory_mb = 192
+arch = ["amd64", "arm64"]
+ports = ["8101/tcp"]
+folders = ["config", "data"]
+notice = "Beim ersten Aufruf führt ein Einrichtungsassistent durch die Grundeinstellungen: gleich das Administrator-Passwort setzen, danach unter /admin/ Benutzer anlegen. Adresse für Handys und Programme: http://<NAS>:8101/dav.php (CalDAV/CardDAV). Läuft auch auf der DS213j."
+notice_en = "On first access a set-up wizard asks for the basics: set the administrator password right away, then create users under /admin/. Address for phones and programs: http://<NAS>:8101/dav.php (CalDAV/CardDAV). Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Baikal hat eigene Benutzer (Digest-Anmeldung für CalDAV/CardDAV) ohne OpenID; Handys und Kalenderprogramme könnten sich mit OpenID ohnehin nicht anmelden. Nur im LAN betreiben."
+no_sso_en = "Baikal has its own users (digest sign-in for CalDAV/CardDAV) without OpenID; phones and calendar clients could not use OpenID anyway. Run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 data/db/db.sqlite \".backup '{out}'\""
+dump_needs = "data/db/db.sqlite"
+dump_file = "baikal.sqlite3"

@@ -1,0 +1,40 @@
+id = "memos"
+name = "Memos"
+description = "Kurze Notizen schnell festhalten, mit Markdown und Schlagwörtern."
+description_en = "Quick notes with Markdown and tags."
+long_description = """Memos hält kurze Notizen schnell fest, ähnlich einem persönlichen Kurznachrichten-Strom. Es ist für Einfälle, Merkzettel und Links gedacht, die nicht gleich eine ganze Notiz-App brauchen.
+
+Funktionen: Notizen mit Markdown, Schlagwörter, Anhänge und Bilder, Suche, Kalenderansicht, Sichtbarkeit privat oder für andere, mehrere Benutzer und eine API. Alles ist schnell erfasst und bleibt als Text durchsuchbar.
+
+Hinweise: Sehr genügsam, etwa 256 MB RAM. Eine Anmeldung mit dem Portal-Konto (OpenID) ist möglich, muss aber manuell eingerichtet werden. Eine eigene Handy-App gibt es nicht, die Oberfläche lässt sich aber auf dem Startbildschirm ablegen. Für große, verknüpfte Wissenssammlungen ist Trilium besser geeignet."""
+long_description_en = """Memos captures short notes quickly, like a personal stream of short messages. It is meant for ideas, reminders and links that do not need a full note-taking app.
+
+Features: notes with Markdown, tags, attachments and images, search, a calendar view, visibility private or shared, multiple users and an API. Everything is quick to enter and stays searchable as text.
+
+Notes: very frugal, about 256 MB of RAM. Sign-in with the portal account (OpenID) is possible but must be set up manually. There is no dedicated phone app, but the interface can be added to the home screen. For large, linked knowledge collections Trilium is a better fit."""
+category = "Haushalt"
+image = "ghcr.io/usememos/memos:26.11.3"
+license = "MIT"
+homepage = "https://usememos.com"
+web_port = 5230
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+tenant_ok = true
+ports = ["5230/tcp"]
+notice = "Gleich nach dem Installieren das erste Konto anlegen (es wird Administrator)."
+notice_en = "Create the first account right after installing (it becomes the administrator)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "manual"
+no_sso = "Memos kann OpenID, aber nur über eine Konfigurationsdatei und ohne Zuordnung von Administratoren; die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "Memos can do OpenID, but only through a configuration file and without admin mapping; set-up is not automatic; local sign-in applies."
+
+[backup]
+dump_command = "sqlite3 data/memos_prod.db \".backup '{out}'\""
+dump_needs = "data/memos_prod.db"
+dump_file = "memos.sqlite3"

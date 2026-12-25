@@ -1,0 +1,14 @@
+# autobrr – Automatisches Laden neuer Veröffentlichungen (GPL-2.0-or-later), https://autobrr.com
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  autobrr:
+    image: ghcr.io/autobrr/autobrr:v1.53.1
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:7474"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config
+    mem_limit: 192m

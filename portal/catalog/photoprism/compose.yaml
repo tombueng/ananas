@@ -1,0 +1,32 @@
+# PhotoPrism – Fotoverwaltung (AGPL-3.0-only), https://www.photoprism.app
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  photoprism:
+    image: photoprism/photoprism:261029
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:2342"
+    environment:
+      TZ: ${TZ}
+      PHOTOPRISM_UID: ${PUID}
+      PHOTOPRISM_GID: ${PGID}
+      PHOTOPRISM_ADMIN_USER: admin
+      PHOTOPRISM_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PHOTOPRISM_AUTH_MODE: password
+      PHOTOPRISM_SITE_URL: ${PUBLIC_URL}/
+      PHOTOPRISM_DEFAULT_LOCALE: de
+      PHOTOPRISM_DATABASE_DRIVER: sqlite
+      PHOTOPRISM_WORKERS: "2"
+      PHOTOPRISM_DISABLE_TENSORFLOW: "true"
+      PHOTOPRISM_DISABLE_TLS: "true"
+      PHOTOPRISM_USAGE_INFO: "false"
+      PHOTOPRISM_CROP_SIZE: "720"
+    working_dir: /photoprism
+    volumes:
+      - ./storage:/photoprism/storage
+      - ${ORIGINALS_DIR}:/photoprism/originals
+    mem_limit: 2048m

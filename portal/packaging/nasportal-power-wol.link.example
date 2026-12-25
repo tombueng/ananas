@@ -1,0 +1,11 @@
+# EXAMPLE, not installed. Keeps Wake-on-LAN (magic packet) switched on across
+# reboots through systemd-networkd. Adjust the MAC address (or match on the
+# driver), then:
+#   sudo install -m 644 nasportal-power-wol.link.example /etc/systemd/network/10-wol.link
+#   sudo reboot   (or: sudo udevadm trigger --action=add /sys/class/net/eth0)
+# See portal/docs/admin/power.md.
+[Match]
+MACAddress=00:11:32:aa:bb:cc
+
+[Link]
+WakeOnLan=magic

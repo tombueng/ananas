@@ -1,0 +1,43 @@
+id = "opencloud"
+name = "OpenCloud"
+description = "Dateien im Browser teilen und gemeinsam bearbeiten, mit Apps für Desktop und Handy."
+description_en = "Share and collaborate on files in the browser, with desktop and mobile apps."
+long_description = """OpenCloud ist eine Dateiplattform zum Teilen und gemeinsamen Bearbeiten von Dateien im Browser. Sie ist für Familien und kleine Teams gedacht, die eine schlanke eigene Cloud ohne die Vielzahl an Erweiterungen von Nextcloud suchen.
+
+Funktionen: Dateien und Ordner im Browser, Räume für gemeinsame Arbeit, Freigaben per Link oder an Benutzer, Versionen, Papierkorb, Suche sowie Sync-Programme für Desktop und Apps für Android und iOS. Es ersetzt Dropbox oder Google Drive.
+
+Hinweise: Das Limit liegt bei 1 GB RAM. Der Funktionsumfang ist kleiner als bei Nextcloud, mit weniger Erweiterungen. Die Anmeldung mit dem Portal-Konto ist möglich, muss aber manuell eingerichtet werden."""
+long_description_en = """OpenCloud is a file platform for sharing and collaborating on files in the browser. It is meant for families and small teams who want a lean cloud of their own without the many add-ons of Nextcloud.
+
+Features: files and folders in the browser, spaces for shared work, shares by link or to users, versions, trash, search, plus sync clients for desktop and apps for Android and iOS. It replaces Dropbox or Google Drive.
+
+Notes: the limit is 1 GB of RAM. The feature set is smaller than Nextcloud's. Sign-in with the portal account is possible but must be set up manually."""
+category = "Dateien"
+image = "opencloudeu/opencloud:9.1.1"
+license = "Apache-2.0"
+homepage = "https://opencloud.eu"
+web_port = 9200
+web_scheme = "https"
+memory_mb = 1024
+arch = ["amd64", "arm64"]
+ports = ["9200/tcp"]
+folders = ["config", "data"]
+owner = "1000:1000"
+notice = "OpenCloud läuft mit einem selbst signierten Zertifikat (Browserwarnung beim ersten Aufruf). Anmeldung: admin mit dem Startpasswort, das nach dem Installieren einmal angezeigt wird. Für den Zugriff von außen gehört ein Reverse-Proxy mit echtem Zertifikat davor."
+notice_en = "OpenCloud uses a self-signed certificate (browser warning on first visit). Log in as admin with the initial password shown once after installing. Put a reverse proxy with a real certificate in front for access from outside."
+
+[[env]]
+name = "OC_URL"
+generate = "https_url:9200"
+description = "Adresse, unter der OpenCloud aufgerufen wird"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+show = true
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+
+[customization]
+sso = "manual"
+no_sso = "OpenCloud kann externes OpenID nur mit abgeschaltetem eingebauten Anbieter und einer Rollenzuordnung in proxy.yaml; die Einrichtung geschieht nicht automatisch; es gilt das eingebaute Konto."
+no_sso_en = "OpenCloud can use an external OpenID provider only with its built-in one switched off and a role mapping in proxy.yaml; set-up is not automatic; the built-in account applies."

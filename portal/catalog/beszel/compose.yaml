@@ -1,0 +1,14 @@
+# Beszel – Überwachung (MIT), https://beszel.dev
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  beszel:
+    image: henrygd/beszel:0.21.2
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8090"
+    environment:
+      TZ: ${TZ}
+      APP_URL: ${APP_URL}
+    volumes:
+      - ./data:/beszel_data
+    mem_limit: 256m

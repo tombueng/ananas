@@ -1,0 +1,16 @@
+Package: ananas-chronik
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: @ARCH@
+Maintainer: ananas-chronik project <ananas-chronik@localhost>
+Depends: adduser, systemd
+Recommends: nasmelder, iproute2
+Suggests: nasportal, docker.io | docker-ce
+Installed-Size: @SIZE@
+Description: central history database for a self-built NAS
+ Collects system and process measurements, backup runs (from kopia-lauf in
+ nasmelder) and the update history (apt logs) into one SQLite database with
+ limited age and size, and serves them over a Unix socket (full access) and
+ optionally TCP with per-app tokens. Used by nasportal. Single static Go
+ binary, about 30 MB of RAM.

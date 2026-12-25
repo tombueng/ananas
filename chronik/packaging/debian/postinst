@@ -1,0 +1,75 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    if ! getent group ananas-chronik >/dev/null; then
+        addgroup --system ananas-chronik
+    fi
+    if ! getent passwd ananas-chronik >/dev/null; then
+        adduser --system --ingroup ananas-chronik --home /nonexistent --no-create-home \
+            --shell /usr/sbin/nologin --gecos "ananas-chronik" ananas-chronik
+    fi
+    install -d -o root -g ananas-chronik -m 0750 /etc/ananas-chronik
+    chown root:ananas-chronik /etc/ananas-chronik/config.toml
+    chmod 0640 /etc/ananas-chronik/config.toml
+
+    # data directory (default /volume1/.ananas/chronik), only when the place exists;
+    # the key is "data" (older versions: "daten")
+    DATA=$(sed -n 's/^[[:space:]]*\(data\|daten\)[[:space:]]*=[[:space:]]*"\(.*\)".*/\2/p' /etc/ananas-chronik/config.toml | head -n1)
+    DATA=${DATA:-/volume1/.ananas/chronik}
+    PARENT=$(dirname "$DATA")
+    if [ -d "$PARENT" ] || [ -d "$(dirname "$PARENT")" ]; then
+        [ -d "$PARENT" ] || install -d -o root -g root -m 0755 "$PARENT"
+        install -d -o ananas-chronik -g ananas-chronik -m 0750 "$DATA"
+    else
+        echo "ananas-chronik: $(dirname "$PARENT") is missing; create the data directory $DATA (owner ananas-chronik) and restart the service." >&2
+    fi
+
+    # backup jobs (kopia-run): the files in /var/lib/kopia hold only paths and numbers, the
+    # service runs without root and must be able to read them. Take over the backed-up folders of
+    # existing jobs once from the job script (/etc/kopia/<job>/auftrag is readable by root only).
+    if [ -d /var/lib/kopia ]; then
+        chmod 0755 /var/lib/kopia
+        for f in /var/lib/kopia/*; do [ ! -f "$f" ] || chmod a+r "$f"; done
+    fi
+    for a in /etc/kopia/*/auftrag; do
+        [ -f "$a" ] || continue
+        n=$(basename "$(dirname "$a")")
+        [ -d /var/lib/kopia ] && [ ! -e "/var/lib/kopia/$n.folders" ] && [ ! -e "/var/lib/kopia/$n.ordner" ] || continue
+        {
+            # with intermediate state: "btrfs subvolume snapshot -r <source> ..." else "kopia-run|kopia-lauf <n> <sources>"
+            if grep -q 'btrfs subvolume snapshot' "$a"; then
+                sed -n 's/^btrfs subvolume snapshot -r \(.*\) "\$S\/.*$/\1/p' "$a"
+            else
+                sed -n 's#^/usr/lib/nasmelder/kopia-\(lauf\|run\) [^ ]* ##p' "$a" | tr ' ' '\n'
+            fi
+        } | sed 's/\\//g' | grep -v '^$' > "/var/lib/kopia/$n.folders.new" || true
+        if [ -s "/var/lib/kopia/$n.folders.new" ]; then
+            chmod 0644 "/var/lib/kopia/$n.folders.new"; mv "/var/lib/kopia/$n.folders.new" "/var/lib/kopia/$n.folders"
+            # older readers look for the old name
+            ln -sf "$n.folders" "/var/lib/kopia/$n.ordner"
+        else
+            rm -f "/var/lib/kopia/$n.folders.new"
+        fi
+    done
+
+    # nasportal reads over the socket; the group applies after its restart
+    NEW_MEMBER=0
+    if getent passwd nasportal >/dev/null && ! id -nG nasportal | tr ' ' '\n' | grep -qx ananas-chronik; then
+        adduser --quiet nasportal ananas-chronik && NEW_MEMBER=1
+    fi
+
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null || true
+        if [ -z "$2" ]; then
+            systemctl enable --now ananas-chronik.service >/dev/null || true
+        else
+            systemctl try-restart ananas-chronik.service >/dev/null || true
+        fi
+        # container names only where Docker runs
+        if command -v docker >/dev/null 2>&1; then
+            systemctl enable --now ananas-chronik-container.timer >/dev/null || true
+        fi
+        [ "$NEW_MEMBER" = 0 ] || systemctl try-restart nasportal.service >/dev/null || true
+    fi
+fi
+exit 0

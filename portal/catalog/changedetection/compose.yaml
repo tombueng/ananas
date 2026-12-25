@@ -1,0 +1,13 @@
+# changedetection.io – Webseiten beobachten (Apache-2.0), https://changedetection.io
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  changedetection:
+    image: ghcr.io/dgtlmoon/changedetection.io:0.71.1
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:5000"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./data:/datastore
+    mem_limit: 512m

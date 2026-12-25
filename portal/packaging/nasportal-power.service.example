@@ -1,0 +1,25 @@
+# EXAMPLE, not installed. Applies the confirmed energy profile (or [power]
+# default_profile) again at boot: the kernel settings (CPU governor, disk
+# standby timers, USB/PCIe power saving …) are lost at every reboot.
+# Nothing happens while [power] enabled = false.
+# Install by hand when wanted:
+#   sudo install -m 644 nasportal-power.service.example /etc/systemd/system/nasportal-power.service
+#   sudo systemctl daemon-reload && sudo systemctl enable nasportal-power.service
+# Take everything back at any time: sudo nasportal power reset
+# See portal/docs/admin/power.md.
+[Unit]
+Description=nasportal power: apply the energy profile again
+Documentation=file:///usr/share/doc/nasportal/admin/power.md
+After=local-fs.target ds218plus-hw.service network-pre.target
+ConditionPathExists=/etc/nasportal/config.toml
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/nasportal power restore --config /etc/nasportal/config.toml
+# a failing restore must never keep the machine from booting
+SuccessExitStatus=0 1
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

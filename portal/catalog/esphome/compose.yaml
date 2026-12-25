@@ -1,0 +1,16 @@
+# ESPHome – Firmware für ESP-Geräte (GPL-3.0), https://esphome.io
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  esphome:
+    image: esphome/esphome:2026.11.1
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:6052"
+    environment:
+      TZ: ${TZ}
+      USERNAME: admin
+      PASSWORD: ${ESPHOME_PASSWORD}
+      ESPHOME_DASHBOARD_USE_PING: "true"
+    volumes:
+      - ./config:/config
+    mem_limit: 1024m

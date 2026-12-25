@@ -1,0 +1,7 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ] && [ "$1" = "remove" ]; then
+    systemctl disable --now ananas-appupdate.timer >/dev/null || true
+    systemctl disable ananas-appupdate-fortsetzen.service >/dev/null || true
+fi
+exit 0

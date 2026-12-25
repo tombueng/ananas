@@ -1,0 +1,56 @@
+id = "duplicati"
+name = "Duplicati"
+description = "Verschlüsselte Sicherungen der NAS-Ordner in die Cloud (Dropbox, Google Drive, OneDrive, S3, Backblaze, WebDAV, SFTP …), mit Zeitplan und Versionen."
+description_en = "Encrypted backups of the NAS folders to the cloud (Dropbox, Google Drive, OneDrive, S3, Backblaze, WebDAV, SFTP …), with schedule and versions."
+long_description = """Duplicati sichert NAS-Ordner verschlüsselt in die Cloud oder auf andere Ziele. Es ist für alle gedacht, die eine Kopie ihrer wichtigsten Daten außer Haus haben wollen, ohne einem Anbieter die Klartextdaten anzuvertrauen.
+
+Funktionen: Ziele wie Dropbox, Google Drive, OneDrive, S3, Backblaze, WebDAV und SFTP, AES-Verschlüsselung vor dem Hochladen, Zeitplan, inkrementelle Sicherung mit Versionen, Wiederherstellung einzelner Dateien über die Weboberfläche sowie Aufbewahrungsregeln für alte Stände.
+
+Hinweise: Das Limit liegt bei 1 GB RAM. Das Passwort der Verschlüsselung muss sicher aufbewahrt werden; ohne es ist keine Wiederherstellung möglich. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Eine Sicherung ersetzt nicht das Prüfen, dass sich Daten tatsächlich zurückholen lassen."""
+long_description_en = """Duplicati backs up NAS folders in encrypted form to the cloud or other destinations. It is for anyone who wants an off-site copy of their most important data without handing plain-text files to a provider.
+
+Features: destinations such as Dropbox, Google Drive, OneDrive, S3, Backblaze, WebDAV and SFTP, AES encryption before upload, schedules, incremental backups with versions, restoring single files through the web interface, and retention rules for old versions.
+
+Notes: the limit is 1 GB of RAM. Keep the encryption passphrase safe; without it, no restore is possible. There is no sign-in with the portal account. A backup does not replace testing that data can actually be restored."""
+category = "Dateien"
+image = "duplicati/duplicati:2.4.1.2-stable"
+license = "LGPL-2.1-or-later"
+homepage = "https://duplicati.com"
+web_port = 8200
+web_scheme = "http"
+memory_mb = 1024
+arch = ["amd64", "arm64"]
+ports = ["8200/tcp"]
+folders = ["data"]
+notice = "Läuft als root, damit alle Freigaben lesbar sind (Quelle nur lesend). Anmeldung mit dem Startpasswort. Der Ordner SOURCE_DIR liegt nur lesend unter /source (Vorgabe /volume1, also /source/<Freigabe>). Beim Anlegen eines Auftrags die Verschlüsselung mit eigenem Passwort einschalten und es sicher aufbewahren: ohne es sind die Sicherungen unlesbar. Zum Zurückspielen ein Ziel außerhalb von /source wählen. Auf der DS213j (500 MB RAM) nicht zu empfehlen."
+notice_en = "Runs as root so all shares are readable (source read-only). Sign in with the initial password. SOURCE_DIR is mounted read-only at /source (default /volume1, so /source/<share>). Turn on encryption with your own passphrase when creating a job and keep it safe: without it the backups cannot be read. Restore to a target outside /source. Not recommended on the DS213j (500 MB RAM)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "UI_PASSWORD"
+generate = "password"
+description = "Startpasswort der Weboberfläche (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "SETTINGS_KEY"
+generate = "secret"
+description = "Schlüssel, mit dem Duplicati gespeicherte Zugangsdaten verschlüsselt (nicht ändern, sonst gehen sie verloren)"
+
+[[env]]
+name = "SOURCE_DIR"
+generate = "dir:/volume1|./quelle"
+description = "NAS-Ordner mit den zu sichernden Daten (nur lesend, im Container unter /source)"
+
+[[env]]
+name = "ALLOWED_HOSTS"
+default = "*"
+description = "Rechnernamen, unter denen die Oberfläche aufgerufen werden darf (* = alle; per IP geht es immer)"
+
+[customization]
+sso = "no"
+no_sso = "Duplicati kennt nur sein Oberflächen-Passwort (OpenID gibt es nur in der kommerziellen Duplicati-Console). Startpasswort behalten, nur im LAN betreiben."
+no_sso_en = "Duplicati only knows its web password (OpenID is part of the commercial Duplicati Console). Keep the start password and run in the LAN only."

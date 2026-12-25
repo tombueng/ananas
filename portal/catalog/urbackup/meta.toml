@@ -1,0 +1,51 @@
+id = "urbackup"
+name = "UrBackup"
+description = "Sicherung von Windows-, Mac- und Linux-Rechnern auf das NAS: Dateien und Abbilder, inkrementell, mit Weboberfläche."
+description_en = "Back up Windows, Mac and Linux computers to the NAS: files and images, incremental, with a web interface."
+long_description = """UrBackup sichert Windows-, Mac- und Linux-Rechner auf das NAS. Es ist für Familien und kleine Büros gedacht, die die Rechner ohne Handgriff automatisch sichern wollen.
+
+Funktionen: Dateisicherung und Abbilder ganzer Laufwerke, inkrementell mit Deduplizierung, automatischer Zeitplan über Programme auf den Rechnern, Wiederherstellung einzelner Dateien oder des gesamten Systems, Weboberfläche für Verwaltung und Statusübersicht.
+
+Hinweise: Das Limit liegt bei 1 GB RAM. Auf jedem zu sichernden Rechner muss ein Client installiert werden. Die Sicherungen brauchen entsprechend viel Speicherplatz und liegen auf demselben NAS, ersetzen also keine Kopie außer Haus. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """UrBackup backs up Windows, Mac and Linux computers to the NAS. It is meant for families and small offices who want their computers backed up automatically without effort.
+
+Features: file backups and images of whole drives, incremental with deduplication, automatic schedule via client programs on the computers, restoring single files or the whole system, and a web interface for management and status.
+
+Notes: the limit is 1 GB of RAM. A client must be installed on every computer to be backed up. Backups need plenty of storage and sit on the same NAS, so they do not replace an off-site copy. There is no sign-in with the portal account."""
+category = "Dateien"
+image = "uroni/urbackup-server:2.5.x"
+license = "AGPL-3.0-or-later"
+homepage = "https://www.urbackup.org"
+web_port = 55414
+web_scheme = "http"
+memory_mb = 1024
+arch = ["amd64", "arm64"]
+ports = ["55414/tcp", "55413/tcp", "55415/tcp", "35623/udp"]
+folders = ["db"]
+notice = "Die Weboberfläche hat anfangs keinen Benutzer: gleich unter Einstellungen → Benutzer einen Administrator anlegen. Sicherungen landen in BACKUP_DIR (Vorgabe /volume1/urbackup, sonst backups im App-Ordner). Der Server läuft im Docker-Netz, deshalb findet der Client ihn nicht per Rundruf: im Client die Serveradresse (Adresse der NAS, Port 55414/55415) von Hand eintragen (Internet-Modus). Das Image trägt nur ein Minor-Tag (2.5.x), kein festes Release; Abbild-Sicherung von Linux-Rechnern braucht Btrfs-Schnappschüsse auf dem Client. Läuft nicht auf 32-Bit-ARM."
+notice_en = "The web interface starts without a user: create an administrator under Settings → Users right away. Backups go to BACKUP_DIR (default /volume1/urbackup, otherwise backups in the app folder). The server runs in the Docker network, so clients do not find it by broadcast: enter the server address (NAS address, port 55414/55415) in the client by hand (internet mode). The image carries only a minor tag (2.5.x), not a fixed release. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "BACKUP_DIR"
+generate = "dir:/volume1/urbackup|./backups"
+description = "Ordner für die Sicherungen der Rechner"
+
+[customization]
+sso = "no"
+no_sso = "UrBackup hat eine eigene Benutzerverwaltung ohne OpenID. Gleich einen Administrator mit Passwort anlegen und nur im LAN betreiben."
+no_sso_en = "UrBackup has its own user management without OpenID. Create an administrator with a password right away and run in the LAN only."
+
+[backup]
+quiesce = "snapshot"

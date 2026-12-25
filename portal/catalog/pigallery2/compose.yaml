@@ -1,0 +1,16 @@
+# PiGallery2 – Fotogalerie für Ordner (MIT), https://bpatrik.github.io/pigallery2/
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  pigallery2:
+    image: bpatrik/pigallery2:3.5.2
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:80"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./config:/app/data/config
+      - ./db:/app/data/db
+      - ./tmp:/app/data/tmp
+      - ${IMAGES_DIR}:/app/data/images:ro
+    mem_limit: 640m

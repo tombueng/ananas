@@ -1,0 +1,323 @@
+# nasmelder – configuration (/etc/nasmelder/config.toml)
+#
+# All values here are the built-in defaults. A missing key falls back to the
+# default. Unknown keys are an error (protection against typos).
+# Durations: "90s", "5m", "6h", "40d". Levels: ok, info, warn, critical.
+# After changes: systemctl reload nasmelder (or restart).
+# Check without sending: nasmelder check
+
+# Name in the subject and title of messages; empty = machine name.
+hostname = ""
+# How often all checks run.
+interval = "5m"
+# Maximum duration of a single check (then it is aborted and a warning is raised).
+check_timeout = "2m"
+# Remembered state (for "notify only on change").
+state_file = "/var/lib/nasmelder/state.json"
+# Current state of all checks as JSON for the web interface (nasportal).
+status_file = "/run/nasmelder/state.json"
+# These helper programs run via "systemd-run --scope" in their own unit so that
+# their memory (apt-get: often over 64 MB; journalctl: page cache of the journal
+# files) does not count against the service's memory limit.
+# Only effective as root with systemd; [] = start everything directly.
+# A change only takes effect after "systemctl restart nasmelder".
+isolate = ["apt-get", "journalctl"]
+
+[notify]
+# From which level on messages are sent (info, warn, critical).
+min_level = "warn"
+# A problem is only reported once it has persisted this long. Things that fix
+# themselves (a container restart, a snapshot that arrives at the next full
+# hour) therefore do not trigger a mail.
+warn_delay = "2h"
+# Critical problems are reported once they have been critical this long ("5m" =
+# confirmed by the next check). "0" = immediately.
+critical_delay = "5m"
+# Reminder for open problems; "0" = no reminder. Every mail also lists all
+# problems that are still open, which resets their reminder as well.
+remind = "24h"
+# "Resolved" only once the good state has lasted this long. Prevents chains of
+# messages when a value oscillates around a threshold. "Resolved" exists only for
+# problems that were mailed before; vanished or renamed entries report nothing.
+resolve_delay = "10m"
+# Quiet hours: warnings, all-clears and reminders wait until they end.
+# Critical problems are always reported immediately. Empty = no quiet hours.
+quiet_hours = "22:00-07:00"
+# Daily short report by mail at this time of day (e.g. "07:30"); empty = off.
+daily_report = ""
+
+[ntfy]
+enabled = false
+# Server and topic. The topic acts like a password: choose it long and random
+# or use your own server with access control.
+url = "https://ntfy.sh"
+topic = ""
+# File with an access token (tk_…), mode 600; empty = no authentication.
+token_file = ""
+# Additional tags (emoji short names or text) for every message.
+tags = ["nas"]
+# URL opened when the message is tapped, e.g. the web interface.
+click = ""
+timeout = "20s"
+
+[ntfy.priority]
+# ntfy priority per level: 1 = min, 2 = low, 3 = default, 4 = high, 5 = urgent.
+# "ok" applies to all-clears.
+ok = 2
+info = 3
+warn = 4
+critical = 5
+
+[mail]
+enabled = false
+# SMTP server. Port 587 = STARTTLS, port 465 = TLS.
+host = ""
+port = 587
+# Empty = by port (465 → tls, otherwise starttls). "none" only for a local relay.
+security = ""
+username = ""
+# File containing only the password. Must have mode 600, otherwise it is rejected.
+password_file = "/etc/nasmelder/smtp-passwort"
+from = ""
+to = []
+timeout = "30s"
+# URL of the web interface; every mail links to it at the end. Empty = no link.
+link = ""
+
+[webhook]
+# Sends every message as JSON (POST) to a URL, e.g. Home Assistant, n8n or a
+# Matrix/Telegram adapter. For the payload see the manual (pulse-channels).
+# Test: nasmelder test-channel webhook
+enabled = false
+# https everywhere; http only on the local network (private address, name without dot, .local, .lan).
+# No credentials in the URL: use token_file for that.
+url = ""
+# File with a bearer token, mode 600; empty = no Authorization header.
+token_file = ""
+timeout = "10s"
+# Retries after a failure (network error, 429, 5xx); 0 = none.
+retries = 2
+
+[syslog]
+# Writes every message to the system log (journald keeps the priority:
+# critical = crit, warning = warning, info = info, all-clear = notice).
+# Test: nasmelder test-channel syslog
+enabled = false
+# "" = local socket /dev/log; "udp" or "tcp" with address = "host:514" for a syslog server.
+network = ""
+address = ""
+tag = "nasmelder"
+facility = "daemon"
+
+# ---------------------------------------------------------------- Checks
+# Every check can be switched off with enabled = false.
+
+[checks.smart]
+# SMART values via "smartctl -j -a -n standby". Sleeping disks are not woken.
+enabled = true
+# Drives like "sda" or "nvme0n1"; empty = all sd*/nvme* from /sys/block.
+devices = []
+exclude = []
+# Temperature in °C.
+temp_warn = 55
+temp_crit = 65
+# Wear in percent (SSD: Percentage Used or 100 − Wear_Leveling_Count).
+wear_warn = 80
+wear_crit = 95
+# Error counters: warning from …, critical from … (0 = off).
+reallocated_warn = 1
+reallocated_crit = 100
+pending_warn = 1
+pending_crit = 10
+uncorrectable_warn = 1
+uncorrectable_crit = 10
+
+[checks.filesystem]
+# Fill level in percent (like df: used / (used + available)).
+# Symlinks are resolved (/volume1 → /srv/dev-disk-by-uuid-…).
+enabled = true
+mounts = ["/", "/volume1"]
+warn = 85
+crit = 95
+
+[checks.btrfs]
+# Error counters (btrfs device stats) and last scrub (btrfs scrub status).
+enabled = true
+# Paths (symlinks are resolved); every file system is checked only once.
+# Empty = all mounted Btrfs file systems; names from [checks.filesystem]
+# mounts are preferred (/volume1 rather than a bind mount of the same volume).
+mounts = []
+# Warning if the last complete scrub is older than this.
+scrub_max_age = "40d"
+
+[checks.start]
+# Message if the NAS was not shut down cleanly beforehand (power loss,
+# crash, hard reset). Needs nasmelder-startmarke.service.
+enabled = true
+
+[checks.systemd]
+# Failed units and services that must be running.
+enabled = true
+must_run = ["smbd", "ssh", "docker", "libvirtd", "nginx", "ds218plus-hw"]
+# Failed units that should not be reported (e.g. "foo.service").
+ignore_failed = []
+
+[checks.snapshots]
+# Newest snapshot per share (name <share>.<YYYYMMDDThhmm>, like btrbk).
+# An older snapshot is fine if the share has not changed since
+# (btrbk snapshot_create onchange). The shares live next to dir (btrbk: volume/<share>).
+enabled = true
+dir = "/volume1/.snapshots"
+max_age = "3h"
+# Prefixes that are no longer checked (e.g. deleted shares).
+ignore = []
+
+[checks.hardware]
+# State of the hardware service (temperatures, fan).
+enabled = true
+state_file = "/run/ds218plus/state.json"
+# Older than this = the hardware service is hung.
+max_age = "60s"
+cpu_warn = 80
+cpu_crit = 95
+disk_warn = 55
+disk_crit = 65
+
+[checks.updates]
+# "apt-get -s dist-upgrade" at most once per interval. The package lists
+# are refreshed by apt-daily.timer (apt update), not by nasmelder.
+enabled = true
+interval = "6h"
+# Security updates (suite *-security) only count as a warning once they have been
+# pending this long (unattended-upgrades gets time to install them itself).
+security_grace = "24h"
+# /run/reboot-required: info, warning from this age on.
+reboot_warn_after = "48h"
+# Package lists older than this = apt update is not running (warning).
+lists_max_age = "7d"
+
+[checks.docker]
+# Docker Engine API over the Unix socket.
+enabled = true
+socket = "/var/run/docker.sock"
+# Containers that must be running, e.g. ["paperless-webserver-1", "teddycloud"].
+expected = []
+# Containers that are never reported.
+ignore = []
+# Start containers that should run but are stuck (never started, crashed and
+# given up by Docker): at most 3 times a day; the report says what was tried.
+# Containers stopped by hand are left alone.
+restart_stuck = true
+
+[checks.vms]
+# libvirt VMs that must be running.
+enabled = true
+uri = "qemu:///system"
+expected = ["homeassistant"]
+
+[checks.logins]
+# Failed logins from the journal.
+enabled = true
+# Time window and threshold (number of failed attempts, all sources combined).
+window = "1h"
+threshold = 10
+# Critical from this count on; 0 = never critical.
+critical_threshold = 0
+# Sources: ssh (sshd), nasportal ("login failed"), samba (auth_audit).
+sources = ["ssh", "nasportal", "samba"]
+# Addresses whose failed attempts do not count (e.g. a test machine).
+ignore_ips = []
+
+[checks.certificates]
+# Expiry date of PEM certificates (first certificate in the file).
+enabled = true
+files = ["/etc/ssl/ha.example.org/rsa-fullchain.pem"]
+warn_days = 21
+crit_days = 7
+
+[checks.restore_test]
+# Result of the weekly restore test (ananas-restore-test, per Kopia job
+# /var/lib/kopia/<job>.restore-test.json). Critical if the test fails or if there
+# has been no successful test for this long; info on success, at most this often.
+enabled = true
+max_age = "14d"
+report_every = "7d"
+
+[checks.app_dump]
+# Result of the app dump step before every Kopia run (ananas-app-dump, called by
+# kopia-run). Critical if the last run had failed dumps (app and reason are
+# named); warning if the file is older than max_age although apps with a recipe
+# are installed. No file or no apps: nothing is reported.
+enabled = true
+file = "/var/lib/ananas-app-dump/.app-dump.json"
+max_age = "3d"
+
+[checks.client_backup]
+# Status file of the portal's PC backup (page "PC backup", written every 15 min).
+# Warning for every device without a complete snapshot for stale_days (the portal
+# decides, default 3 days) and if the file is older than max_age (portal no longer
+# running). No file, or PC backup switched off / no repository: nothing is reported.
+enabled = true
+file = "/run/ananas/client-backup.json"
+max_age = "45m"
+
+[checks.ha_update]
+# Result of the nightly Home Assistant update (ananas-ha-update, hw/updates). Warning for a
+# failed or rolled back update, critical if the rollback failed too, warning if no run
+# finished for max_age. No file (no Home Assistant VM): nothing is reported.
+enabled = true
+file = "/var/lib/ananas/ha-update/status.json"
+max_age = "4d"
+
+[checks.raid]
+# Status file of the portal's storage assistant (page "Storage", written every
+# 5 min, also for a running RAID1 when the assistant is off). Critical if the
+# RAID1 is degraded (device missing); warning for device errors, a mirror that
+# is not redundant, or a file older than max_age (portal no longer running).
+# Balance in progress is not a problem. No file: nothing is reported.
+enabled = true
+file = "/run/ananas/storage-raid.json"
+max_age = "15m"
+
+[checks.quotas]
+# Status file of the portal's share quotas (Btrfs qgroups, page "Storage",
+# written every 5 min). Warning for every share or home folder at or above its
+# warning threshold, critical when the limit is reached (named with usage). File
+# older than max_age: warning. No file, or quotas switched off: nothing is reported.
+enabled = true
+file = "/run/ananas/quotas.json"
+max_age = "15m"
+
+[checks.port_forwards]
+# Status file of the portal's port forward manager (Assistants -> Port forwards,
+# written every minute). Critical if a wanted, not switched-off forward is missing
+# or expired (name, protocol and port are named); warning if the router gives the
+# port to another device (foreign), does not answer, or if the file is older than
+# max_age (portal no longer running). No file: nothing is reported.
+enabled = true
+file = "/run/ananas/portforwards.json"
+max_age = "15m"
+
+[checks.backup]
+# File or directory must be younger than max_age (e.g. for Kopia).
+enabled = true
+
+# Example (activate by removing the "#"; may be repeated any number of times):
+# [[checks.backup.path]]
+# name = "Kopia Standort B"
+# path = "/var/lib/kopia/letzte-sicherung"
+# max_age = "26h"
+# # newest = true: for directories the newest entry inside counts.
+# newest = false
+# # Level when exceeded: info, warn or critical.
+# level = "warn"
+# # systemd unit of the job: while it is running, a missing or old
+# # trace is only "info" (the first run of a large backup takes days).
+# unit = "kopia-nach-nas2.service"
+# Alarm (critical, also at night) if an unusual amount is new/changed or has
+# vanished within 24 h: more than change_factor times the usual amount for such
+# a period (last 30 days) and at least change_floor_gb. Applies to Kopia jobs
+# run via kopia-run; armed after 7 days with backups.
+# change_factor = 3
+# change_floor_gb = 5
+# change_off = false

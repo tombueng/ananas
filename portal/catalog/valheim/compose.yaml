@@ -1,0 +1,32 @@
+# Valheim Server (lloesche/valheim-server-docker, MIT), https://github.com/lloesche/valheim-server-docker
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# Keine Weboberfläche: nur die Spielports (UDP).
+services:
+  valheim:
+    image: lloesche/valheim-server:sha-0ab6cdcc16dd
+    restart: unless-stopped
+    cap_add:
+      - sys_nice
+    ports:
+      - "2456:2456/udp"
+      - "2457:2457/udp"
+      - "2458:2458/udp"
+    environment:
+      TZ: ${TZ}
+      SERVER_NAME: ${SERVER_NAME}
+      WORLD_NAME: ${WORLD_NAME}
+      SERVER_PASS: ${SERVER_PASS}
+      SERVER_PUBLIC: "false"
+    volumes:
+      - ./config:/config
+      - ./server:/opt/valheim
+    # the game port (2456/udp) is bound once the world is loaded; the Steam query port (2457) stays silent for a
+    # non-public server (SERVER_PUBLIC=false), so it cannot serve as a health check
+    healthcheck:
+      test: ["CMD-SHELL", "grep -qE ':0998 ' /proc/net/udp /proc/net/udp6"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15m
+    stop_grace_period: 2m
+    mem_limit: 6g

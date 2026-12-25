@@ -1,0 +1,49 @@
+id = "seerr"
+name = "Seerr"
+description = "Film- und Serienwünsche für Jellyfin, Plex oder Emby verwalten."
+description_en = "Manage movie and show requests for Jellyfin, Plex or Emby."
+long_description = """Seerr verwaltet Film- und Serienwünsche für Jellyfin, Plex oder Emby. Benutzer suchen in einer übersichtlichen Oberfläche nach Titeln und stellen Anfragen, die der Betreiber freigibt. Es ist für Familien und Freunde gedacht, die auf einem gemeinsamen Medienserver mitbestimmen sollen.
+
+Funktionen: Suche und Entdecken mit Postern und Beschreibungen, Anfragen mit Freigabe oder automatischer Annahme, Übergabe an Radarr und Sonarr, Benutzerrechte und Kontingente, Benachrichtigungen und Anzeige, was schon verfügbar ist.
+
+Hinweise: Etwa 512 MB RAM. Sinnvoll ist es nur zusammen mit Jellyfin, Plex oder Emby, meist auch mit Radarr und Sonarr. Die Anmeldung läuft über das Konto des Medienservers, nicht über das Portal-Konto."""
+long_description_en = """Seerr manages movie and show requests for Jellyfin, Plex or Emby. Users search for titles in a clear interface and make requests that the operator approves. It is meant for families and friends who should have a say on a shared media server.
+
+Features: search and discovery with posters and descriptions, requests with approval or automatic acceptance, hand-over to Radarr and Sonarr, user permissions and quotas, notifications and an indication of what is already available.
+
+Notes: about 512 MB of RAM. It only makes sense together with Jellyfin, Plex or Emby, usually also with Radarr and Sonarr. Sign-in uses the media server account, not the portal account."""
+category = "Medien"
+image = "ghcr.io/seerr-team/seerr:v3.5.2"
+license = "MIT"
+homepage = "https://seerr.dev"
+web_port = 5055
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["5055/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Gleich nach dem Installieren die Einrichtung durchlaufen. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Run the setup right after installing. Does not run on 32-bit ARM."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (nur Plex-, Jellyfin- und lokale Konten). Es gilt die lokale Anmeldung; nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (only Plex, Jellyfin and local accounts). Local sign-in applies; run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/db/db.sqlite3 \".backup '{out}'\""
+dump_needs = "config/db/db.sqlite3"
+dump_file = "seerr.sqlite3"

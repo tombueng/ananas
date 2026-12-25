@@ -1,0 +1,757 @@
+# nasportal – configuration
+#
+# Location: /etc/nasportal/config.toml
+# After changes: sudo systemctl restart nasportal nasportal-helper
+# Unknown keys are errors (so typos are noticed immediately).
+
+[server]
+# HTTP port. With HTTPS enabled it only redirects to HTTPS. "" disables HTTP.
+http = ":5000"
+# HTTPS port. "" disables HTTPS; HTTP then serves the UI directly
+# (only sensible behind a TLS-terminating reverse proxy).
+https = ":5001"
+redirect_http = true
+# Own certificate (PEM). Empty = self-signed certificate under state_dir.
+tls_cert = ""
+tls_key = ""
+# Location of the self-signed certificate.
+state_dir = "/var/lib/nasportal"
+# Only enable HSTS when a trusted certificate is in use.
+hsts = false
+
+[auth]
+# Only members of these groups may log in.
+admin_groups = ["administrators", "sudo"]
+# Log out after this many minutes without activity.
+session_idle_minutes = 60
+# A new login is required after this many hours at the latest.
+session_max_hours = 12
+# Failed attempts per IP address, then a lockout for lockout_minutes.
+max_failures = 5
+lockout_minutes = 10
+# Two-factor login (TOTP, authenticator app). Anyone can enable it for
+# themselves; members of these groups must set it up before they can use the
+# portal. Example: ["administrators"]
+totp_required_groups = []
+# Secrets (root only, 0600) – the root helper verifies the codes.
+totp_dir = "/etc/nasportal/totp"
+# Name in the authenticator app; empty = ui.title or host name.
+totp_issuer = ""
+# Key for the signed token (JWT, HS256, 5 min) that /api/auth/verify hands to
+# nginx for the file manager (header X-Portal-Token). The root helper
+# creates the file at start (root:nasportal 0640). "" = no token.
+jwt_key = "/etc/nasportal/jwt-dateimanager.key"
+# "Trust this device": after a correct two-factor code a browser may go this
+# many days without a code (password only). Trust ends earlier if the password
+# or TOTP changes, or the account is locked, deleted or removed from
+# admin_groups. List: server.state_dir/
+# trusted-devices.json (0600). 0 = off (no checkbox, always the code).
+trust_device_days = 365
+# "Stay signed in" (checkbox at login): the session only ends after
+# remember_days days without use, at the latest after remember_max_days. Without the checkbox
+# session_idle_minutes and session_max_hours apply. Sessions survive a
+# portal restart (server.state_dir/sessions.json, 0600, only hashes of the
+# session keys). Password change, lockout or "End other sessions"
+# also end these sessions. 0 = off (no checkbox).
+remember_days = 30
+remember_max_days = 365
+# Passkeys (WebAuthn): a second factor and login without a password. Off by
+# default. Needs a valid HTTPS certificate and a host name (no IP address):
+# the relying party is the host of oidc.issuer (or gateway.host), see
+# docs/admin/passkeys.md. Keys are kept in <totp_dir>/passkeys/<user>.json.
+passkeys = false
+# "preferred": use PIN/biometrics when the authenticator offers it (a passkey
+# with it counts as two factors); "required": always.
+passkey_user_verification = "preferred"
+# Name shown by the authenticator; empty = ui.title or host name.
+# passkey_rp_name = ""
+# Override the derived relying party (host name) and the allowed origins:
+# passkey_rp_id = "nas.example.org"
+# passkey_origins = ["https://nas.example.org:5001"]
+
+[oidc]
+# Central login (OpenID Connect) for other apps on the NAS: Immich,
+# Arcane, Paperless-ngx … sign their users in through the portal (password
+# and TOTP if enabled, as in the portal). Whoever may log in to the portal
+# (auth.admin_groups) may sign in; allowed_groups restricts further per app.
+# Empty = off. Otherwise the public address of the portal, exactly as the apps
+# enter it (https, no path, no trailing /), e.g.
+# issuer = "https://nas.example.org:5001"
+issuer = ""
+# Users without an entry in [oidc.emails] get <login>@<email_domain>.
+# Empty = then no e-mail address (Immich needs one).
+email_domain = ""
+# The signing key (RSA 2048) is created at first start under
+# server.state_dir/oidc-signing-key.pem (0600, owned by the web service).
+#
+# Different addresses per login:
+# [oidc.emails]
+# alice = "alice@example.org"
+#
+# One app per [[oidc.clients]]. Create the secret (writes secret_file with
+# root:nasportal 0640 and shows it once):
+#   sudo nasportal oidc-client-secret immich
+# Then: sudo systemctl restart nasportal
+#
+# redirect_uris are compared exactly. http only for hosts on the home network
+# (name without a dot, .local, .fritz.box, .home.arpa, private IP), otherwise https;
+# apps on the phone with their own scheme (app.immich:///…).
+# Also patterns (more convenient but less strict – production apps are better
+# off with exact addresses): ":*" = any port, "*." = subdomains (at least
+# two labels behind it), "/*" at the end = path and everything below;
+# http://localhost/…, http://127.0.0.1/… and http://[::1]/… without port
+# apply to any port. Apps without a secret (command line, desktop,
+# development): public = true instead of secret_file, PKCE S256 is then mandatory.
+#
+# [[oidc.clients]]
+# id = "immich"
+# name = "Immich"
+# secret_file = "/etc/nasportal/oidc/immich.secret"
+# redirect_uris = [
+#   "app.immich:///oauth-callback",
+#   "http://nas1:2283/auth/login",
+#   "http://nas1:2283/user-settings",
+# ]
+# post_logout_redirect_uris = ["http://nas1:2283/auth/login"]
+# allowed_groups = ["administrators"]   # empty = everyone who may log in to the portal
+# require_pkce = false                  # true = only with PKCE S256 (PKCE is always verified when sent)
+# # Extra claims for this app only: value of the first matching
+# # group, otherwise default.
+# [oidc.clients.claims.immich_role]
+# default = "user"
+# by_group = [{ group = "administrators", value = "admin" }]
+#
+# [[oidc.clients]]
+# id = "arcane"
+# name = "Arcane"
+# secret_file = "/etc/nasportal/oidc/arcane.secret"
+# redirect_uris = ["http://nas1:3552/auth/oidc/callback"]
+# allowed_groups = ["administrators"]
+#
+# [[oidc.clients]]
+# id = "paperless"
+# name = "Paperless"
+# secret_file = "/etc/nasportal/oidc/paperless.secret"
+# redirect_uris = ["http://nas1:8777/accounts/oidc/nasportal/login/callback/"]
+# allowed_groups = ["administrators"]
+# require_pkce = true
+#
+# [[oidc.clients]]
+# id = "projekte"
+# name = "Eigene Projekte"
+# public = true
+# redirect_uris = ["http://localhost/*", "http://127.0.0.1/*", "http://192.168.1.52:*/*",
+#   "http://nas1:*/*", "http://nas1.local:*/*",
+#   "https://nas.example.org:*/*", "https://*.nas.example.org:*/*"]
+# allowed_groups = ["administrators"]
+
+[helper]
+# Unix socket of the root helper (nasportal-helper.service).
+# "" = no helper; the portal itself must then run as root (not recommended).
+socket = "/run/nasportal/helper.sock"
+# Only the web service (user nasportal with this primary group) and root
+# may talk to the helper. Do not add other users to this group:
+# whoever reaches the helper can trigger all administrative actions.
+allowed_group = "nasportal"
+# State of the helper (pending network changes …), root only (0700).
+# Must lie outside server.state_dir, which is owned by the web user.
+state_dir = "/var/lib/nasportal-helper"
+
+[hardware]
+model = "DS218+"
+state_file = "/run/ds218plus/state.json"
+cmd_file = "/run/ds218plus/cmd"
+
+[ui]
+# Display name at the top left and on the login page. Empty = host name.
+title = ""
+# auto (follows the operating system) | light | dark
+theme = "auto"
+# de | en
+language = "de"
+# Show the host name on the login page.
+show_hostname_on_login = true
+
+[services]
+# These systemd units appear under "Services".
+units = [
+  "openmediavault-engined.service",
+  "smbd.service",
+  "nfs-server.service",
+  "ssh.service",
+  "docker.service",
+  "libvirtd.service",
+  "cockpit.socket",
+  "ds218plus-hw.service",
+  "unattended-upgrades.service",
+  "btrbk.timer",
+  "nasportal-helper.service",
+]
+# The Logs page shows the journal of exactly these units.
+
+[docker]
+socket = "/var/run/docker.sock"
+
+[vms]
+uri = "qemu:///system"
+# Link to the Cockpit console. {host} is replaced by the host name in the browser.
+cockpit_url = "https://{host}:9090/machines"
+
+[updates]
+# Run the apt simulation at most this often (minutes).
+cache_minutes = 30
+unattended_log = "/var/log/unattended-upgrades/unattended-upgrades.log"
+# Holds Unattended-Upgrade::Automatic-Reboot-Time (changeable under "Updates").
+unattended_conf = "/etc/apt/apt.conf.d/53ananas-neustart"
+# Check container images against the registry (Docker Hub, ghcr.io, lscr.io …;
+# anonymous, HEAD requests only). The result is reused for image_hours hours.
+images = true
+image_hours = 6
+# Only public addresses are queried (protection against abuse via
+# registry responses). Allow your own registries on the home network here, e.g. ["registry.fritz.box:5000"].
+image_local_registries = []
+
+[network]
+# Interfaces whose names start with these prefixes are hidden.
+hide = ["lo", "veth", "br-", "docker", "virbr", "vnet", "macvtap"]
+
+[accounts]
+# New users get the next free UID from this value on.
+min_uid = 1033
+# Home folder of new users: <home_base>/<name>, linked from <samba_home>/<name>
+# (the share [home] points to /srv/samba-home/%U).
+home_base = "/volume1/homes"
+samba_home = "/srv/samba-home"
+# Groups that may be assigned in the portal (plus all self-created groups).
+assignable_groups = ["administrators", "sudo", "docker", "libvirt", "users"]
+min_password = 10
+
+[tasks]
+# These timers appear under "Tasks" and can be started/stopped there.
+timers = [
+  "paperless-ai-waechter.timer",
+  "ladebericht.timer",
+  "btrbk.timer",
+  "apt-daily-upgrade.timer",
+  "fstrim.timer",
+]
+
+[stacks]
+# Folders with compose.yaml/docker-compose.yml directly under these paths are stacks.
+roots = ["/volume1/docker", "/opt"]
+
+[admin]
+# Audit log (JSON lines), logs of background jobs, backup copies
+audit_log = "/var/log/nasportal/audit.log"
+jobs_dir = "/var/log/nasportal/jobs"
+backup_dir = "/var/lib/nasportal-helper/backup"
+# Delete backup sets after this many days or beyond this count.
+backup_keep_days = 90
+backup_keep_sets = 200
+
+[history]
+# Resource history (1-minute values for 48 h, 15-minute values for 30 days).
+# The values live in RAM and are appended as JSON lines every 10 minutes
+# (a few KB per write). Empty = RAM only, empty after a restart.
+dir = "/var/lib/nasportal/history"
+
+[events]
+# Sources for the event timeline (/api/events?range=24h|7d).
+apt_history = "/var/log/apt/history.log"
+# Boot attempt counter (0 = normal, 2 = fallback).
+boot_attempt = "/run/ds218plus/startversuch"
+# Container crashes and restarts from the Docker event log.
+docker = true
+
+[melder]
+# nasmelder: state (read only) and notification channels (ntfy, mail).
+# config = "" disables the settings page.
+status = "/run/nasmelder/state.json"
+config = "/etc/nasmelder/config.toml"
+unit = "nasmelder.service"
+binary = "/usr/bin/nasmelder"
+
+[catalog]
+# App catalog: templates (compose.yaml + meta.toml per app) and target folder.
+# Installed apps live in <apps_dir>/<app>/ (compose.yaml, .env, data).
+dir = "/usr/share/nasportal/catalog"
+apps_dir = "/volume1/docker"
+# Ports a catalog app may never use (in addition to all ports
+# that something is currently listening on).
+reserved_ports = [22, 80, 139, 443, 445, 2200, 2283, 3000, 5000, 5001, 5002, 5003, 8443, 8777, 9090]
+
+[omv]
+# Socket of omv-engined.
+socket = "/var/run/openmediavault/engined.sock"
+
+[samba]
+# Samba configuration for the "Shares" page. "" = page off.
+conf = "/etc/samba/smb.conf"
+# After the one-time switch (Shares page → "Set up management"):
+# smb.conf includes index, index includes one file per share from shares_dir.
+index = "/etc/samba/freigaben.conf"
+shares_dir = "/etc/samba/freigaben.d"
+# New shares are created as Btrfs subvolumes under this volume.
+volume = "/volume1"
+
+[snapshots]
+# btrbk snapshot directory (names like share.20250115T0400). "" = page off.
+dir = "/volume1/.snapshots"
+# Warning when the newest snapshot of a share is older than this (hours, 0 = never).
+max_age_hours = 3
+# Retention according to btrbk.conf, display only.
+retention = "24h 14d 8w 6m"
+# Timer that starts btrbk (shown as "last/next run").
+timer = "btrbk.timer"
+
+# ---------------------------------------------------------------------------
+# App tiles
+#   url         Link for the browser. {host} = host name under which the portal
+#               is currently being accessed.
+#   health_url  Queried by the server every 60 s ({host} = 127.0.0.1).
+#               Empty = no check.
+#   health_insecure = true allows self-signed certificates during the check.
+#   embed = true opens the app on the desktop in a window instead of in a
+#               new tab (https only, the proxy must allow embedding by the
+#               portal: frame-ancestors).
+#   icon        settings, container, terminal, image, folder, archive, home,
+#               file-text, radio, server, cloud, database, shield, globe,
+#               monitor, music, video, book, app
+# ---------------------------------------------------------------------------
+
+[network_settings]
+# IPv4 settings of the bridge (systemd-networkd). Only
+# Address/Gateway/DNS/DHCP/MTUBytes are changed; every change must be confirmed
+# from the new address within confirm_seconds, otherwise the
+# root helper reverts it automatically via a systemd timer.
+# network_file = "" disables editing.
+interface = "br0"
+network_file = "/etc/systemd/network/22-br0.network"
+# Members of the bridge (get the same MTU).
+port_files = ["/etc/systemd/network/21-eth0.network"]
+confirm_seconds = 90
+notes = ["An br0 hängen die Home-Assistant-VM und teddycloud (macvlan). Beim Umschalten sind sie kurz nicht erreichbar; ihre eigenen Adressen ändern sich nicht."]
+
+[power_schedules]
+# Schedules for reboot/shutdown: nasportal-power-<id>.timer/.service
+unit_dir = "/etc/systemd/system"
+
+[getting_started]
+# Getting-started checklist (overview). Each check takes at most 3 s, result valid for 5 min.
+immich_url = "http://127.0.0.1:2283/api/server/config"
+# Dockge database; checked with the sqlite3 command (otherwise "unknown").
+dockge_db = "/opt/dockge/data/dockge.db"
+certificate = "/etc/letsencrypt/live/home.example.org/fullchain.pem"
+certificate_days = 7
+ha_backup_dir = "/volume1/homeassistant-backup"
+ha_backup_days = 8
+# Items that should not appear at all, e.g. ["immich"].
+hidden = []
+# Change the targets of the items ({host} = host name from the address bar), e.g.
+# links = { dockge = "http://{host}:5002/" }
+
+[chronik]
+# History database ananas-chronik (backup status, update history, performance
+# up to 1 year). The user nasportal must be in the group ananas-chronik.
+# Empty = off.
+socket = "/run/ananas-chronik/api.sock"
+
+[backup]
+# Folder with the stored SSH keys of the backup accounts (<account>.keys).
+key_dir = "/etc/ssh/sicherung"
+
+# Incoming backups: another site writes to this folder via SFTP.
+# share = share whose btrbk snapshots protect the folder
+# (empty = first folder under /volumeN, e.g. Backup-nas2).
+[[backup.incoming]]
+name = "Remote"
+path = "/volume1/Backup-Remote/kopia-nas2"
+account = "nas2-backup"
+
+# Second Kopia target in the cloud (S3 compatible incl. Backblaze B2, Wasabi, MinIO;
+# SFTP; rclone remote). Off by default; nothing is created or connected until an
+# administrator runs the wizard "Cloud backup" on the backup page.
+# Credentials NEVER belong here: the helper writes them to env_file (root, 0600).
+# provider ... region only pre-fill the wizard.
+[backup.cloud]
+enabled = false
+# provider = "b2"
+# endpoint = "s3.us-west-004.backblazeb2.com"   # https only
+# bucket = "my-nas-backup"
+# prefix = "ananas"
+# region = "us-west-004"
+script = "/usr/lib/ananas/ananas-cloud-backup"
+env_file = "/etc/ananas/cloud-backup.env"
+kopia_dir = "/etc/kopia"
+lib_dir = "/var/lib/kopia"
+unit_dir = "/etc/systemd/system"
+# Only folders below these can be chosen as sources.
+source_roots = ["/volume1"]
+# Pre-selected in the wizard (empty = nothing; "only what matters" is your call).
+default_sources = []
+# Folder names below the roots that are not offered (other sites' repositories).
+exclude = ["Backup-Remote", "clients-backup"]
+# Weekly at night, upload limited (Mbit/s).
+default_day = "sun"
+default_time = "03:00"
+default_throttle_mbit = 20
+# Time limit of the connection test.
+test_seconds = 45
+
+[networks]
+# Where a connection comes from: home network (lan), backup tunnel (tunnel) or
+# internet. The classes apply to the per-user login rules (page
+# Users), the networks of the apps in the app gateway and access from the
+# tunnel network. Empty lists = default: private ranges and loopback = lan,
+# 10.213.218.0/30 = tunnel (checked first), the rest = internet. The global
+# IPv6 prefixes of the own interfaces automatically count as lan.
+# lan = ["192.168.1.0/24"]
+# tunnel = ["10.213.218.0/30"]
+# "Login allowed from" rules per user (only the root helper writes them).
+# Users without an entry may log in from anywhere;
+# new users get the default (initially home network only).
+login_origin_file = "/etc/nasportal/login-origins.json"
+
+[tunnel_access]
+# Setting "Access from the tunnel network" (backup partner): how far the
+# other NAS reaches through the tunnel – backup_only (default),
+# portal_and_apps, all. The portal writes the rules of the level to this file; it only fills the
+# chain `chain` of the existing tunnel firewall, but never replaces
+# its fixed rules. Changes are checked beforehand with `nft -c` and are
+# reverted automatically after confirm_seconds without confirmation. Empty = off.
+file = "/etc/ananas/tunnel-zugang.nft"
+# nft table of the tunnel firewall, e.g. "inet filter"
+table = "inet tunnel_nas2"
+chain = "zugang"
+# Tunnel address of the other station
+peer = "10.213.218.2"
+# HTTPS ports of the apps/gateway that the level portal_and_apps opens in addition to the
+# portal port ([server] https).
+app_ports = []
+# Stay closed even at level all.
+blocked_ports = []
+confirm_seconds = 90
+# "Prepare firewall" (button or `nasportal tunnel-prepare`): with an
+# older tunnel firewall without chain `chain`, an empty chain is created in this file
+# and a `jump` is added before `counter drop` in the named chain.
+prepare_file = "/etc/nftables.d/tunnel-nas2.nft"
+prepare_chain = "input"
+
+[[apps]]
+name = "OpenMediaVault"
+description = "Einstellungen: Freigaben, Benutzer, Netzwerk"
+description_en = "Settings: shares, users, network"
+icon = "settings"
+category = "system"
+url = "http://{host}/"
+health_url = "http://{host}/"
+
+[[apps]]
+name = "Dockge"
+description = "Container und Compose-Stapel verwalten"
+description_en = "Manage containers and compose stacks"
+icon = "container"
+category = "system"
+# Dockge runs on 5001 by default – moved to 5002 here because the portal uses 5001.
+url = "http://{host}:5002/"
+health_url = "http://{host}:5002/"
+
+[[apps]]
+name = "Cockpit"
+description = "Server-Konsole und virtuelle Maschinen"
+description_en = "Server console and virtual machines"
+icon = "terminal"
+category = "system"
+url = "https://{host}:9090/"
+health_url = "https://{host}:9090/"
+health_insecure = true
+
+[[apps]]
+name = "Immich"
+description = "Fotos und Videos vom Handy"
+description_en = "Photos and videos from your phone"
+icon = "image"
+category = "media"
+url = "http://{host}:2283/"
+health_url = "http://{host}:2283/api/server/ping"
+
+[[apps]]
+name = "OpenCloud"
+description = "Dateien im Browser und auf allen Geräten"
+description_en = "Files in the browser and on all devices"
+icon = "folder"
+category = "files"
+url = "https://{host}:9200/"
+health_url = "https://{host}:9200/"
+health_insecure = true
+
+[[apps]]
+name = "Kopia"
+description = "Sicherung: Client und Repository-Server"
+description_en = "Backup: client and repository server"
+icon = "archive"
+category = "system"
+url = "https://{host}:51515/"
+health_url = "https://{host}:51515/"
+health_insecure = true
+
+[[apps]]
+name = "Home Assistant"
+description = "Hausautomation (VM)"
+description_en = "Home automation (VM)"
+icon = "home"
+category = "home"
+url = "http://192.168.1.147:8123/"
+health_url = "http://192.168.1.147:8123/"
+
+[[apps]]
+name = "Paperless"
+description = "Dokumente scannen, erkennen, ablegen"
+description_en = "Scan, recognise and file documents"
+icon = "file-text"
+category = "files"
+url = "http://{host}:8777/"
+health_url = "http://{host}:8777/"
+
+[[apps]]
+name = "teddycloud"
+description = "Toniebox-Server"
+description_en = "Toniebox server"
+icon = "radio"
+category = "home"
+url = "http://192.168.1.210/"
+# Runs in the macvlan network: the host itself cannot reach this address without
+# a macvlan helper interface. Then leave health_url empty.
+health_url = "http://192.168.1.210/"
+
+# UPS via NUT (display only; setup: docs/admin/ups.md). Default: off.
+# [ups]
+# enabled = true
+# nut_host = "localhost"
+# nut_port = 3493
+# ups_name = "ups"
+# shutdown_order = ["vm:homeassistant", "docker"]  # is in /run/ananas/ups.json
+# low_battery_percent = 30
+# runtime_min_seconds = 300
+# status_file = "/run/ananas/ups.json"
+
+# Energy control centre (docs/admin/power.md): power draw (RAPL measurement or
+# model), consumers, cost, energy profiles, sleep schedules, Wake-on-LAN.
+# Measuring and showing always works; every CHANGE needs enabled = true (default: off).
+# [power]
+# enabled = false
+# status_file = "/run/ananas/power.json"       # for Pulse and ananas-chronik; "" = do not write
+# interval_seconds = 30
+# price_per_kwh = 0.35
+# currency = "EUR"
+# co2_grams_per_kwh = 380                      # 0 = hide CO2
+# default_profile = ""                         # applied at boot by `nasportal power restore`
+# trial_minutes = 5                            # 0 = a profile stays until you change it
+# net_interface = ""                           # "" = detect the physical port
+#
+# [power.model]                                # 0 = default of the device class (datasheet values)
+# base_watts = 0
+# hdd_active_watts = 0
+# psu_efficiency = 0
+# measured_idle_watts = 0                      # reading of your plug meter (shown next to the estimate)
+# measured_idle_notice = ""
+#
+# [power.sleep]                                # sleeping is off by default
+# enabled = false
+# mode = "suspend"                             # or "poweroff"
+# defer_minutes = 60
+# block_on_smb = true
+# block_on_logins = true
+# block_on_vms = true
+# block_on_ups = true
+# block_on_network = true
+# busy_net_kbps = 256
+# post_wake_units = ["wg-quick@wg-nas2.service"]
+#
+# [[power.peers]]                              # Wake-on-LAN targets
+# name = "nas2"
+# mac = "00:11:32:aa:bb:cc"
+# broadcast = "192.168.1.255"
+# host = "192.168.1.24"
+#
+# [power.profiles.night]                       # own profile (the built-in ones: performance, balanced, saving)
+# label = "Night"
+# governor = "schedutil"
+# max_freq_percent = 50
+# no_turbo = true
+
+# Btrfs quotas per share (docs/admin/quotas.md). Quotas are switched on in the
+# portal (Storage page) by an administrator, never by this file.
+# [quotas]
+# warn_percent = 90                          # default warning threshold (1-99)
+# status_file = "/run/ananas/quotas.json"    # for Pulse (nasmelder); "" = do not write
+# interval_seconds = 300                     # how often the status file is refreshed
+
+# Multi-tenancy (docs/admin/tenants.md). Off by default: no tenant route answers and
+# only administrators can sign in. When on, administrators create tenants; tenant
+# users are Linux accounts <tenant>.<name> (no shell, no sudo, primary group t-<tenant>).
+# [tenants]
+# enabled = false
+# base = "/volume1/tenants"                  # one folder per tenant below it
+
+# Websites (docs/admin/hosting.md): one small container per site with its own Docker
+# network, limits and a vhost in the app gateway. Off by default: every hosting route
+# answers 404 and the page is hidden. Needs Docker, and nginx plus a certificate for domains.
+# [hosting]
+# enabled = false
+# base = "/volume1/hosting"                  # sites of the device level: <base>/<id>/{www,data,logs}
+#                                            # (sites of a tenant: <tenants.base>/<tenant>/sites/<id>/)
+# update_window = "03:00-05:00"              # daily window for image updates; a site may move it, not switch it off
+# port_min = 18000                           # host ports (127.0.0.1) of the web containers
+# port_max = 18999
+# health_timeout_seconds = 300               # how long a new container may take to become healthy
+# domain_suffixes = []                       # tenants may only use names below these domains (empty = tenants may not set own domains; the administrator is never limited)
+# tenant_public = false                      # tenants may switch a site to "reachable from the internet" (default: only the administrator)
+# max_site_ram_mb = 0                        # cap per site for tenant accounts (0 = 4096 MB, -1 = none); the administrator is not capped
+# max_site_cpus = 0                          # cap per site for tenant accounts (0 = 4 CPUs, -1 = none)
+# [hosting.images]                           # override image tags: "<runtime>" or "<runtime>-<version>"
+# php = "php:8.3-fpm-alpine"                 # runtimes: static, php, python, node, java
+# mariadb = "mariadb:11.4"                   # database servers (image tags are fixed in the code, these override them)
+# postgres = "postgres:17-alpine"
+# sftp = "alpine:3.22"                       # base image the SFTP container is built from (adds openssh-server)
+# Databases (hosting.md, "Databases"): one shared MariaDB and one PostgreSQL container for the whole
+# device, started when the first database is created; one database and one user per site. Default off.
+# databases = false
+# mariadb_ram_mb = 512                       # memory limit of the MariaDB container
+# postgres_ram_mb = 384                      # memory limit of the PostgreSQL container
+# SFTP (hosting.md, "File access"): one SFTP container; every account sees only www/ and data/ (logs read
+# only) of one site. Default off. The port is NOT opened in the router or firewall by the portal.
+# sftp = false
+# sftp_port = 2022                           # host port (22 = host sshd, 2200 rescue SSH, 2222 disk unlock)
+# sftp_passwords = false                     # allow password logins (default: SSH keys only)
+# sftp_bind = ""                             # address of the SFTP port (default: the LAN address of the device, else 127.0.0.1; "0.0.0.0" = all)
+
+# Progress counters of running apps on the catalogue page (docs/admin/catalog.md,
+# "Progress counters"): Immich and every app whose meta.toml has a [progress]
+# table. Read-only SELECT queries through the root helper, only while the
+# container runs.
+# [app_progress]
+# enabled = true
+# cache_seconds = 30                         # one query round per app at most this often
+
+# Web Push to phones and browsers (docs/admin/pwa.md). Default: off. The VAPID
+# key and the token for the Pulse webhook are created by the helper on first use.
+# [push]
+# enabled = false
+# subject = "mailto:admin@example.org"       # required when enabled (RFC 8292 "sub")
+# key_file = "/etc/nasportal/push-vapid.key"
+# hook_token_file = "/etc/nasportal/push-hook-token"
+# store_file = "/var/lib/nasportal/push-devices.json"
+# owner = "nasportal"                        # owner of the two secret files
+# ttl_seconds = 86400                        # how long a push service keeps a message
+# max_devices_per_user = 10
+
+# Guided conversion of the data volume to btrfs RAID1 after a second disk was
+# put into bay 2 (docs/admin/storage-assistant.md). Default: off. While off the
+# helper refuses every operation of the assistant and runs no disk command.
+# Even when on, every destructive step needs the disk name and serial number
+# typed in by an administrator.
+# [storage_assistant]
+# enabled = false
+# mount = "/volume1"                       # btrfs volume to extend (symlinks are resolved)
+# key_file = "/etc/luks-keys/daten.key"    # key of the existing data container; the new one gets the same
+# mapper_name = "daten2"                   # mapper name of the new container
+# crypttab = "/etc/crypttab"               # must name the new container before the disk is added (never written by the portal)
+# transports = ["sata", "ata", "nvme"]     # allowed lsblk transports (usb is never allowed)
+# max_backup_age_hours = 24                # older or unknown backups need a confirmation
+# backup_trace_dir = "/var/lib/kopia"      # <job>.ok files of the Kopia jobs
+# backup_jobs = []                         # empty = the newest of all jobs counts
+# status_file = "/run/ananas/storage-raid.json"   # for Pulse; "" = do not write
+# interval_seconds = 300
+
+# Backup of PCs and Macs to a Kopia repository server on this machine
+# (docs/admin/client-backup.md). Default: off. Nothing is created and no
+# server is started until enabled = true AND an administrator uses the page.
+# [client_backup]
+# enabled = false
+# repo_dir = "/volume1/clients-backup/kopia-repo"
+# state_dir = "/var/lib/ananas-client-backup"   # device list, Kopia config, certificate (root only)
+# env_file = "/etc/ananas/client-backup.env"    # read by ananas-client-backup.service
+# kopia = "/usr/bin/kopia"
+# listen = "0.0.0.0"                            # private/loopback address only; the unit allows LAN and tunnel
+# port = 51515
+# server_host = "nas1.local"            # name in the setup scripts
+# stale_days = 3                                # warn when a device has no snapshot for this long
+# keep_daily = 14
+# keep_weekly = 8
+# keep_monthly = 12
+# status_file = "/run/ananas/client-backup.json"  # for Pulse (nasmelder); "" = do not write
+# interval_seconds = 900
+
+# Firewall with automatic ban after failed attempts (docs/admin/firewall-guard.md).
+# Default: off. Nothing is loaded and nobody is banned until it is switched on
+# (here, or on the Firewall page with an automatic fall-back).
+# [guard]
+# enabled = false                      # load the table at boot (nasportal guard restore)
+# table = "ananas_guard"               # nft table "inet <table>"
+# never_ban = ["127.0.0.0/8", "::1/128", "fe80::/10", "192.168.1.0/24", "10.213.218.0/24"]
+# login = true                         # source: lockouts of the portal login
+# ssh = false                          # source: failed sshd logins (journal)
+# threshold = 3                        # lockouts ...
+# ssh_threshold = 5                    # failed sshd logins (source ssh) ...
+# window_minutes = 60                  # ... within this time lead to a ban ...
+# ban_minutes = 60                     # ... of this length (doubles per repeat)
+# max_ban_hours = 24
+# confirm_seconds = 90                 # time to confirm an activation
+# status_file = "/run/ananas/guard.json"   # for Pulse; "" = do not write
+
+# Wanted router port forwards (UPnP IGD) and DDNS check (docs/admin/port-forwards.md).
+# Default: off. Without enabled = true the portal only shows what the router has.
+# The portal creates, renews or removes only the forwards listed here, and only
+# when an administrator switches them, an end date passes, or auto_renew is set.
+# [port_forwards]
+# enabled = true
+# status_file = "/run/ananas/portforwards.json"   # for nasmelder; "" = do not write
+# interval_seconds = 60
+# ddns_name = "home.example.org"                  # should point to the WAN address
+# [[port_forwards.forward]]
+# name = "tunnel"
+# protocol = "UDP"
+# external = 51820
+# lease_seconds = 3600       # 0 = permanent
+# auto_renew = true
+# [[port_forwards.forward]]
+# name = "game-server"
+# protocol = "TCP"
+# external = 25565
+# lease_seconds = 900
+# until = "2030-01-31"       # switched off automatically after this day
+
+# Memory page (Settings > Memory): zram size and algorithm, one swap file, selected vm.* values
+# and the I/O scheduler of the disks. Off by default: the helper refuses every change.
+# Each change is checked first, needs a typed confirmation, is written to the audit log and
+# can be undone (the state before the last change is kept in the helper's state folder).
+# [memory]
+# enabled = false
+
+# SFTP access for people outside the home network (Shares > SFTP access, docs/admin/sftp.md): a SECOND
+# sshd (unit ananas-sftp.service) that only runs internal-sftp in a chroot for the accounts listed there,
+# with the folders of shares mounted into the chroot. The administrator's sshd (port 22) is never touched.
+# Off by default: the helper refuses every plan and change. The portal never opens the port in the router.
+# [sftp]
+# enabled = false
+# port = 2023                                # not 22 (admin), 2022 (website SFTP), 2200 (rescue), 2222 (disk unlock)
+# passwords = false                          # allow the Linux password of the account (default: SSH keys only)
+
+# Cloud sync (Files > Cloud sync, docs/admin/cloud-sync.md): copy or mirror folders of shares to cloud storage
+# (S3, Backblaze B2, Google Drive, OneDrive, Dropbox, WebDAV, SFTP) with rclone. Not the cloud backup (Kopia
+# snapshots): this copies plain files. The portal never installs rclone ("sudo apt install rclone"); the page is
+# only offered with at least 3 GB of RAM. Connections live in /etc/ananas/rclone.conf (root, 0600).
+# Off by default: the helper refuses every plan and change and the job units refuse to run.
+# [cloudsync]
+# enabled = false
+# status_file = "/run/ananas/cloud-sync.json"   # for nasmelder; "" = do not write
+
+# Log centre (Settings > Logs, docs/admin/logs.md). Reading is always on: administrators read the
+# system journal, containers and sign-ins, tenants the logs of their own sites. "manage" switches on
+# the only changes the page can make: the journald limits (drop-in 90-ananas.conf) and "vacuum" of
+# old journal files. Off by default: the helper refuses plan, apply, undo and vacuum.
+# [logs]
+# manage = false
+# extra_units = []                           # more systemd units administrators may read
+# samba_log = "/var/log/samba/log.smbd"      # read for the sign-in view; "" = not read

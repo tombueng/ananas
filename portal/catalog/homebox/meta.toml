@@ -1,0 +1,50 @@
+id = "homebox"
+name = "Homebox"
+description = "Inventar für den Haushalt: Dinge, Orte, Garantien und Belege verwalten."
+description_en = "Home inventory: manage items, locations, warranties and receipts."
+long_description = """Homebox ist ein Inventar für den Haushalt. Man erfasst Geräte, Werkzeug, Elektronik und andere Dinge mit Ort, Kaufdatum, Preis, Seriennummer, Garantie und Belegen und findet sie später wieder. Es ist für Familien gedacht, die wissen wollen, was sie besitzen und wo es liegt.
+
+Funktionen: Orte und Behälter als Baum, Schlagwörter, Fotos und Anhänge, Wartungsplan und Erinnerungen, Etiketten mit QR-Code zum Ausdrucken, Import und Export als CSV, mehrere Benutzer in einer Gruppe. Es ersetzt Tabellen und Zettelwirtschaft.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM. Die Registrierung ist offen, bis sie abgeschaltet wird; der erste Benutzer legt die Gruppe an. Die Anmeldung mit dem Portal-Konto (OpenID, HBOX_OIDC_*) richtet das Anpassungssystem ein. Läuft nicht auf 32-Bit-ARM."""
+long_description_en = """Homebox is a home inventory. You record appliances, tools, electronics and other things with location, purchase date, price, serial number, warranty and receipts, and find them again later. It is meant for families who want to know what they own and where it is.
+
+Features: locations and containers as a tree, tags, photos and attachments, maintenance schedule and reminders, printable QR-code labels, CSV import and export, several users in one group. It replaces spreadsheets and bits of paper.
+
+Notes: very frugal, about 128 MB of RAM. Registration is open until switched off; the first user creates the group. Sign-in with the portal account (OpenID, HBOX_OIDC_*) is set up by the customisation system. Does not run on 32-bit ARM."""
+category = "Haushalt"
+image = "sysadminsmedia/homebox:0.27.1"
+license = "AGPL-3.0-only"
+homepage = "https://homebox.software"
+web_port = 7745
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["7745/tcp"]
+folders = ["data"]
+owner = "1000:1000"
+notice = "Ohne Anmeldedienst im Portal: gleich nach dem Installieren registrieren (der erste Benutzer legt die Gruppe an), danach HBOX_OPTIONS_ALLOW_REGISTRATION in compose.yaml auf \"false\" setzen. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Without the portal sign-in service: register right after installing (the first user creates the group), then set HBOX_OPTIONS_ALLOW_REGISTRATION to \"false\" in compose.yaml. Does not run on 32-bit ARM."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+adapter = "homebox"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto (Knopf „Mit Portal anmelden“). Die Registrierung bleibt offen (HBOX_OPTIONS_ALLOW_REGISTRATION in compose.yaml), eine Zuordnung aus Portal-Gruppen gibt es nicht. Die lokale Anmeldung bleibt als Notzugang; die Anpassung mit --lokal-aus schaltet sie ab."
+notice_sso_en = "Sign in with your portal account (\"Mit Portal anmelden\" button). Registration stays open (HBOX_OPTIONS_ALLOW_REGISTRATION in compose.yaml), there is no mapping from portal groups. Local sign-in stays as emergency access; the customisation with --lokal-aus switches it off."
+
+[backup]
+dump_command = "sqlite3 data/homebox.db \".backup '{out}'\""
+dump_needs = "data/homebox.db"
+dump_file = "homebox.sqlite3"

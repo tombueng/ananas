@@ -1,0 +1,56 @@
+id = "grafana"
+name = "Grafana"
+description = "Messwerte aus vielen Quellen als Dashboards darstellen."
+description_en = "Dashboards for metrics from many sources."
+long_description = """Grafana stellt Messwerte aus vielen Quellen als Dashboards dar. Es richtet sich an alle, die Zahlen aus Zeitreihen-Datenbanken, Logs oder Datenbanken übersichtlich als Diagramme sehen wollen, etwa Stromverbrauch, Temperaturen oder Serverlast.
+
+Funktionen: frei gestaltbare Dashboards mit vielen Diagrammarten, Anbindung an Prometheus, InfluxDB, Loki, SQL-Datenbanken und viele weitere Quellen, Warnregeln mit Benachrichtigung, Variablen und Vorlagen sowie Benutzer und Teams.
+
+Hinweise: Etwa 384 MB RAM. Grafana zeigt nur an; die Daten selbst müssen aus einer eigenen Quelle kommen, die separat eingerichtet wird. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine eigene Handy-App gibt es nicht, die Oberfläche funktioniert im Browser."""
+long_description_en = """Grafana shows metrics from many sources as dashboards. It is aimed at anyone who wants to see numbers from time-series databases, logs or databases as clear charts, such as power consumption, temperatures or server load.
+
+Features: freely designed dashboards with many chart types, connections to Prometheus, InfluxDB, Loki, SQL databases and many other sources, alert rules with notifications, variables and templates, and users and teams.
+
+Notes: about 384 MB of RAM. Grafana only displays data; the data itself must come from a source you set up separately. Sign-in with the portal account (SSO) is set up. There is no dedicated phone app; the interface works in the browser."""
+category = "Werkzeuge"
+image = "grafana/grafana:13.3.2"
+license = "AGPL-3.0-only"
+homepage = "https://grafana.com/oss/grafana"
+web_port = 3030
+web_scheme = "http"
+memory_mb = 384
+arch = ["amd64", "arm64", "armv7"]
+ports = ["3030/tcp"]
+folders = ["data"]
+owner = "472:472"
+notice = "Anmeldung: admin mit dem Startpasswort."
+notice_en = "Log in as admin with the initial password."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+adapter = "grafana"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto; Portal-Administratoren werden Grafana-Administratoren, alle anderen Betrachter. Das lokale Konto admin (Startpasswort) bleibt als Notzugang."
+notice_sso_en = "Sign in with your portal account; portal administrators become Grafana admins, everyone else viewers. The local admin account (start password) stays as emergency access."
+
+[backup]
+dump_command = "sqlite3 data/grafana.db \".backup '{out}'\""
+dump_needs = "data/grafana.db"
+dump_file = "grafana.sqlite3"

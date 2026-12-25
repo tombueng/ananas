@@ -1,0 +1,55 @@
+id = "navidrome"
+name = "Navidrome"
+description = "Musikserver mit Browser-Oberfläche, kompatibel mit Subsonic-Apps."
+description_en = "Music server with a web player, compatible with Subsonic apps."
+long_description = """Navidrome ist ein Musikserver mit Browser-Oberfläche. Er richtet sich an alle mit einer eigenen Musiksammlung auf dem NAS, die sie überall hören wollen, ohne Streaming-Abo.
+
+Funktionen: Bibliothek nach Künstler, Album und Genre, Wiedergabelisten, Cover und Metadaten aus den Dateien, mehrere Benutzer, Umwandlung für unterwegs und Anbindung vieler Apps über die Subsonic-Schnittstelle, etwa für Android und iOS. Er ersetzt Spotify oder Google Play Musik nur für die eigene Sammlung.
+
+Hinweise: Sehr genügsam, etwa 192 MB RAM. Der Musikordner wird nur lesend eingebunden. Eine Anmeldung mit dem Portal-Konto gibt es nicht, Benutzer werden in Navidrome angelegt. Die eigene Sammlung muss gepflegt sein, Lidarr kann dabei helfen."""
+long_description_en = """Navidrome is a music server with a web interface. It is aimed at anyone with their own music collection on the NAS who wants to listen anywhere without a streaming subscription.
+
+Features: library by artist, album and genre, playlists, covers and metadata from the files, multiple users, transcoding for on the go, and many apps through the Subsonic interface, for example on Android and iOS. It replaces Spotify or similar services only for your own collection.
+
+Notes: very frugal, about 192 MB of RAM. The music folder is mounted read-only. There is no sign-in with the portal account; users are created in Navidrome. The collection needs to be well tagged; Lidarr can help with that."""
+category = "Medien"
+image = "deluan/navidrome:0.64.2"
+license = "GPL-3.0-only"
+homepage = "https://www.navidrome.org"
+web_port = 4533
+web_scheme = "http"
+memory_mb = 192
+arch = ["amd64", "arm64"]
+ports = ["4533/tcp"]
+folders = ["data"]
+owner = "1000:1000"
+notice = "Beim ersten Aufruf legt man das Administratorkonto an. Die Musik kommt nur lesend aus /volume1/music (sonst aus dem App-Ordner music)."
+notice_en = "On first visit you create the administrator account. Music is mounted read-only from /volume1/music (otherwise the app folder music)."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "MUSIC_DIR"
+generate = "dir:/volume1/music|./music"
+description = "Ordner mit der Musiksammlung (nur lesend eingebunden)"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung, nur Anmeldung über Proxy-Kopfzeile. Es gilt die lokale Anmeldung; nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in, only a proxy header. Local sign-in applies; run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 data/navidrome.db \".backup '{out}'\""
+dump_needs = "data/navidrome.db"
+dump_file = "navidrome.sqlite3"
+exclude = ["data/cache/"]

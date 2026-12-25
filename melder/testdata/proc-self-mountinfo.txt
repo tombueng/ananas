@@ -1,0 +1,15 @@
+22 1 0:26 /@ / rw,noatime shared:1 - btrfs /dev/mapper/system rw,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=256,subvol=/@
+23 22 0:5 / /dev rw,nosuid shared:2 - devtmpfs devtmpfs rw,size=4096k,nr_inodes=1222304,mode=755,inode64
+24 23 0:25 / /dev/shm rw,nosuid,nodev shared:3 - tmpfs tmpfs rw,inode64
+25 22 0:22 / /proc rw,nosuid,nodev,noexec,relatime shared:12 - proc proc rw
+26 22 0:21 / /sys rw,nosuid,nodev,noexec,relatime shared:6 - sysfs sysfs rw
+27 22 0:24 / /run rw,nosuid,nodev shared:13 - tmpfs tmpfs rw,size=2003012k,nr_inodes=819200,mode=755,inode64
+30 22 0:26 /@home /home rw,noatime shared:20 - btrfs /dev/mapper/system rw,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=257,subvol=/@home
+31 22 9:0 / /boot rw,relatime shared:22 - ext4 /dev/md0 rw
+33 22 0:27 / /boot/efi rw,relatime shared:23 - vfat /dev/sdb1 rw,fmask=0077,dmask=0077,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro
+40 22 0:38 / /srv/dev-disk-by-uuid-3f6c1d2a-8b4e-4c71-9a35-0e2d7b9f41c6 rw,noatime shared:30 - btrfs /dev/mapper/volume1 rw,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=5,subvol=/
+41 22 0:38 /docker /var/lib/docker rw,noatime shared:31 - btrfs /dev/mapper/volume1 rw,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=263,subvol=/docker
+42 22 0:38 /homes /srv/samba-home rw,noatime shared:32 - btrfs /dev/mapper/volume1 rw,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=264,subvol=/homes
+43 22 0:38 /Backup-Remote /srv/sftp/nas2-backup/kopia rw,noatime shared:33 - btrfs /dev/mapper/volume1 rw,compress=zstd:1,ssd,discard=async,space_cache=v2,subvolid=270,subvol=/Backup-Remote
+50 22 8:33 / /mnt/WD\040Red rw,noatime shared:40 - btrfs /dev/sdc1 rw,space_cache=v2,subvolid=5,subvol=/
+51 27 0:45 / /run/user/1000 rw,nosuid,nodev,relatime shared:250 - tmpfs tmpfs rw,size=1001504k,nr_inodes=250376,mode=700,uid=1000,gid=1000,inode64

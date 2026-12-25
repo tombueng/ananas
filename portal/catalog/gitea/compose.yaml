@@ -1,0 +1,22 @@
+# Gitea – Git-Server (MIT), https://about.gitea.com
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  gitea:
+    image: gitea/gitea:28.4.0
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:3000"
+      - "2222:22"
+    environment:
+      TZ: ${TZ}
+      USER_UID: ${PUID}
+      USER_GID: ${PGID}
+      GITEA__server__ROOT_URL: ${PUBLIC_URL}
+      GITEA__server__SSH_PORT: "2222"
+    volumes:
+      - ./data:/data
+    mem_limit: 768m

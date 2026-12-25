@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    chmod 0750 /etc/ananas-appupdate
+    chmod 0640 /etc/ananas-appupdate/config.toml
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null || true
+        # Always enable the timer and resume-after-crash; a running update is never interrupted
+        systemctl enable --now ananas-appupdate.timer >/dev/null || true
+        systemctl enable ananas-appupdate-fortsetzen.service >/dev/null || true
+    fi
+fi
+exit 0

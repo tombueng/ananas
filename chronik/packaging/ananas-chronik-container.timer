@@ -1,0 +1,10 @@
+[Unit]
+Description=ananas-chronik – container table and network counters every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=1min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

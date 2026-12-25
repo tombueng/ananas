@@ -1,0 +1,42 @@
+id = "tautulli"
+name = "Tautulli"
+description = "Statistik und Benachrichtigungen für den Plex Media Server."
+description_en = "Statistics and notifications for Plex Media Server."
+long_description = """Tautulli beobachtet einen Plex Media Server: wer was wann angesehen hat, von welchem Gerät und mit welcher Qualität. Es ist für Plex-Betreiber gedacht, die ihre Familie oder Freunde als Nutzer haben und sehen wollen, was gespielt wird.
+
+Funktionen: aktuelle Wiedergaben in Echtzeit, Verlauf mit Statistiken und Diagrammen, Benachrichtigungen (neue Medien, Wiedergabestart, Fehler) über ntfy, Gotify, E-Mail, Telegram und andere, Newsletter, Bibliotheksstatistik. Es braucht den Plex-Server aus dem Katalog oder einen anderen.
+
+Hinweise: Etwa 256 MB RAM. In der ersten Einrichtung Adresse und Token des Plex-Servers eintragen. Läuft auch auf der DS213j."""
+long_description_en = """Tautulli watches a Plex Media Server: who watched what and when, from which device and in what quality. It is meant for Plex owners whose family or friends are users and who want to see what is being played.
+
+Features: current playbacks in real time, history with statistics and charts, notifications (new media, playback start, errors) through ntfy, Gotify, e-mail, Telegram and others, newsletters, library statistics. It needs the Plex server from the catalogue or another one.
+
+Notes: about 256 MB of RAM. In the first set-up enter the address and token of the Plex server. Also runs on the DS213j."""
+category = "Medien"
+image = "tautulli/tautulli:v2.19.1"
+license = "GPL-3.0-only"
+homepage = "https://tautulli.com"
+web_port = 8181
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8181/tcp"]
+folders = ["config"]
+needs_ack = true
+notice = "Die Weboberfläche ist zunächst offen: nach der Einrichtung unter Einstellungen → Web-Oberfläche einen Benutzer mit Passwort setzen. Plex-Adresse und Token in der Einrichtung eintragen. Läuft auch auf der DS213j."
+notice_en = "The web interface is open at first: after set-up, set a user name and password under Settings, Web Interface. Enter the Plex address and token during set-up. Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Tautulli kennt nur ein einziges eigenes Konto ohne OpenID. Nur im LAN betreiben."
+no_sso_en = "Tautulli has only one local account without OpenID. Run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/tautulli.db \".backup '{out}'\""
+dump_needs = "config/tautulli.db"
+dump_file = "tautulli.sqlite3"
+exclude = ["config/cache/"]

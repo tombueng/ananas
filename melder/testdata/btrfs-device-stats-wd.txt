@@ -1,0 +1,5 @@
+[/dev/sdc1].write_io_errs    0
+[/dev/sdc1].read_io_errs     4
+[/dev/sdc1].flush_io_errs    0
+[/dev/sdc1].corruption_errs  0
+[/dev/sdc1].generation_errs  0

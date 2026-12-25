@@ -1,0 +1,151 @@
+# Recorded state of a DS218+ running Debian 13 for tests and
+# "nasmelder check --testdata testdata". Commands are compared exactly.
+
+now = 2026-11-28T10:00:00+01:00
+
+# ---- SMART ----
+[[command]]
+args = ["smartctl", "-j", "-a", "-n", "standby", "/dev/sda"]
+stdout = "smartctl-870evo.json"
+
+# sdb: internal USB boot flash of the DS218+ – smartctl does not know the bridge.
+[[command]]
+args = ["smartctl", "-j", "-a", "-n", "standby", "/dev/sdb"]
+stdout = "smartctl-usb-bridge.json"
+exit = 1
+
+# sdc: WD Red in a USB enclosure (transit disk) with pending sectors.
+[[command]]
+args = ["smartctl", "-j", "-a", "-n", "standby", "/dev/sdc"]
+stdout = "smartctl-wdred-pending.json"
+exit = 64
+
+# ---- Btrfs (/, /volume1 → /srv/dev-disk-by-uuid-…, USB disk "/mnt/WD Red") ----
+# The bind mount /srv/sftp/nas2-backup/kopia belongs to the data volume and
+# must not be checked additionally.
+[[command]]
+args = ["btrfs", "device", "stats", "/"]
+text = """
+[/dev/mapper/system].write_io_errs    0
+[/dev/mapper/system].read_io_errs     0
+[/dev/mapper/system].flush_io_errs    0
+[/dev/mapper/system].corruption_errs  0
+[/dev/mapper/system].generation_errs  0
+"""
+
+[[command]]
+args = ["btrfs", "scrub", "status", "/"]
+stdout = "btrfs-scrub-status.txt"
+
+[[command]]
+args = ["btrfs", "device", "stats", "/srv/dev-disk-by-uuid-3f6c1d2a-8b4e-4c71-9a35-0e2d7b9f41c6"]
+stdout = "btrfs-device-stats.txt"
+
+[[command]]
+args = ["btrfs", "scrub", "status", "/srv/dev-disk-by-uuid-3f6c1d2a-8b4e-4c71-9a35-0e2d7b9f41c6"]
+stdout = "btrfs-scrub-status.txt"
+
+[[command]]
+args = ["btrfs", "device", "stats", "/mnt/WD Red"]
+stdout = "btrfs-device-stats-wd.txt"
+
+[[command]]
+args = ["btrfs", "scrub", "status", "/mnt/WD Red"]
+stdout = "btrfs-scrub-status-none.txt"
+
+# ---- systemd ----
+[[command]]
+args = ["systemctl", "show", "--no-pager", "--property=Id,LoadState,ActiveState,SubState,TriggeredBy,Result",
+  "smbd.service", "ssh.service", "docker.service", "libvirtd.service", "nginx.service", "ds218plus-hw.service"]
+stdout = "systemctl-show-must-run.txt"
+
+[[command]]
+args = ["systemctl", "show", "--no-pager", "--property=Id,ActiveState",
+  "libvirtd-admin.socket", "libvirtd-ro.socket", "libvirtd.socket"]
+stdout = "systemctl-show-sockets.txt"
+
+[[command]]
+args = ["systemctl", "--failed", "--output=json", "--no-pager"]
+stdout = "systemctl-failed.json"
+
+# ---- Updates ----
+[[command]]
+args = ["apt-get", "-s", "-q", "-o", "Debug::NoLocking=true", "dist-upgrade"]
+stdout = "apt-get-s-dist-upgrade.txt"
+
+# ---- VMs ----
+[[command]]
+args = ["virsh", "-c", "qemu:///system", "list", "--all", "--name"]
+text = "homeassistant\n\n"
+
+[[command]]
+args = ["virsh", "-c", "qemu:///system", "domstate", "--reason", "homeassistant"]
+text = "running (booted)\n\n"
+
+# ---- Anmeldungen ----
+[[command]]
+args = ["journalctl", "-o", "json", "-q", "--no-pager", "--since=-3600s", "--output-fields=MESSAGE,SYSLOG_IDENTIFIER,_SYSTEMD_UNIT",
+  "SYSLOG_IDENTIFIER=sshd", "SYSLOG_IDENTIFIER=sshd-session", "SYSLOG_IDENTIFIER=nasportal",
+  "SYSLOG_IDENTIFIER=smbd", "SYSLOG_IDENTIFIER=samba", "+", "_SYSTEMD_UNIT=smbd.service"]
+stdout = "journal.json"
+
+# ---- Symlinks ----
+[symlinks]
+"/volume1" = "/srv/dev-disk-by-uuid-3f6c1d2a-8b4e-4c71-9a35-0e2d7b9f41c6"
+
+# ---- Dateien ----
+[files]
+"/proc/self/mountinfo" = "proc-self-mountinfo.txt"
+"/run/ds218plus/state.json" = "ds218plus-state.json"
+"/etc/ssl/ha.example.org/rsa-fullchain.pem" = "rsa-fullchain.pem"
+
+[text]
+"/run/reboot-required" = "*** System restart required ***\n"
+"/run/reboot-required.pkgs" = "linux-image-6.12.63+deb13-amd64\nlibssl3t64\n"
+
+[dirs]
+"/sys/block" = ["dm-0/", "dm-1/", "loop0/", "md0/", "sda/", "sdb/", "sdc/", "zram0/"]
+"/volume1/.snapshots" = [
+  "homes.20261127T2300/", "homes.20261128T0800/", "homes.20261128T0900/",
+  "photo.20261128T0800/", "photo.20261128T0900/",
+  "docker.20261128T0800/", "docker.20261128T0800_1/", "docker.20261128T0900/",
+  "share.20261128T0900/", "homeassistant-backup.20261128T0900/",
+  "Backup-Remote.20261126T2300/", "lost+found/",
+]
+"/var/lib/apt/lists" = [
+  "auxfiles/", "lock", "partial/",
+  "deb.debian.org_debian_dists_trixie_InRelease",
+  "deb.debian.org_debian_dists_trixie_main_binary-amd64_Packages.lz4",
+  "deb.debian.org_debian_dists_trixie-updates_InRelease",
+  "security.debian.org_debian-security_dists_trixie-security_InRelease",
+]
+"/volume1/homeassistant-backup" = ["Home_Assistant_2026.11.23.tar", "Home_Assistant_2026.11.26.tar"]
+
+[mtimes]
+"/run/reboot-required" = 2026-11-28T06:12:44+01:00
+"/var/lib/apt/periodic/update-success-stamp" = 2026-11-28T06:31:05+01:00
+"/var/lib/apt/lists" = 2026-11-28T06:31:04+01:00
+"/var/lib/apt/lists/deb.debian.org_debian_dists_trixie_InRelease" = 2026-11-15T10:41:22+01:00
+"/var/lib/apt/lists/deb.debian.org_debian_dists_trixie-updates_InRelease" = 2026-11-27T20:12:09+01:00
+"/var/lib/apt/lists/security.debian.org_debian-security_dists_trixie-security_InRelease" = 2026-11-27T21:05:44+01:00
+"/var/lib/kopia/letzte-sicherung" = 2026-11-28T03:12:30+01:00
+"/volume1/homeassistant-backup" = 2026-11-26T04:00:12+01:00
+"/volume1/homeassistant-backup/Home_Assistant_2026.11.23.tar" = 2026-11-23T04:00:09+01:00
+"/volume1/homeassistant-backup/Home_Assistant_2026.11.26.tar" = 2026-11-26T04:00:12+01:00
+
+# ---- statfs (Bytes) ----
+[statfs."/"]
+total = 68719476736
+free = 40544491315
+avail = 40544491315
+
+[statfs."/srv/dev-disk-by-uuid-3f6c1d2a-8b4e-4c71-9a35-0e2d7b9f41c6"]
+total = 3996000000000
+free = 879120000000
+avail = 879120000000
+
+# ---- Docker-Engine-API ----
+[docker]
+"/containers/json?all=1" = "docker-containers.json"
+"/containers/6b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4/json" = "docker-inspect-immich-ml.json"
+"/containers/af01b2c3d4e5f60718293a4b5c6d7e8f9011a2b3c4d5e6f708192a3b4c5d6e7f/json" = "docker-inspect-consume-once.json"

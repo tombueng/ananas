@@ -1,0 +1,44 @@
+id = "smokeping"
+name = "SmokePing"
+description = "Misst Laufzeit und Paketverlust zu Zielen im Netz und zeichnet Verläufe."
+description_en = "Measures latency and packet loss to targets on the network and draws graphs."
+long_description = """SmokePing misst regelmäßig, wie schnell und zuverlässig Ziele im Netz antworten, und zeichnet die Laufzeiten mit Streuung und Paketverlust als Verlaufsbild. Es ist für alle gedacht, die wissen wollen, ob Router, Internetanbindung oder ein Server Aussetzer haben.
+
+Funktionen: Messung per Ping (auch DNS, HTTP und weitere), Streuungsbild („Rauch“) statt nur Mittelwert, Gruppen von Zielen, Verläufe über Stunden bis Jahre, Alarme per E-Mail. Ziele trägt man in der Datei config/Targets ein.
+
+Hinweise: Etwa 256 MB RAM. Die Weboberfläche hat keine Anmeldung. Zuerst laufen nur die Beispielziele des Images; eigene Ziele (Fritzbox, Router, 1.1.1.1) in config/Targets eintragen und die App neu starten."""
+long_description_en = """SmokePing regularly measures how fast and reliably targets on the network respond and draws latency with its spread and packet loss as graphs. It is meant for anyone who wants to know whether a router, the internet connection or a server drops out.
+
+Features: measurement by ping (also DNS, HTTP and more), a spread graph ("smoke") instead of just an average, groups of targets, graphs over hours to years, alerts by e-mail. Targets are entered in the file config/Targets.
+
+Notes: about 256 MB of RAM. The web interface has no sign-in. At first only the example targets of the image run; enter your own targets (Fritzbox, router, 1.1.1.1) in config/Targets and restart the app."""
+category = "Netzwerk"
+image = "linuxserver/smokeping:2.9.0"
+license = "GPL-2.0-or-later"
+homepage = "https://oss.oetiker.ch/smokeping/"
+web_port = 8116
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["8116/tcp"]
+folders = ["config", "data"]
+needs_ack = true
+notice = "Ohne Anmeldung, nur im LAN betreiben. Eigene Messziele in config/Targets eintragen (Ordner der App) und die App neu starten. Die ersten Verläufe erscheinen nach einigen Minuten."
+notice_en = "No sign-in, run in the LAN only. Enter your own targets in config/Targets (in the app folder) and restart the app. The first graphs appear after a few minutes."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "SmokePing hat keine Benutzer und keine Anmeldung (nur Webserver-Schutz möglich). Nur im LAN betreiben."
+no_sso_en = "SmokePing has no users and no sign-in (only web server protection is possible). Run in the LAN only."

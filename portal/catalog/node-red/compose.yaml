@@ -1,0 +1,14 @@
+# Node-RED – Abläufe verdrahten (Apache-2.0), https://nodered.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  node-red:
+    image: nodered/node-red:5.0.10
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:1880"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./data:/data
+    mem_limit: 512m

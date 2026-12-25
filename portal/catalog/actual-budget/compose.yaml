@@ -1,0 +1,17 @@
+# Actual Budget – Haushaltsbuch (MIT), https://actualbudget.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  actual:
+    image: actualbudget/actual-server:26.12.0
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:5006"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./data:/data
+    mem_limit: 768m

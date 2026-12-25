@@ -1,0 +1,35 @@
+id = "drawio"
+name = "draw.io"
+description = "Diagramme, Flussdiagramme und Pläne im Browser zeichnen (diagrams.net)."
+description_en = "Draw diagrams, flowcharts and plans in the browser (diagrams.net)."
+long_description = """draw.io (diagrams.net) ist ein Zeichenprogramm für Diagramme im Browser. Es ist für alle gedacht, die Flussdiagramme, Netzpläne, Grundrisse oder Organigramme zeichnen wollen, ohne ihre Entwürfe an einen fremden Dienst zu geben.
+
+Funktionen: große Formenbibliotheken (Netzwerk, Elektrik, UML, Cloud), Ebenen, Export als PNG, SVG und PDF, Zusammenarbeit über Dateien, Speichern im Browser, auf dem Rechner oder in einem Cloud-Speicher. Es ersetzt Visio oder Lucidchart.
+
+Hinweise: Etwa 512 MB RAM (Java-Server). Der Server speichert nichts: Zeichnungen liegen im Browser oder werden als Dateien gespeichert. Es gibt keine Benutzer und keine Anmeldung."""
+long_description_en = """draw.io (diagrams.net) is a browser-based drawing tool for diagrams. It is meant for anyone who wants to draw flowcharts, network plans, floor plans or org charts without handing drafts to a third-party service.
+
+Features: large shape libraries (network, electrical, UML, cloud), layers, export as PNG, SVG and PDF, collaboration through files, saving in the browser, on the computer or in a cloud storage. It replaces Visio or Lucidchart.
+
+Notes: about 512 MB of RAM (Java server). The server stores nothing: drawings stay in the browser or are saved as files. There are no users and no sign-in."""
+category = "Werkzeuge"
+image = "jgraph/drawio:32.7.10"
+license = "Apache-2.0"
+homepage = "https://www.drawio.com"
+web_port = 8110
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+tenant_ok = true
+ports = ["8110/tcp"]
+notice = "Der Server speichert keine Zeichnungen: unter „Speichern unter“ „Gerät“ wählen und die Datei ablegen (z. B. auf der NAS-Freigabe). Ohne Benutzer und Anmeldung, nur im LAN betreiben."
+notice_en = "The server stores no drawings: choose \"Device\" under \"Save as\" and keep the file (for example on the NAS share). No users and no sign-in; run in the LAN only."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "draw.io hat keine Benutzer und keine Anmeldung; der Server speichert nichts. Nur im LAN betreiben."
+no_sso_en = "draw.io has no users and no sign-in; the server stores nothing. Run in the LAN only."

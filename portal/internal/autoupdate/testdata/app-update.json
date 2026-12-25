@@ -1,0 +1,78 @@
+{
+  "as_of": 1796265056,
+  "running": false,
+  "projects": [
+    {
+      "name": "docuseal",
+      "mode": "auto",
+      "source": "catalog",
+      "result": "current"
+    },
+    {
+      "name": "frigate",
+      "mode": "auto",
+      "source": "catalog",
+      "result": "current"
+    },
+    {
+      "name": "paperless",
+      "mode": "notify",
+      "source": "config",
+      "result": "notify_only",
+      "text": "Update verfügbar; brother-scan: wird lokal gebaut, nicht geprüft",
+      "services": [
+        {
+          "service": "db",
+          "image": "postgres:18",
+          "old": "1bf3d6960db4",
+          "new": "64c8b0d31e4a"
+        },
+        {
+          "service": "paperless-ai",
+          "image": "clusterzx/paperless-ai:latest",
+          "old": "c677e2a0b969",
+          "new": "06eff1aae856"
+        },
+        {
+          "service": "redis",
+          "image": "redis:8",
+          "old": "da3958f512ee",
+          "new": "56a1737794e3"
+        }
+      ]
+    },
+    {
+      "name": "immich",
+      "mode": "notify",
+      "source": "config",
+      "result": "current"
+    },
+    {
+      "name": "teddycloud",
+      "mode": "notify",
+      "source": "config",
+      "result": "notify_only",
+      "text": "Update verfügbar",
+      "services": [
+        {
+          "service": "teddycloud",
+          "image": "ghcr.io/toniebox-reverse-engineering/teddycloud:latest",
+          "old": "2ddf42af03be",
+          "new": "870fd1ab0fc5"
+        }
+      ]
+    },
+    {
+      "name": "arcane",
+      "mode": "auto",
+      "source": "config",
+      "result": "current"
+    },
+    {
+      "name": "dateimanager",
+      "mode": "auto",
+      "source": "config",
+      "result": "current"
+    }
+  ]
+}

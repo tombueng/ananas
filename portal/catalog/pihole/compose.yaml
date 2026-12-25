@@ -1,0 +1,19 @@
+# Pi-hole – DNS-Filter (EUPL-1.2), https://pi-hole.net
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# DNS lauscht nur auf der LAN-Adresse (DNS_BIND), damit lokale Resolver auf
+# 127.0.0.53 oder libvirt-dnsmasq nicht im Weg sind.
+services:
+  pihole:
+    image: pihole/pihole:2026.11.0
+    restart: unless-stopped
+    ports:
+      - "${DNS_BIND}:53:53/tcp"
+      - "${DNS_BIND}:53:53/udp"
+      - "${WEB_BIND}${WEB_PORT}:80/tcp"
+    environment:
+      TZ: ${TZ}
+      FTLCONF_webserver_api_password: ${WEBPASSWORD}
+      FTLCONF_dns_listeningMode: all
+    volumes:
+      - ./etc-pihole:/etc/pihole
+    mem_limit: 256m

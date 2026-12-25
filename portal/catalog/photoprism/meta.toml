@@ -1,0 +1,65 @@
+id = "photoprism"
+name = "PhotoPrism"
+description = "Fotos und Videos verwalten: Zeitleiste, Alben, Karte und Suche – die Originale bleiben als normale Dateien im Ordner."
+description_en = "Manage photos and videos: timeline, albums, map and search – the originals stay as plain files in the folder."
+long_description = """PhotoPrism verwaltet Fotos und Videos mit Zeitleiste, Alben, Karte und Suche. Die Originale bleiben als normale Dateien im Ordner liegen. Es ist für Familien mit großen Fotosammlungen gedacht, die diese selbst verwalten wollen.
+
+Funktionen: Zeitleiste und Karte nach Aufnahmeort, Erkennung von Motiven und Gesichtern, Suche nach Inhalt, Ort, Kamera und Datum, Alben, Favoriten, Unterstützung für RAW- und Live-Fotos, Teilen per Link.
+
+Hinweise: Das Limit liegt bei 2 GB RAM, die Bilderkennung belastet den Prozessor spürbar. Eine eigene Handy-App fehlt; Fotos werden über WebDAV oder andere Wege hochgeladen. Die Anmeldung mit dem Portal-Konto ist möglich, muss aber manuell eingerichtet werden."""
+long_description_en = """PhotoPrism manages photos and videos with a timeline, albums, map and search. The originals stay as plain files in the folder. It is meant for families with large photo collections who want to manage them themselves.
+
+Features: timeline and map by shooting location, recognition of subjects and faces, search by content, place, camera and date, albums, favourites, support for RAW and live photos, sharing by link.
+
+Notes: the limit is 2 GB of RAM, and image recognition loads the processor noticeably. There is no dedicated phone app; photos are uploaded via WebDAV or other routes. Sign-in with the portal account is possible but must be set up manually."""
+category = "Medien"
+image = "photoprism/photoprism:261029"
+license = "AGPL-3.0-only"
+homepage = "https://www.photoprism.app"
+web_port = 2342
+web_scheme = "http"
+memory_mb = 2048
+arch = ["amd64", "arm64"]
+ports = ["2342/tcp"]
+folders = ["storage"]
+notice = "Anmeldung: admin mit dem Startpasswort. Die Fotos liegen im Ordner ORIGINALS_DIR (Vorgabe /volume1/photo, sonst originals im App-Ordner); PhotoPrism schreibt dort auch (Hochladen, Import). Auf der DS218+ ist die KI-Bilderkennung (TensorFlow) abgeschaltet, weil der Celeron J3355 kein AVX hat; Alben, Karte, Suche und Zeitleiste laufen. Der erste Indexlauf großer Archive dauert Stunden. Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "Sign in as admin with the initial password. The photos live in ORIGINALS_DIR (default /volume1/photo, otherwise originals in the app folder); PhotoPrism also writes there (upload, import). On the DS218+ the AI image recognition (TensorFlow) is off because the Celeron J3355 has no AVX; albums, map, search and timeline work. The first index run of a large archive takes hours. Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:2342"
+description = "Adresse, unter der PhotoPrism aufgerufen wird"
+
+[[env]]
+name = "ORIGINALS_DIR"
+generate = "dir:/volume1/photo|./originals"
+description = "Ordner mit den Fotos und Videos (lesend und schreibend eingebunden)"
+
+[customization]
+sso = "manual"
+no_sso = "PhotoPrism kann OpenID (PHOTOPRISM_OIDC_*), verlangt aber eine https-Adresse als Seiten-URL und als Anbieter; solange die App nur per http im LAN läuft, geht es nicht. Bis dahin gilt die lokale Anmeldung."
+no_sso_en = "PhotoPrism can do OpenID (PHOTOPRISM_OIDC_*) but requires an https site URL; while the app runs over plain http in the LAN it is not possible. Local sign-in applies until then."
+
+[backup]
+dump_command = "sqlite3 storage/index.db \".backup '{out}'\""
+dump_needs = "storage/index.db"
+dump_file = "photoprism.sqlite3"
+exclude = ["storage/cache/"]

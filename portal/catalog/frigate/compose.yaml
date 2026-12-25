@@ -1,0 +1,21 @@
+# Frigate – Kameraüberwachung mit Objekterkennung (MIT), https://frigate.video
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# Intel-Grafik für die Erkennung: unter "services.frigate" die Zeilen
+#   devices: ["/dev/dri/renderD128:/dev/dri/renderD128"]
+# einfügen und in der Frigate-Konfiguration den Detektor "openvino" mit device GPU eintragen.
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:0.18.3
+    restart: unless-stopped
+    stop_grace_period: 30s
+    shm_size: "256mb"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8971"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config
+      - ./media:/media/frigate
+    tmpfs:
+      - /tmp/cache:size=1000000000
+    mem_limit: 2048m

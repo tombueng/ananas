@@ -1,0 +1,62 @@
+id = "healthchecks"
+name = "Healthchecks"
+description = "Überwacht Cron-Jobs und Sicherungen: Jobs melden sich per URL, bleibt die Meldung aus, kommt eine Benachrichtigung."
+description_en = "Monitors cron jobs and backups: jobs ping a URL, and when a ping is missing you get a notification."
+long_description = """Healthchecks überwacht Cron-Jobs und Sicherungen nach dem Totmann-Prinzip: Jeder Job meldet sich nach getaner Arbeit per URL, und bleibt die Meldung aus, kommt eine Benachrichtigung. Das fängt Fehler ab, die sonst niemand bemerkt, etwa eine Sicherung, die still nicht mehr läuft.
+
+Funktionen: Prüfpunkte mit Zeitplan und Toleranzzeit, Start- und Fehlermeldungen, Protokoll der Meldungen, Benachrichtigung per E-Mail, ntfy, Gotify, Telegram und weitere Wege, mehrere Projekte und Benutzer.
+
+Hinweise: Etwa 384 MB RAM. E-Mail-Versand braucht einen eigenen Mailserver oder Zugang, sonst bieten sich andere Benachrichtigungswege an. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Eine eigene Handy-App existiert nicht."""
+long_description_en = """Healthchecks monitors cron jobs and backups on the dead-man's-switch principle: each job pings a URL when it has finished, and if the ping is missing you get a notification. This catches failures nobody would otherwise notice, such as a backup that has silently stopped running.
+
+Features: checks with a schedule and grace time, start and failure signals, a log of pings, notifications by email, ntfy, Gotify, Telegram and other channels, and multiple projects and users.
+
+Notes: about 384 MB of RAM. Sending email needs your own mail server or account; otherwise use other notification channels. There is no sign-in with the portal account. There is no dedicated phone app."""
+category = "Werkzeuge"
+image = "healthchecks/healthchecks:v5.0.3"
+license = "BSD-3-Clause"
+homepage = "https://healthchecks.io"
+web_port = 8103
+web_scheme = "http"
+memory_mb = 384
+arch = ["amd64", "arm64"]
+ports = ["8103/tcp"]
+folders = ["data"]
+owner = "999:999"
+notice = "Anmeldung: SUPERUSER_EMAIL (Vorgabe admin@example.invalid) mit dem Startpasswort. Benachrichtigungen per E-Mail brauchen einen SMTP-Zugang (EMAIL_HOST … in der compose.yaml); ohne ihn eignen sich Webhooks, ntfy oder Gotify (aus dem Katalog). Neue Konten sind abgeschaltet (REGISTRATION_OPEN). Läuft auch auf der DS213j."
+notice_en = "Sign in with SUPERUSER_EMAIL (default admin@example.invalid) and the initial password. E-mail notifications need an SMTP account (EMAIL_HOST … in compose.yaml); without it use webhooks, ntfy or Gotify (from the catalogue). New accounts are off (REGISTRATION_OPEN). Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "SECRET_KEY"
+generate = "secret"
+description = "Geheimer Schlüssel der Anwendung (nicht ändern)"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:8103"
+description = "Adresse, unter der Healthchecks aufgerufen wird (steht in den Ping-Adressen)"
+
+[[env]]
+name = "SUPERUSER_EMAIL"
+default = "admin@example.invalid"
+description = "Anmelde-E-Mail des ersten Benutzers"
+
+[[env]]
+name = "SUPERUSER_PASSWORD"
+generate = "password"
+description = "Startpasswort des ersten Benutzers (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (E-Mail und Passwort, auf Wunsch Anmeldelink per E-Mail). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (e-mail and password, optionally magic links by e-mail). Run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 data/hc.sqlite \".backup '{out}'\""
+dump_needs = "data/hc.sqlite"
+dump_file = "healthchecks.sqlite3"

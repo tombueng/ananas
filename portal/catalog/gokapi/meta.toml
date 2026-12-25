@@ -1,0 +1,45 @@
+id = "gokapi"
+name = "Gokapi"
+description = "Dateien per Link mit Ablaufdatum und Download-Limit teilen, wie ein eigener Wetransfer."
+description_en = "Share files by link with an expiry date and download limit, like a self-hosted file-transfer service."
+long_description = """Gokapi ist ein kleiner Dienst zum Teilen von Dateien per Link. Man lädt eine Datei hoch, legt Ablaufdatum, Download-Limit und auf Wunsch ein Passwort fest und schickt den Link weiter. Abgelaufene Dateien löscht der Dienst selbst. Es ist für Haushalte und kleine Teams gedacht, die große Dateien an Freunde oder Kunden weitergeben wollen.
+
+Funktionen: Hochladen im Browser oder über die API, Ablauf nach Zeit oder Anzahl der Abrufe, Passwortschutz, Verschlüsselung der Dateien auf dem Datenträger (optional), Datei-Anfragen (andere können an dich hochladen), mehrere Benutzer, Anmeldung per OpenID.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM, läuft auch auf 32-Bit-ARM. Beim ersten Aufruf führt ein Einrichtungsassistent durch Zugangsdaten, Speicher und die Server-Adresse. Für Freigaben nach außen ist ein Zugang aus dem Internet nötig (Gateway oder Portfreigabe). OpenID (z. B. das Portal) wird im Assistenten eingetragen; die Einrichtung ist hier nicht automatisiert."""
+long_description_en = """Gokapi is a small service for sharing files by link. You upload a file, set an expiry date, a download limit and optionally a password, and send the link on. Expired files are deleted by the service itself. It is meant for households and small teams who want to pass large files to friends or customers.
+
+Features: uploading in the browser or through the API, expiry by time or number of downloads, password protection, optional encryption of the files on disk, file requests (others can upload to you), several users, sign-in by OpenID.
+
+Notes: very frugal, about 128 MB of RAM, and it also runs on 32-bit ARM. On the first visit a set-up wizard walks through the credentials, storage and server address. Sharing to the outside needs access from the internet (gateway or port forwarding). OpenID (e.g. the portal) is entered in the wizard; set-up is not automated here."""
+category = "Dateien"
+image = "f0rc3/gokapi:v2.2.4"
+license = "AGPL-3.0-only"
+homepage = "https://github.com/Forceu/Gokapi"
+web_port = 53842
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["53842/tcp"]
+folders = ["data", "config"]
+notice = "Beim ersten Aufruf (Adresse /setup) den Einrichtungsassistenten durchlaufen: Administrator, Speicherort (/app/data) und Server-Adresse (PUBLIC_URL) eintragen. Läuft auch auf der DS213j."
+notice_en = "On the first visit (address /setup) run the set-up wizard: enter the administrator, storage location (/app/data) and server address (PUBLIC_URL). Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:53842"
+description = "Adresse, unter der Gokapi erreichbar ist (steht in den Freigabe-Links)"
+
+[customization]
+sso = "manual"
+no_sso = "Gokapi kann OpenID (im Einrichtungsassistenten bzw. in der Konfiguration); die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "Gokapi can do OpenID (in the set-up wizard or the configuration); set-up is not automatic; local sign-in applies."
+
+[backup]
+dump_command = "sqlite3 data/gokapi.sqlite \".backup '{out}'\""
+dump_needs = "data/gokapi.sqlite"
+dump_file = "gokapi.sqlite3"

@@ -1,0 +1,7 @@
+UUID:             3f6c1d2a-8b4e-4c71-9a35-0e2d7b9f41c6
+Scrub started:    Sun Nov  1 03:00:02 2026
+Status:           finished
+Duration:         2:41:17
+Total to scrub:   1.47TiB
+Rate:             159.12MiB/s
+Error summary:    no errors found

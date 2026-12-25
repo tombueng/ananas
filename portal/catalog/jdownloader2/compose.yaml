@@ -1,0 +1,17 @@
+# JDownloader 2 – Download-Manager (Container: MIT; Programm proprietär), https://github.com/jlesage/docker-jdownloader-2
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  jdownloader:
+    image: jlesage/jdownloader-2:v26.11.2
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:5800"
+    environment:
+      TZ: ${TZ}
+      USER_ID: ${PUID}
+      GROUP_ID: ${PGID}
+      VNC_PASSWORD: ${VNC_PASSWORD}
+    volumes:
+      - ./config:/config
+      - ${DOWNLOAD_DIR}:/output
+    mem_limit: 1024m

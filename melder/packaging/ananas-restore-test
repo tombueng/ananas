@@ -1,0 +1,223 @@
+#!/bin/sh
+# ananas-restore-test [job...]      (part of nasmelder; POSIX sh, runs on armhf without python/curl)
+# Restore test: for every Kopia backup job (kopia-<job>.service) pick 3 random files out of the
+# latest snapshot, restore them into a throw-away directory, compare checksums with the original
+# and write the result for nasmelder (check "restore_test") and the chronicle:
+#   /var/lib/kopia/<job>.restore-test.json     (world readable, written atomically)
+#   {"version":1,"job":"..","time":<epoch>,"duration_s":N,"result":"ok|failed|inconclusive",
+#    "snapshot":"<id>","source":"/path","restored":N,"compared":N,"failed":N,"error":"",
+#    "files":[{"path":"rel/path","size":N,"status":"ok|mismatch|restore_failed|size_mismatch",
+#              "compared":true|false}]}
+#   ok            every restored file is complete (Kopia verifies hashes while reading); "compared"
+#                 counts files whose original was unchanged (same size and mtime) and whose SHA-256
+#                 matched. Files whose original is gone or changed since the snapshot are restored
+#                 and size-checked only, comparable files are preferred.
+#   failed        snapshot list/restore failed, size or checksum differs
+#   inconclusive  nothing to test (no files in the snapshot) or job running/paused: nasmelder
+#                 does not count this as a test
+# The work directory (default /var/lib/ananas-restore-test) is emptied at start and end.
+# Exit code: 0 all fine or inconclusive, 1 at least one job failed, 2 usage error.
+# Environment (for tests): KOPIA_LIB_DIR, ANANAS_RT_UNITS, ANANAS_RT_CONF, ANANAS_RT_WORK, ANANAS_RT_FILES,
+#   ANANAS_RT_MAX_BYTES (largest file picked, default 64 MB), ANANAS_RT_CANDIDATES (reservoir size, 40),
+#   ANANAS_RT_TIMEOUT (seconds for listing/restoring, default 3600), ANANAS_RT_SYSTEMCTL, ANANAS_RT_KOPIA.
+# Secrets (repository password) are read from /etc/kopia/<job>/umgebung and never printed. Cloud jobs: storage credentials
+# from the cloud-backup.env file named in the unit (see hw/sicherung/ananas-cloud-backup), smaller test files.
+set -u
+LIB=${KOPIA_LIB_DIR:-/var/lib/kopia}
+UNITS=${ANANAS_RT_UNITS:-/etc/systemd/system}
+CONF=${ANANAS_RT_CONF:-/etc/kopia}
+WORK=${ANANAS_RT_WORK:-/var/lib/ananas-restore-test}
+WANT=${ANANAS_RT_FILES:-3}
+MAXB=${ANANAS_RT_MAX_BYTES:-64000000}
+CAND=${ANANAS_RT_CANDIDATES:-40}
+TMO=${ANANAS_RT_TIMEOUT:-3600}
+SYSTEMCTL=${ANANAS_RT_SYSTEMCTL:-systemctl}
+KOPIA=${ANANAS_RT_KOPIA:-kopia}
+export KOPIA_CHECK_FOR_UPDATES=false
+umask 022
+
+jobs() {
+	for f in "$UNITS"/kopia-*.service; do
+		[ -e "$f" ] || continue
+		b=${f##*/}; b=${b#kopia-}; b=${b%.service}
+		case $b in *-pruefen|*-fortsetzen|*-check|*-resume) ;; *) echo "$b" ;; esac
+	done
+}
+jtext() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\000-\037'; }
+
+if [ $# -gt 0 ]; then JOBLIST=$*; else JOBLIST=$(jobs); fi
+[ -n "$JOBLIST" ] || { echo "ananas-restore-test: no Kopia backup jobs found in $UNITS" >&2; exit 0; }
+
+mkdir -p "$WORK" || { echo "ananas-restore-test: cannot create $WORK" >&2; exit 2; }
+chmod 0700 "$WORK"
+# stale directories of an interrupted run; only below $WORK
+find "$WORK" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null
+TMP=
+cleanup() { [ -z "$TMP" ] || rm -rf "$TMP"; }
+trap cleanup EXIT
+trap 'exit 130' INT TERM HUP
+
+FAILED=0
+
+# write_result <job> <result> <snapshot> <source> <restored> <compared> <failed> <error> <start> <filesjson>
+write_result() {
+	out=$LIB/$1.restore-test.json
+	now=$(date +%s)
+	{
+		printf '{"version":1,"job":"%s","time":%s,"duration_s":%s,"result":"%s","snapshot":"%s","source":"%s","restored":%s,"compared":%s,"failed":%s,"error":"%s","files":[%s]}\n' \
+			"$(jtext "$1")" "$now" "$((now - $9))" "$2" "$(jtext "$3")" "$(jtext "$4")" "$5" "$6" "$7" "$(jtext "$8")" "${10}"
+	} > "$out.new" 2>/dev/null && chmod 0644 "$out.new" && mv -f "$out.new" "$out" || echo "ananas-restore-test: cannot write $out" >&2
+	echo "ananas-restore-test: $1: $2 (restored $5, compared $6, failed $7)${8:+: $8}"
+}
+
+for J in $JOBLIST; do
+	START=$(date +%s)
+	TMP=$(mktemp -d "$WORK/$J.XXXXXX") || { echo "ananas-restore-test: mktemp failed" >&2; exit 2; }
+	# repository settings of the job
+	K=$CONF/$J
+	if [ -f "$K/repository.config" ]; then
+		KOPIA_CONFIG_PATH=$K/repository.config; export KOPIA_CONFIG_PATH
+		KOPIA_CACHE_DIRECTORY=/var/cache/kopia/$J; export KOPIA_CACHE_DIRECTORY
+		KOPIA_LOG_DIR=/var/log/kopia/$J; export KOPIA_LOG_DIR
+		if [ -f "$K/umgebung" ]; then
+			pw=$(sed -n 's/^KOPIA_PASSWORD=//p' "$K/umgebung" | head -n 1)
+			[ -z "$pw" ] || { KOPIA_PASSWORD=$pw; export KOPIA_PASSWORD; }
+		fi
+	fi
+	# cloud job (hw/sicherung/ananas-cloud-backup): the unit names the credentials file (root only, never printed);
+	# only the variables of the storage libraries are taken from it. Every restored byte can cost download fees,
+	# so cloud jobs test smaller files only (ANANAS_RT_CLOUD_MAX_BYTES, default 8 MB).
+	MAXB=${ANANAS_RT_MAX_BYTES:-64000000}
+	for ef in $(sed -n 's/^EnvironmentFile=-\{0,1\}\(.*cloud-backup\.env\)$/\1/p' "$UNITS/kopia-$J.service" 2>/dev/null); do
+		[ -r "$ef" ] || continue
+		while IFS= read -r envline; do
+			case $envline in
+			AWS_ACCESS_KEY_ID=*|AWS_SECRET_ACCESS_KEY=*|AWS_SESSION_TOKEN=*|AWS_REGION=*|RCLONE_*=*) export "$envline" ;;
+			esac
+		done < "$ef"
+		CMAX=${ANANAS_RT_CLOUD_MAX_BYTES:-8000000}
+		[ "$CMAX" -ge "$MAXB" ] || MAXB=$CMAX
+	done
+	# do not disturb a running or paused backup
+	if [ -e "$LIB/$J.paused" ] || [ -e "$LIB/$J.pausiert" ]; then
+		echo "ananas-restore-test: $J is paused, skipped"; rm -rf "$TMP"; TMP=; continue
+	fi
+	case $("$SYSTEMCTL" is-active "kopia-$J.service" 2>/dev/null) in
+	active|activating|reloading) echo "ananas-restore-test: $J is running, skipped"; rm -rf "$TMP"; TMP=; continue ;;
+	esac
+
+	fail() { # fail <error>
+		write_result "$J" failed "${SNAP:-}" "${SRC:-}" 0 0 1 "$1" "$START" ""
+		FAILED=1; rm -rf "$TMP"; TMP=
+	}
+	SNAP=; SRC=
+
+	# 1. latest snapshot of every source ("user@host:/path" header, indented lines "date time tz id ...")
+	timeout "$TMO" "$KOPIA" snapshot list --all > "$TMP/snaps" 2> "$TMP/err"
+	rc=$?
+	if [ $rc -ne 0 ]; then
+		fail "kopia snapshot list failed (exit $rc): $(head -c 300 "$TMP/err" | tr '\n' ' ')"; continue
+	fi
+	: > "$TMP/sources"
+	awk '
+		/^[^ ]/ { src = $0; sub(/^[^:]*:/, "", src); next }
+		/^  [0-9]/ && src != "" { last[src] = $4; if (!(src in seen)) { seen[src] = 1; order[++n] = src } }
+		END { for (i = 1; i <= n; i++) printf "%s\t%s\n", last[order[i]], order[i] }
+	' "$TMP/snaps" > "$TMP/sources.all"
+	# only the sources of this job, if the job lists them
+	if [ -s "$LIB/$J.ordner" ]; then
+		while IFS= read -r want; do
+			awk -F '\t' -v w="$want" '$2 == w' "$TMP/sources.all"
+		done < "$LIB/$J.ordner" > "$TMP/sources"
+	else
+		cp "$TMP/sources.all" "$TMP/sources"
+	fi
+	[ -s "$TMP/sources" ] || cp "$TMP/sources.all" "$TMP/sources"
+	if [ ! -s "$TMP/sources" ]; then
+		fail "no snapshot found"; continue
+	fi
+
+	# 2. random source order; take the first with usable files
+	seed=$(( $(date +%s) % 65521 + $$ % 251 ))
+	awk -v s="$seed" 'BEGIN { srand(s) } { printf "%.6f\t%s\n", rand(), $0 }' "$TMP/sources" | sort -n | cut -f2- > "$TMP/order"
+	found=0
+	while IFS= read -r line; do
+		SNAP=${line%%	*}; SRC=${line#*	}
+		# reservoir sample of regular files (size 1..MAXB), streamed: constant memory even for millions of files
+		# line: "perm size date time tz id path..." -> candidate "size TAB mtime TAB path"
+		{ timeout "$TMO" "$KOPIA" ls -l -r "$SNAP" 2> "$TMP/err" < /dev/null; echo $? > "$TMP/ls.rc"; } |
+			awk -v k="$CAND" -v mx="$MAXB" -v s="$seed" '
+				BEGIN { srand(s) }
+				/^-/ {
+					size = $2 + 0; if (size < 1 || size > mx) next
+					p = $0; sub(/^([^ ]+ +){6}/, "", p)
+					if (index(p, "\t") > 0) next
+					n++
+					rec = size "\t" $3 " " $4 "\t" p
+					if (n <= k) c[n] = rec
+					else { j = int(rand() * n) + 1; if (j <= k) c[j] = rec }
+				}
+				END { m = (n < k ? n : k); for (i = 1; i <= m; i++) printf "%.6f\t%s\n", rand(), c[i] }
+			' | sort -n | cut -f2- > "$TMP/cands"
+		rc=$(cat "$TMP/ls.rc" 2>/dev/null || echo 1)
+		if [ "$rc" != 0 ] && [ ! -s "$TMP/cands" ]; then
+			fail "kopia ls failed (exit $rc): $(head -c 300 "$TMP/err" | tr '\n' ' ')"; found=-1; break
+		fi
+		if [ -s "$TMP/cands" ]; then found=1; break; fi
+	done < "$TMP/order"
+	[ "$found" != -1 ] || continue
+	if [ "$found" = 0 ]; then
+		write_result "$J" inconclusive "$SNAP" "$SRC" 0 0 0 "no regular files in the latest snapshot" "$START" ""
+		rm -rf "$TMP"; TMP=; continue
+	fi
+
+	# 3. prefer candidates whose original is unchanged (comparable), then the rest
+	: > "$TMP/pick"
+	while IFS='	' read -r size mtime rel; do
+		o=$SRC/$rel
+		if [ -f "$o" ] && [ ! -L "$o" ] && [ "$(stat -c %s "$o" 2>/dev/null)" = "$size" ] &&
+			[ "$(date -d "@$(stat -c %Y "$o" 2>/dev/null)" '+%Y-%m-%d %H:%M:%S' 2>/dev/null)" = "$mtime" ]; then
+			printf 'C\t%s\t%s\n' "$size" "$rel"
+		else
+			printf 'N\t%s\t%s\n' "$size" "$rel"
+		fi
+	done < "$TMP/cands" | sort -s -t '	' -k1,1 > "$TMP/pick"
+
+	restored=0; compared=0; bad=0; files=""; n=0
+	while IFS='	' read -r kind size rel && [ "$n" -lt "$WANT" ]; do
+		n=$((n + 1))
+		dest=$TMP/restored.$n
+		st=ok; cmp=false
+		if ! timeout "$TMO" "$KOPIA" restore --skip-owners "$SNAP/$rel" "$dest" > /dev/null 2> "$TMP/err" < /dev/null; then
+			st=restore_failed; bad=$((bad + 1))
+		elif [ "$(stat -c %s "$dest" 2>/dev/null)" != "$size" ]; then
+			st=size_mismatch; bad=$((bad + 1))
+		else
+			restored=$((restored + 1))
+			if [ "$kind" = C ]; then
+				# the original may have changed while we were restoring: look again
+				o=$SRC/$rel
+				if [ "$(stat -c %s "$o" 2>/dev/null)" = "$size" ]; then
+					a=$(sha256sum < "$dest" | cut -d' ' -f1); b=$(sha256sum < "$o" 2>/dev/null | cut -d' ' -f1)
+					if [ -n "$b" ] && [ "$(stat -c %s "$o" 2>/dev/null)" = "$size" ]; then
+						cmp=true; compared=$((compared + 1))
+						if [ "$a" != "$b" ]; then st=mismatch; bad=$((bad + 1)); fi
+					fi
+				fi
+			fi
+		fi
+		rm -f "$dest"
+		files="${files:+$files,}{\"path\":\"$(jtext "$rel")\",\"size\":$size,\"status\":\"$st\",\"compared\":$cmp}"
+	done < "$TMP/pick"
+
+	if [ "$bad" -gt 0 ]; then
+		write_result "$J" failed "$SNAP" "$SRC" "$restored" "$compared" "$bad" "$bad of $n test files could not be restored or differ" "$START" "$files"
+		FAILED=1
+	elif [ "$restored" -eq 0 ]; then
+		write_result "$J" inconclusive "$SNAP" "$SRC" 0 0 0 "no test file" "$START" "$files"
+	else
+		write_result "$J" ok "$SNAP" "$SRC" "$restored" "$compared" 0 "" "$START" "$files"
+	fi
+	rm -rf "$TMP"; TMP=
+done
+exit $FAILED

@@ -1,0 +1,22 @@
+# OpenCloud – Dateiplattform (Apache-2.0), https://opencloud.eu
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# "opencloud init" legt beim ersten Start die Konfiguration an; danach meldet es
+# "already initialized" und der Server startet normal.
+services:
+  opencloud:
+    image: opencloudeu/opencloud:9.1.1
+    restart: unless-stopped
+    entrypoint: ["/bin/sh"]
+    command: ["-c", "opencloud init || true; opencloud server"]
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:9200"
+    environment:
+      OC_URL: ${OC_URL}
+      OC_INSECURE: "true"
+      PROXY_HTTP_ADDR: "0.0.0.0:9200"
+      IDM_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      OC_LOG_LEVEL: warn
+    volumes:
+      - ./config:/etc/opencloud
+      - ./data:/var/lib/opencloud
+    mem_limit: 1536m

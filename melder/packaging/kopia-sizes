@@ -1,0 +1,41 @@
+#!/bin/sh
+# kopia-sizes <job> <source>...   (formerly kopia-groessen)
+# Determines the size of the sources with "kopia snapshot estimate" and writes
+# /var/lib/kopia/<job>.sizes ("path TAB bytes TAB files TAB epoch"; the old name <job>.groessen is a
+# symlink for older readers). Lowest priority. Uses the Kopia environment of the job
+# (/etc/kopia/<job>/umgebung).
+#   KOPIA_SIZES_BASE=/volume1  estimates the live folders (<base>/<name>) instead of the source paths,
+#                              but records the result under the source paths (when the intermediate
+#                              snapshots are missing); old name KOPIA_GROESSEN_BASIS still works
+set -eu
+N=$1; shift
+V=${KOPIA_LIB_DIR:-${KOPIA_LAUF_LIB:-/var/lib/kopia}}
+G=$V/$N.sizes
+BASE=${KOPIA_SIZES_BASE:-${KOPIA_GROESSEN_BASIS:-}}
+# the old name becomes a symlink; a regular old file is moved once
+if [ -f "$V/$N.groessen" ] && [ ! -L "$V/$N.groessen" ] && [ ! -e "$G" ]; then mv -f "$V/$N.groessen" "$G" 2>/dev/null || true; fi
+if [ -L "$V/$N.groessen" ] || [ ! -e "$V/$N.groessen" ]; then ln -sfn "$G" "$V/$N.groessen" 2>/dev/null || true; fi
+for q in "$@"; do
+	# renew at most every 7 days
+	if [ -f "$G" ] && awk -F'\t' -v q="$q" -v now="$(date +%s)" '$1 == q && now - $4 < 604800 { ok = 1 } END { exit !ok }' "$G"; then
+		continue
+	fi
+	path=$q
+	[ -z "$BASE" ] || path=$BASE/$(basename "$q")
+	out=$(ionice -c3 nice -n19 kopia snapshot estimate "$path" 2>/dev/null | LC_ALL=C awk '
+		/^Snapshot includes / {
+			d = $3; gsub(/[^0-9]/, "", d)
+			s = $0; sub(/.*total size /, "", s)
+			split(s, a, " "); m = 1
+			if (a[2] == "KB") m = 1e3; else if (a[2] == "MB") m = 1e6; else if (a[2] == "GB") m = 1e9
+			else if (a[2] == "TB") m = 1e12; else if (a[2] == "PB") m = 1e15
+			else if (a[2] == "KiB") m = 1024; else if (a[2] == "MiB") m = 1048576
+			else if (a[2] == "GiB") m = 1073741824; else if (a[2] == "TiB") m = 1099511627776
+			printf "%.0f\t%s\n", a[1] * m, d
+		}') || continue
+	[ -n "$out" ] || continue
+	{
+		[ ! -f "$G" ] || grep -v -F "$(printf '%s\t' "$q")" "$G" || true
+		printf '%s\t%s\t%s\n' "$q" "$out" "$(date +%s)"
+	} > "$G.neu" && chmod 0644 "$G.neu" && mv -f "$G.neu" "$G"
+done

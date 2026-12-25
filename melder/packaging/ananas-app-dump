@@ -1,0 +1,286 @@
+#!/bin/sh
+# ananas-app-dump - consistent app data for the backup: runs BEFORE the Kopia run.
+# POSIX sh, no Python, no curl; runs on armhf (Debian minbase). Never fatal for the backup:
+# kopia-run calls it with "|| true", the result is recorded in .app-dump.json.
+#
+#   ananas-app-dump [--list] [--resume] [--apps-dir DIR] [<app>...]
+#
+#     (no option)  per installed catalogue app with a recipe (<app>/.ananas-backup):
+#                    1. dump the database into <app>/.ananas-dump/<file> (via a temp file, renamed
+#                       when complete; an older dump stays if the new one fails)
+#                    2. write <app>/.kopiaignore from the exclude patterns (only a file that this
+#                       script wrote; a hand-made .kopiaignore is never touched)
+#                    3. quiesce=stop: stop the containers (marker <app>/.ananas-dump/.stopped);
+#                       they are started again by --resume
+#     --resume     start the containers that this script stopped (marker .stopped); also done at
+#                  the start of every normal run, so a killed backup never leaves an app down
+#     --list       dry run: show what would be done, write nothing, run nothing
+#
+# Recipe file <app>/.ananas-backup (written by "nasportal catalog backup-sync" and at installation):
+#     quiesce=none|stop|snapshot      service=<compose service>   file=<dump file>
+#     needs=<path in the app folder>  command=<shell command>     exclude=<pattern> (repeatable)
+#   command with service: runs INSIDE the container (docker compose exec -T <service> sh -c ...), its
+#   standard output is the dump. command without service: runs on the host in the app folder; {out}
+#   is replaced by the path of the dump file (e.g. sqlite3 db ".backup '{out}'"), without {out} the
+#   standard output is the dump. needs: no dump while that path is missing (sqlite3 would create an
+#   empty database).
+#
+# Result per app: <app>/.app-dump.json  {"time":..,"ok":true|false,"skipped":true|false,"size_b":..,"file":"..","error":".."}
+# Result of the run: $STATE_DIR/.app-dump.json
+#   {"start":..,"end":..,"apps":N,"dumped":N,"skipped":N,"failed":N,"ok":true|false,"errors":[".."]}
+#
+# Configuration /etc/ananas/app-dump.conf (shell syntax, optional):
+#     APPS_DIR=/volume1/docker        TIMEOUT=900 (seconds per dump)       SYNC=nasportal (sync command; "" = off)
+# Environment (tests): ANANAS_ROOT (fake root), ANANAS_STATE_DIR, ANANAS_DOCKER (default "docker")
+set -eu
+umask 022
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PATH
+
+ROOT=${ANANAS_ROOT:-}
+ROOT=${ROOT%/}
+LIST=0; RESUME=0; APPS_DIR_ARG=
+while [ $# -gt 0 ]; do
+	case $1 in
+	--list) LIST=1 ;;
+	--resume) RESUME=1 ;;
+	--apps-dir) APPS_DIR_ARG=${2:?--apps-dir DIR}; shift ;;
+	-h|--help) sed -n '2,/^set -eu/p' "$0" | sed '$d;s/^# \{0,1\}//'; exit 0 ;;
+	--) shift; break ;;
+	-*) echo "unknown option: $1" >&2; exit 2 ;;
+	*) break ;;
+	esac
+	shift
+done
+{ [ "$(id -u)" = 0 ] || [ -n "$ROOT" ]; } || { echo "run as root" >&2; exit 1; }
+
+APPS_DIR=/volume1/docker
+TIMEOUT=900
+SYNC=nasportal
+CONFIG=$ROOT/etc/ananas/app-dump.conf
+# shellcheck disable=SC1090
+[ ! -f "$CONFIG" ] || . "$CONFIG"
+[ -z "$APPS_DIR_ARG" ] || APPS_DIR=$APPS_DIR_ARG
+case $APPS_DIR in /*) ;; *) echo "APPS_DIR must be absolute" >&2; exit 2 ;; esac
+BASE=$ROOT$APPS_DIR
+STATE_DIR=${ANANAS_STATE_DIR:-$ROOT/var/lib/ananas-app-dump}
+DOCKER=${ANANAS_DOCKER:-docker}
+# root-owned copy of the recipes (written by "nasportal catalog backup-sync"); preferred over the app folder
+RECIPE_DIR=${ANANAS_RECIPE_DIR:-$ROOT/var/lib/ananas/app-recipes}
+
+# JSON text: escape backslash and quote, drop control characters, shorten
+jtext() { printf '%s' "$1" | tr '\n' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\000-\037' | cut -c1-300; }
+
+# compose <dir> <id> args...  (the same arguments nasportal uses)
+compose() {
+	_d=$1; _i=$2; shift 2
+	"$DOCKER" compose -f "$_d/compose.yaml" --project-directory "$_d" -p "$_i" --env-file "$_d/.env" "$@"
+}
+# with_timeout <cmd...>
+with_timeout() {
+	if command -v timeout >/dev/null 2>&1; then timeout "$TIMEOUT" "$@"; else "$@"; fi
+}
+
+# trusted_file <path>: a regular file (no symlink) that belongs to root (ANANAS_RECIPE_UID in tests)
+# and is not writable by group or others. A recipe holds shell commands that run as root.
+trusted_file() {
+	[ -f "$1" ] && [ ! -L "$1" ] || return 1
+	_st=$(stat -c '%u %a' "$1" 2>/dev/null) || return 1
+	[ "${_st%% *}" = "${ANANAS_RECIPE_UID:-0}" ] || return 1
+	_m=${_st##* }
+	[ $(( 0$_m & 022 )) -eq 0 ]
+}
+
+# trusted_dir <path>: a real directory (no symlink) owned by root, not writable by group or others
+trusted_dir() {
+	[ -d "$1" ] && [ ! -L "$1" ] || return 1
+	_st=$(stat -c '%u %a' "$1" 2>/dev/null) || return 1
+	[ "${_st%% *}" = "${ANANAS_RECIPE_UID:-0}" ] || return 1
+	_m=${_st##* }
+	[ $(( 0$_m & 022 )) -eq 0 ]
+}
+
+# an app dir created and not removed by the catalogue
+is_app() {
+	[ -f "$1/.nasportal-catalog.json" ] || [ -f "$1/.nasportal-katalog.json" ] || return 1
+	grep -q '"removed": *true' "$1/.nasportal-catalog.json" "$1/.nasportal-katalog.json" 2>/dev/null && return 1
+	return 0
+}
+
+# ---- resume apps stopped earlier
+resume_all() {
+	for d in "$BASE"/*/; do
+		d=${d%/}; id=${d##*/}
+		[ -f "$d/.ananas-dump/.stopped" ] || continue
+		if [ "$LIST" = 1 ]; then echo "would start $id (stopped by an earlier run)"; continue; fi
+		if compose "$d" "$id" start >/dev/null 2>&1; then
+			rm -f "$d/.ananas-dump/.stopped"
+			echo "started $id"
+		else
+			echo "could not start $id (docker compose start failed); marker stays" >&2
+		fi
+	done
+}
+
+if [ "$RESUME" = 1 ]; then
+	resume_all
+	exit 0
+fi
+resume_all
+
+# ---- bring the recipes up to date (apps installed before the field existed, template updates)
+if [ "$LIST" = 0 ] && [ -z "$ROOT" ] && [ -n "$SYNC" ] && command -v "$SYNC" >/dev/null 2>&1; then
+	with_timeout "$SYNC" catalog backup-sync >/dev/null 2>&1 || true
+fi
+
+START=$(date +%s)
+apps=0; dumped=0; skipped=0; failed=0
+errors=
+mkdir -p "$STATE_DIR" 2>/dev/null || true
+
+# result <dir> <ok 1|0> <skipped 1|0> <size> <file> <error>
+result() {
+	[ "$LIST" = 0 ] || return 0
+	{
+		printf '{"time":%s,"ok":%s,"skipped":%s,"size_b":%s,"file":"%s","error":"%s"}\n' "$(date +%s)" \
+			"$([ "$2" = 1 ] && echo true || echo false)" "$([ "$3" = 1 ] && echo true || echo false)" "${4:-0}" "$(jtext "$5")" "$(jtext "$6")"
+	} > "$1/.app-dump.json.new" 2>/dev/null && chmod 0600 "$1/.app-dump.json.new" 2>/dev/null && mv -f "$1/.app-dump.json.new" "$1/.app-dump.json" 2>/dev/null || true
+}
+fail() { # id message
+	failed=$((failed + 1)); errors="$errors${errors:+,}\"$(jtext "$1: $2")\""
+	echo "FAIL $1: $2" >&2
+}
+
+# ---- one app
+do_app() {
+	d=$1; id=${d##*/}
+	spec=$d/.ananas-backup
+	# the recipe copy in the root-owned directory wins; the app folder may be writable by the app
+	[ ! -e "$RECIPE_DIR/$id.recipe" ] || spec=$RECIPE_DIR/$id.recipe
+	# a recipe is only used if root owns it and nobody else can write it
+	if ! trusted_file "$spec" || { [ "$spec" != "$d/.ananas-backup" ] && ! trusted_dir "$RECIPE_DIR"; }; then
+		apps=$((apps + 1)); fail "$id" "recipe not owned by root or writable by others: not used"
+		result "$d" 0 0 0 "" "recipe not owned by root or writable by others"
+		return
+	fi
+	service=; file=dump.sql; needs=; command=; quiesce=none; excl=
+	while IFS= read -r line || [ -n "$line" ]; do
+		case $line in
+		\#*|'') continue ;;
+		quiesce=*) quiesce=${line#quiesce=} ;;
+		service=*) service=${line#service=} ;;
+		file=*) file=${line#file=} ;;
+		needs=*) needs=${line#needs=} ;;
+		command=*) command=${line#command=} ;;
+		exclude=*) excl="$excl${excl:+
+}${line#exclude=}" ;;
+		esac
+	done < "$spec"
+	apps=$((apps + 1))
+	# the values go into paths and commands: only what the catalogue writes is accepted
+	case $file in *[!A-Za-z0-9._-]*|.*|'') fail "$id" "invalid dump file name in the recipe"; return ;; esac
+	case $needs in /*|*..*) fail "$id" "invalid needs path in the recipe"; return ;; esac
+	case $quiesce in none|stop|snapshot) ;; *) fail "$id" "invalid quiesce in the recipe"; return ;; esac
+
+	# 1. exclusions -> .kopiaignore (only our own file)
+	ign=$d/.kopiaignore
+	marker='# ananas-app-dump: generated from the catalogue recipe, do not edit'
+	if [ -n "$excl" ]; then
+		if [ ! -e "$ign" ] || [ "$(head -n 1 "$ign" 2>/dev/null)" = "$marker" ]; then
+			if [ "$LIST" = 1 ]; then echo "$id: would write .kopiaignore ($(printf '%s\n' "$excl" | wc -l) patterns)"
+			else { echo "$marker"; printf '%s\n' "$excl"; } > "$ign.new" && mv -f "$ign.new" "$ign"; fi
+		else
+			echo "$id: .kopiaignore is hand-made, left alone"
+		fi
+	elif [ -f "$ign" ] && [ "$(head -n 1 "$ign" 2>/dev/null)" = "$marker" ]; then
+		[ "$LIST" = 1 ] || rm -f "$ign"
+	fi
+
+	# 2. dump
+	if [ -n "$command" ]; then
+		out=$d/.ananas-dump/$file
+		if [ -n "$needs" ] && [ ! -e "$d/$needs" ]; then
+			echo "$id: skipped, $needs does not exist"
+			skipped=$((skipped + 1)); result "$d" 1 1 0 "$file" "$needs does not exist"
+		elif [ "$LIST" = 1 ]; then
+			echo "$id: would dump to .ananas-dump/$file ($([ -n "$service" ] && echo "in container $service" || echo "on the host"))"
+		else
+			mkdir -p "$d/.ananas-dump" && chmod 0700 "$d/.ananas-dump"
+			tmp=$out.tmp; err=$d/.ananas-dump/.error
+			rm -f "$tmp" "$err"
+			ok=1; why=
+			if [ -n "$service" ]; then
+				if [ -z "$(compose "$d" "$id" ps -q "$service" 2>/dev/null)" ]; then
+					ok=0; why="service $service is not running"
+				elif ! with_timeout "$DOCKER" compose -f "$d/compose.yaml" --project-directory "$d" -p "$id" --env-file "$d/.env" exec -T "$service" sh -c "$command" > "$tmp" 2> "$err"; then
+					ok=0; why="command failed"   # the class only: command output may hold credentials
+				fi
+			else
+				first=${command%% *}
+				if ! command -v "$first" >/dev/null 2>&1; then
+					ok=0; why="$first is not installed on the host"
+				else
+					rep=$(printf '%s' "$tmp" | sed 's/[&|\\]/\\&/g')
+					hostcmd=$(printf '%s' "$command" | sed "s|{out}|$rep|g")
+					if ! (cd "$d" && with_timeout sh -c "$hostcmd" > "$tmp.stdout" 2> "$err"); then
+						ok=0; why="command failed"   # the class only: command output may hold credentials
+					elif [ "$hostcmd" = "$command" ]; then
+						mv -f "$tmp.stdout" "$tmp"      # no {out}: standard output is the dump
+					fi
+					rm -f "$tmp.stdout"
+				fi
+			fi
+			rm -f "$err"
+			if [ "$ok" = 1 ] && [ ! -s "$tmp" ]; then ok=0; why="the dump is empty"; fi
+			if [ "$ok" = 1 ]; then
+				chmod 0600 "$tmp"; mv -f "$tmp" "$out"
+				size=$(wc -c < "$out" | tr -d ' ')
+				dumped=$((dumped + 1)); result "$d" 1 0 "$size" "$file" ""
+				echo "$id: dump $file, $size bytes"
+			else
+				rm -f "$tmp"
+				case $why in
+				*"not running"*)
+					# an older dump stays in place, but it must not pass as fresh: after 48 hours this is a failure
+					if [ -f "$out" ] && [ -z "$(find "$out" -mmin -2880 2>/dev/null)" ]; then
+						why="$why; the last dump is older than 48 hours"
+						fail "$id" "$why"; result "$d" 0 0 0 "$file" "$why"
+					else
+						[ ! -f "$out" ] || why="$why; the dump is from an earlier run"
+						skipped=$((skipped + 1)); echo "$id: skipped, $why"; result "$d" 1 1 0 "$file" "$why"
+					fi ;;
+				*"not installed"*) skipped=$((skipped + 1)); echo "$id: skipped, $why"; result "$d" 1 1 0 "$file" "$why" ;;
+				*) fail "$id" "$why"; result "$d" 0 0 0 "$file" "$why" ;; esac
+			fi
+		fi
+	fi
+
+	# 3. quiesce: stop (started again by --resume)
+	if [ "$quiesce" = stop ]; then
+		if [ "$LIST" = 1 ]; then echo "$id: would stop the containers until --resume"
+		else
+			mkdir -p "$d/.ananas-dump" && chmod 0700 "$d/.ananas-dump"
+			if compose "$d" "$id" stop >/dev/null 2>&1; then : > "$d/.ananas-dump/.stopped"; echo "$id: stopped"
+			else fail "$id" "docker compose stop failed"; fi
+		fi
+	fi
+}
+
+for d in "$BASE"/*/; do
+	d=${d%/}; id=${d##*/}
+	[ -f "$d/.ananas-backup" ] || [ -f "$RECIPE_DIR/$id.recipe" ] || continue
+	if [ "$#" -gt 0 ]; then
+		case " $* " in *" $id "*) ;; *) continue ;; esac
+	fi
+	is_app "$d" || continue
+	do_app "$d" || true
+done
+
+END=$(date +%s)
+if [ "$LIST" = 0 ]; then
+	{
+		printf '{"start":%s,"end":%s,"apps":%s,"dumped":%s,"skipped":%s,"failed":%s,"ok":%s,"errors":[%s]}\n' \
+			"$START" "$END" "$apps" "$dumped" "$skipped" "$failed" "$([ "$failed" = 0 ] && echo true || echo false)" "$errors"
+	} > "$STATE_DIR/.app-dump.json.new" 2>/dev/null && chmod 0644 "$STATE_DIR/.app-dump.json.new" && mv -f "$STATE_DIR/.app-dump.json.new" "$STATE_DIR/.app-dump.json" || true
+fi
+echo "app dump: $apps apps, $dumped dumped, $skipped skipped, $failed failed"
+[ "$failed" = 0 ]

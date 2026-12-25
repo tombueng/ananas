@@ -1,0 +1,45 @@
+[Unit]
+Description=ananas-appupdate – Docker-Apps aktualisieren (mit Wiederherstellungspunkt und Rückfall)
+Documentation=file:///usr/share/doc/ananas-appupdate/README.md
+After=docker.service network-online.target local-fs.target
+Wants=network-online.target
+Requires=docker.service
+ConditionPathExists=/usr/bin/docker
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ananas-appupdate --config /etc/ananas-appupdate/config.toml run
+# A run can take long (large images, check time per project). On SIGTERM (shutdown) the
+# tool rolls back a running update itself; hence it gets time and the child processes (docker, cp)
+# are not killed at the same time.
+TimeoutStartSec=6h
+TimeoutStopSec=30min
+KillMode=mixed
+SendSIGKILL=yes
+
+# root: Docker socket, Btrfs snapshots (CAP_SYS_ADMIN), restoring data with owners and ACLs.
+# It may write anywhere except /usr, /boot, /etc (project folders are spread freely under /volume1 and /opt).
+Environment=HOME=/root
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_CHOWN CAP_FOWNER CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_MKNOD CAP_SETFCAP CAP_SETUID CAP_SETGID
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+StateDirectory=ananas-appupdate
+StateDirectoryMode=0700
+UMask=0022
+Nice=15
+IOSchedulingClass=idle
+CPUSchedulingPolicy=batch

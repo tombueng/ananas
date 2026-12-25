@@ -1,0 +1,14 @@
+# Teedy – Dokumentenverwaltung (GPL-2.0-only), https://teedy.io
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  teedy:
+    image: sismics/docs:v1.12
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8080"
+    environment:
+      TZ: ${TZ}
+      DOCS_BASE_URL: ${PUBLIC_URL}
+    volumes:
+      - ./data:/data
+    mem_limit: 1024m

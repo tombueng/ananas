@@ -1,0 +1,44 @@
+id = "heimdall"
+name = "Heimdall"
+description = "Startseite mit Kacheln für alle Dienste im Heimnetz, mit Status-Anzeige für viele Apps."
+description_en = "Start page with tiles for all services in the home network, with status display for many apps."
+long_description = """Heimdall ist eine Startseite mit Kacheln für die Dienste im Heimnetz, damit man nicht jede Adresse und jeden Port auswendig kennen muss. Es ist für Haushalte gedacht, die auf der NAS mehrere Anwendungen betreiben und einen gemeinsamen Einstieg für alle wünschen.
+
+Funktionen: Kacheln mit Symbol und Farbe, Gruppen über Schlagwörter, Suche im Web und in den eigenen Diensten, für viele bekannte Apps (Sonarr, Radarr, Jellyfin, Pi-hole …) Live-Anzeigen auf der Kachel, mehrere Benutzer mit eigener Startseite, einfacher Hintergrund und Farbwahl. Es ergänzt oder ersetzt das Portal-Startmenü der NAS.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM. Standardmäßig ist die Seite für alle im Netz offen; einen Benutzer mit Passwort legt man in den Einstellungen an. Läuft nicht auf 32-Bit-ARM. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """Heimdall is a start page with tiles for the services in the home network, so you do not have to remember every address and port. It is meant for households that run several applications on the NAS and want one shared entry point.
+
+Features: tiles with icon and colour, groups through tags, search on the web and in your own services, live displays on the tile for many known apps (Sonarr, Radarr, Jellyfin, Pi-hole ...), several users with their own start page, simple background and colour choice. It complements or replaces the portal start menu of the NAS.
+
+Notes: very frugal, about 128 MB of RAM. By default the page is open to everyone on the network; create a user with a password in the settings. Does not run on 32-bit ARM. There is no sign-in with the portal account."""
+category = "Werkzeuge"
+image = "linuxserver/heimdall:2.8.5"
+license = "MIT"
+homepage = "https://heimdall.site"
+web_port = 8114
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["8114/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Die Seite ist anfangs für alle im Netz offen und ohne Anmeldung veränderbar: oben rechts unter Benutzer einen Benutzer mit Passwort anlegen. Läuft nicht auf 32-Bit-ARM."
+notice_en = "The page starts open to everyone on the network and can be changed without sign-in: create a user with a password under Users at the top right. Does not run on 32-bit ARM."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (eigene Benutzer). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (own users). Run in the LAN only."

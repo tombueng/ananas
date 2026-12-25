@@ -1,0 +1,15 @@
+# PicoShare – Dateien teilen per Link (AGPL-3.0-only), https://github.com/mtlynch/picoshare
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  picoshare:
+    image: mtlynch/picoshare:v1.5.5
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:4001"
+    environment:
+      TZ: ${TZ}
+      PORT: "4001"
+      PS_SHARED_SECRET: ${PS_SHARED_SECRET}
+    volumes:
+      - ./data:/data
+    mem_limit: 192m

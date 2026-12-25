@@ -1,0 +1,12 @@
+# FlareSolverr – Cloudflare-Schutz-Umgehung für Indexer (MIT), https://github.com/FlareSolverr/FlareSolverr
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8191"
+    environment:
+      TZ: ${TZ}
+      LOG_LEVEL: info
+    mem_limit: 1024m

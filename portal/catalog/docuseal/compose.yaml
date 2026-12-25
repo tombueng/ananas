@@ -1,0 +1,13 @@
+# DocuSeal – Dokumente digital unterschreiben (AGPL-3.0-only), https://www.docuseal.com
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  docuseal:
+    image: docuseal/docuseal:3.4.1
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:3000"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./data:/data
+    mem_limit: 1024m

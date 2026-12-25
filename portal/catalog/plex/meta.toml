@@ -1,0 +1,59 @@
+id = "plex"
+name = "Plex Media Server"
+description = "Medienserver für Filme, Serien, Musik und Fotos mit Apps für Fernseher und Handy (Server-Software ist kostenlos, einzelne Funktionen kosten extra)."
+description_en = "Media server for movies, shows, music and photos with apps for TVs and phones (the server software is free, some features cost extra)."
+long_description = """Plex Media Server verwaltet Filme, Serien, Musik und Fotos und spielt sie auf Fernsehern, Handys und im Browser ab. Er ist für Familien mit eigener Mediensammlung gedacht, die eine fertig gestaltete Oberfläche mit vielen Geräteapps möchten.
+
+Funktionen: Bibliotheken mit Postern und Beschreibungen, mehrere Benutzer und Profile, Fortschritt, Untertitel, Umwandlung für schwächere Geräte, Zugriff von unterwegs und Apps für fast alle Fernseher, Handys und Spielkonsolen.
+
+Hinweise: Die Server-Software ist kostenlos, einzelne Funktionen (etwa mobile Wiedergabe, Hardware-Umwandlung) kosten extra. Die Anmeldung läuft über ein Plex-Konto, nicht über das Portal-Konto. Das Limit liegt bei 2 GB RAM. Jellyfin ist eine freie Alternative ohne Konto."""
+long_description_en = """Plex Media Server manages movies, shows, music and photos and plays them on TVs, phones and in the browser. It is meant for families with their own media collection who want a polished interface and many device apps.
+
+Features: libraries with posters and descriptions, multiple users and profiles, progress, subtitles, transcoding for weaker devices, access from outside, and apps for nearly all TVs, phones and game consoles.
+
+Notes: the server software is free, but some features (such as mobile playback and hardware transcoding) cost extra. Sign-in uses a Plex account, not the portal account. The limit is 2 GB of RAM. Jellyfin is a free alternative without an account."""
+category = "Medien"
+image = "lscr.io/linuxserver/plex:1.43.5.11079-b3b13e506-ls335"
+license = "Proprietär (Plex-Nutzungsbedingungen)"
+homepage = "https://www.plex.tv"
+web_port = 32400
+web_path = "/web"
+web_scheme = "http"
+memory_mb = 2048
+arch = ["amd64", "arm64"]
+ports = ["32400/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Nicht quelloffen und an ein Plex-Konto gebunden (Anmeldung beim Hersteller im Internet). Zur Ersteinrichtung muss der Server ein Konto zuordnen: unter https://plex.tv/claim ein Claim-Token holen und in der .env als PLEX_CLAIM eintragen (4 Minuten gültig), dann `docker compose up -d`. Ohne Token verweigert Plex die Einrichtung aus dem Docker-Netz heraus. Die Mediathek liegt nur lesend unter /media (Vorgabe /volume1/video); Funktionen wie Auto-Erkennung im LAN (GDM) brauchen Hostnetz und fehlen hier, Geräte verbinden sich über die Adresse oder das Plex-Konto. Hardware-Transkodierung ist aus (Plex Pass nötig). Nur DS218+; Jellyfin ist die quelloffene Alternative."
+notice_en = "Not open source and tied to a Plex account (sign-in at the vendor on the internet). For the first set-up the server must be claimed: get a claim token at https://plex.tv/claim and enter it as PLEX_CLAIM in .env (valid for 4 minutes), then `docker compose up -d`. Without a token Plex refuses set-up from within the Docker network. The library is read-only at /media (default /volume1/video); features like LAN auto-discovery (GDM) need host networking and are missing here, devices connect by address or the Plex account. Hardware transcoding is off (Plex Pass needed). DS218+ only; Jellyfin is the open-source alternative."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "PLEX_CLAIM"
+default = ""
+description = "Claim-Token von https://plex.tv/claim (nur zur Ersteinrichtung, 4 Minuten gültig)"
+
+[[env]]
+name = "MEDIA_DIR"
+generate = "dir:/volume1/video|./media"
+description = "Ordner mit Filmen, Serien und Musik (nur lesend, im Container unter /media)"
+
+[customization]
+sso = "no"
+no_sso = "Plex meldet nur über das Plex-Konto beim Hersteller an (kein OpenID des Portals). Im LAN betreiben; Zugriff von außen nur bewusst über die Plex-Fernzugriffsfunktion."
+no_sso_en = "Plex signs in only through the Plex account at the vendor (no portal OpenID). Run in the LAN; remote access only deliberately through Plex remote access."
+
+[backup]
+exclude = ["config/Library/Application Support/Plex Media Server/Cache/"]
+quiesce = "snapshot"

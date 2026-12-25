@@ -1,0 +1,44 @@
+id = "grocy"
+name = "Grocy"
+description = "Vorräte, Einkaufslisten, Haushaltsaufgaben und Rezepte für den Haushalt."
+description_en = "Stock, shopping lists, chores and recipes for the household."
+long_description = """Grocy ist ein Haushaltsverwalter für Vorräte und Alltag: Was ist noch im Schrank, was läuft ab, was muss eingekauft werden? Es ist für Familien und Wohngemeinschaften gedacht, die Einkauf, Vorräte und wiederkehrende Aufgaben an einer Stelle führen wollen.
+
+Funktionen: Vorräte mit Mindestbestand und Haltbarkeit, Einkaufslisten, Rezepte mit Mengenplanung, Hausarbeiten und Aufgaben mit Wiederholung, Geräte und Garantien, Batteriewechsel, Barcode-Scan, Wochenplan, eine API und mehrere Benutzer mit Rechten. Es ersetzt Einkaufs- und Vorrats-Apps ohne Konto beim Anbieter.
+
+Hinweise: Etwa 128 MB RAM. Beim ersten Aufruf gilt admin/admin, das Passwort sofort ändern. Es gibt keine Anmeldung mit dem Portal-Konto. Läuft nicht auf 32-Bit-ARM."""
+long_description_en = """Grocy is a household manager for stock and daily life: what is left in the cupboard, what is about to expire, what has to be bought? It is meant for families and shared flats who want to keep shopping, stock and recurring tasks in one place.
+
+Features: stock with minimum amounts and shelf life, shopping lists, recipes with quantity planning, chores and tasks with repetition, equipment and warranties, battery changes, barcode scanning, a meal plan, an API and several users with permissions. It replaces shopping and pantry apps without an account at a provider.
+
+Notes: about 128 MB of RAM. On the first visit admin/admin applies, change the password immediately. There is no sign-in with the portal account. Does not run on 32-bit ARM."""
+category = "Haushalt"
+image = "linuxserver/grocy:4.7.1"
+license = "MIT"
+homepage = "https://grocy.info"
+web_port = 9283
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["9283/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Erster Aufruf: Benutzer admin, Passwort admin; das Passwort sofort unter dem Benutzermenü ändern. Läuft nicht auf 32-Bit-ARM."
+notice_en = "First visit: user admin, password admin; change the password right away in the user menu. Does not run on 32-bit ARM."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (eigene Benutzer, LDAP oder Proxy-Kopfzeile). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (own users, LDAP or proxy header). Run in the LAN only."

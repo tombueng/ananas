@@ -1,0 +1,16 @@
+# Homepage – Startseite (GPL-3.0-only), https://gethomepage.dev
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.8.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:3000"
+    environment:
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      HOMEPAGE_ALLOWED_HOSTS: ${LAN_IP}:3035,${NAS_NAME}:3035,${NAS_NAME}.local:3035,localhost:3035
+    volumes:
+      - ./config:/app/config
+    mem_limit: 256m

@@ -1,0 +1,31 @@
+# Minecraft Bedrock Server (itzg/docker-minecraft-bedrock-server, Apache-2.0), https://github.com/itzg/docker-minecraft-bedrock-server
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# Keine Weboberfläche: nur der Spielport (UDP).
+services:
+  bedrock:
+    image: itzg/minecraft-bedrock-server:2026.12.0
+    restart: unless-stopped
+    # NetherNet (WebRTC) is the only supported transport of current releases (transport=raknet only logs an error).
+    # TCP 19132 = HTTP signalling handshake, UDP 19132 = game traffic (server docs, bedrock_server_how_to.html),
+    # UDP 7551 = LAN discovery (servers show up in the LAN list; a protocol client joined through it, without the
+    # published 7551 that path fails).
+    ports:
+      - "19132:19132/tcp"
+      - "19132:19132/udp"
+      - "7551:7551/udp"
+    environment:
+      EULA: "TRUE"
+      TZ: ${TZ}
+      SERVER_NAME: ${SERVER_NAME}
+      GAMEMODE: ${GAMEMODE}
+      DIFFICULTY: ${DIFFICULTY}
+      # UDP ports of the game traffic; behind the Docker NAT the form <NAS address>:19132:19132 tells clients which address to use
+      SERVER_UDP_PORTS: ${SERVER_UDP_PORTS}
+      # the server's own default is an empty allow list (nobody can join)
+      ALLOW_LIST: ${ALLOW_LIST}
+      ALLOW_LIST_USERS: ${ALLOW_LIST_USERS}
+    volumes:
+      - ./data:/data
+    stdin_open: true
+    tty: true
+    mem_limit: 1536m

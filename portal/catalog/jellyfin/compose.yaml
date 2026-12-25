@@ -1,0 +1,22 @@
+# Jellyfin – Medienserver (GPL-2.0-or-later), https://jellyfin.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:12.4
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8096"
+    environment:
+      TZ: ${TZ}
+      JELLYFIN_PublishedServerUrl: ${PUBLISHED_URL}
+    volumes:
+      - ./config:/config
+      - ./cache:/cache
+      - type: bind
+        source: ${MEDIA_DIR}
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 1536m

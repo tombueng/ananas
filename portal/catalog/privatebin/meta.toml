@@ -1,0 +1,37 @@
+id = "privatebin"
+name = "PrivateBin"
+description = "Texte verschlüsselt teilen; der Server kann sie nicht lesen."
+description_en = "Share text snippets encrypted; the server cannot read them."
+long_description = """PrivateBin dient zum verschlüsselten Teilen von Texten. Die Verschlüsselung geschieht im Browser, der Server sieht nur unlesbare Daten und kann den Inhalt nicht lesen. Es ist für alle, die Passwörter, Logs oder Notizen sicher per Link weitergeben wollen.
+
+Funktionen: Text und Code mit Hervorhebung, Ablaufzeit bis zur Selbstzerstörung, Lesen-und-löschen, Passwortschutz, Diskussionen unter einem Eintrag, Anhänge und einfache Bedienung ohne Benutzerkonto. Es ersetzt Pastebin und ähnliche Dienste.
+
+Hinweise: Sehr klein, etwa 128 MB RAM, ohne Datenbank. Es gibt keine Benutzerverwaltung und keine Anmeldung mit dem Portal-Konto. Wer den Link kennt (und gegebenenfalls das Passwort), kann den Text lesen; der Schlüssel steht im Link selbst."""
+long_description_en = """PrivateBin is for sharing text in encrypted form. Encryption happens in the browser, so the server sees only unreadable data and cannot read the content. It is for anyone who wants to pass on passwords, logs or notes safely by link.
+
+Features: text and code with highlighting, expiry times up to self-destruction, burn-after-reading, password protection, discussions under an entry, attachments, and simple use without a user account. It replaces Pastebin and similar services.
+
+Notes: very small, about 128 MB of RAM, without a database. There are no user accounts and no sign-in with the portal account. Anyone who knows the link (and the password, if set) can read the text; the key is part of the link itself."""
+category = "Sicherheit"
+image = "privatebin/nginx-fpm-alpine:2.1.1"
+license = "Zlib"
+homepage = "https://privatebin.info"
+web_port = 8092
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64"]
+tenant_ok = true
+ports = ["8092/tcp"]
+folders = ["data"]
+owner = "65534:82"
+notice = "Die Verschlüsselung im Browser braucht HTTPS (Reverse-Proxy vor Port 8092). Jeder mit Zugriff auf die Seite kann Notizen anlegen."
+notice_en = "Browser encryption needs HTTPS (reverse proxy in front of port 8092). Anyone who can reach the page can create pastes."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Keine Konten und keine Anmeldung. Nur im LAN betreiben."
+no_sso_en = "No accounts and no sign-in. Run in the LAN only."

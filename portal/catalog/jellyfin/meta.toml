@@ -1,0 +1,60 @@
+id = "jellyfin"
+name = "Jellyfin"
+description = "Medienserver für Filme, Serien und Musik – im Browser, auf dem Fernseher und am Handy."
+description_en = "Media server for movies, shows and music – in the browser, on TVs and phones."
+long_description = """Jellyfin ist ein Medienserver für Filme, Serien und Musik. Er richtet sich an Familien mit eigener Mediensammlung auf dem NAS, die diese im Browser, am Fernseher und auf dem Handy abspielen wollen, ohne Abo und ohne Kontozwang.
+
+Funktionen: Bibliotheken mit Postern und Beschreibungen, mehrere Benutzer mit Altersgrenzen, Fortschritt pro Benutzer, Untertitel, Live-TV und Aufnahmen mit passender Hardware, Umwandlung für schwächere Geräte. Apps gibt es für Android, iOS, Android TV, Fire TV, Roku und weitere Fernseher. Es ersetzt Plex oder Emby.
+
+Hinweise: Das Limit liegt bei 1,5 GB RAM. Die Umwandlung von Videos belastet den Prozessor stark. Eine Anmeldung mit dem Portal-Konto gibt es nicht, Benutzer werden in Jellyfin angelegt."""
+long_description_en = """Jellyfin is a media server for movies, shows and music. It is aimed at families with their own media collection on the NAS who want to play it in the browser, on the TV and on their phones, without a subscription and without an account requirement.
+
+Features: libraries with posters and descriptions, multiple users with age limits, progress per user, subtitles, live TV and recording with suitable hardware, transcoding for weaker devices. Apps exist for Android, iOS, Android TV, Fire TV, Roku and other TVs. It replaces Plex or Emby.
+
+Notes: the limit is 1.5 GB of RAM. Transcoding video puts a heavy load on the processor. There is no sign-in with the portal account; users are created in Jellyfin."""
+category = "Medien"
+image = "jellyfin/jellyfin:12.4"
+license = "GPL-2.0-or-later"
+homepage = "https://jellyfin.org"
+web_port = 8096
+web_scheme = "http"
+memory_mb = 1536
+arch = ["amd64", "arm64"]
+ports = ["8096/tcp"]
+folders = ["config", "cache"]
+owner = "1000:1000"
+notice = "Die Mediathek wird nur gelesen (aus /volume1/video, sonst aus dem App-Ordner media). Hardware-Transkodierung ist aus; sie lässt sich in compose.yaml mit devices: /dev/dri einschalten."
+notice_en = "The library is mounted read-only (/volume1/video, otherwise the app folder media). Hardware transcoding is off; enable it in compose.yaml with devices: /dev/dri."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUBLISHED_URL"
+generate = "host_url:8096"
+description = "Adresse, unter der Jellyfin im Netz erreichbar ist"
+
+[[env]]
+name = "MEDIA_DIR"
+generate = "dir:/volume1/video|./media"
+description = "Ordner mit Filmen und Serien (nur lesend eingebunden)"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung im Server; das SSO-Plugin ist archiviert und für diese Version nicht geprüft. Es gilt die lokale Anmeldung; nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in in the server; the SSO plugin is archived and unchecked for this version. Local sign-in applies; run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/data/jellyfin.db \".backup '{out}'\""
+dump_needs = "config/data/jellyfin.db"
+dump_file = "jellyfin.sqlite3"
+exclude = ["cache/", "config/log/"]

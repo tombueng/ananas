@@ -1,0 +1,40 @@
+id = "uptime-kuma"
+name = "Uptime Kuma"
+description = "Überwacht Webseiten, Dienste und Geräte und meldet Ausfälle."
+description_en = "Monitors websites, services and devices and reports outages."
+long_description = """Uptime Kuma überwacht Webseiten, Dienste und Geräte und meldet Ausfälle. Es ist für alle gedacht, die wissen wollen, ob ihre Dienste im Heimnetz oder im Internet erreichbar sind, bevor jemand anderes sich beschwert.
+
+Funktionen: Prüfungen per HTTP, Ping, TCP-Port, DNS und weitere Arten, Prüfintervalle, Verlauf mit Antwortzeiten, öffentliche Statusseiten, Benachrichtigung per ntfy, Gotify, E-Mail, Telegram und viele andere Wege, Wartungsfenster und Zertifikatsüberwachung. Es ersetzt Dienste wie UptimeRobot.
+
+Hinweise: Etwa 256 MB RAM. Läuft Uptime Kuma auf dem NAS, kann es einen Ausfall des NAS selbst nicht melden. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Eine offizielle Handy-App gibt es nicht, Benachrichtigungen kommen über die gewählten Wege."""
+long_description_en = """Uptime Kuma monitors websites, services and devices and reports outages. It is meant for anyone who wants to know whether their services in the home network or on the internet are reachable before someone else complains.
+
+Features: checks by HTTP, ping, TCP port, DNS and other types, check intervals, history with response times, public status pages, notifications by ntfy, Gotify, email, Telegram and many other channels, maintenance windows and certificate monitoring. It replaces services such as UptimeRobot.
+
+Notes: about 256 MB of RAM. When Uptime Kuma runs on the NAS, it cannot report an outage of the NAS itself. There is no sign-in with the portal account. There is no official phone app; notifications arrive through the chosen channels."""
+category = "Werkzeuge"
+image = "louislam/uptime-kuma:2.5.12"
+license = "MIT"
+homepage = "https://uptime.kuma.pet"
+web_port = 3001
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64", "armv7"]
+ports = ["3001/tcp"]
+folders = ["data"]
+notice = "Beim ersten Aufruf wählt man die Datenbank (SQLite genügt) und legt das Administratorkonto an."
+notice_en = "On first visit choose the database (SQLite is enough) and create the administrator account."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung. Es gilt das lokale Konto; ein starkes Passwort setzen und nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in. The local account applies; set a strong password and run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 data/kuma.db \".backup '{out}'\""
+dump_needs = "data/kuma.db"
+dump_file = "uptime-kuma.sqlite3"

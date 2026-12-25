@@ -1,0 +1,58 @@
+# rclone – Cloud-Sync mit Weboberfläche (MIT), https://rclone.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# rclone:   Befehl "rclone gui": Weboberfläche (5572) und Schnittstelle (5573, Anmeldung admin);
+#           Verbindungen und Aufträge von Hand.
+# abgleich: zeitgesteuert `rclone bisync` für die Zeilen aus config/abgleich.conf
+#           ("<Verbindung>:<Pfad> <lokaler Pfad>"). Es gibt keine gepflegte Docker-Oberfläche
+#           nur für bisync; das ist ein kleines Skript um den rclone-Befehl.
+services:
+  rclone:
+    image: rclone/rclone:1.76.0
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    command: ["gui", "--no-open-browser", "--addr", ":5572", "--api-addr", ":5573"]
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:5572"
+      - "5573:5573"
+    environment:
+      TZ: ${TZ}
+      HOME: /config
+      RCLONE_CONFIG: /config/rclone.conf
+      RCLONE_RC_USER: admin
+      RCLONE_RC_PASS: ${RC_PASSWORD}
+    volumes:
+      - ./config:/config
+      - ${DATA_DIR}:/data
+    mem_limit: 384m
+
+  abgleich:
+    image: rclone/rclone:1.76.0
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        conf=/config/abgleich.conf
+        [ -f "$$conf" ] || echo '# <Verbindung>:<Pfad> <lokaler Pfad>   z. B.: dropbox:Dokumente /data/Dokumente' > "$$conf"
+        while true; do
+          grep -v '^[[:space:]]*#' "$$conf" | grep -v '^[[:space:]]*$$' | while read -r fern lokal; do
+            echo "== $$(date '+%F %T') $$fern <-> $$lokal"
+            opts="--create-empty-src-dirs --conflict-resolve newer --conflict-loser num --max-delete 25 --resilient --recover"
+            out=$$(rclone bisync "$$fern" "$$lokal" $$opts 2>&1); rc=$$?
+            if [ $$rc -ne 0 ] && echo "$$out" | grep -q -- '--resync'; then
+              echo "erster Lauf: Abgleich wird aufgebaut (--resync, nichts wird gelöscht)"
+              out=$$(rclone bisync "$$fern" "$$lokal" $$opts --resync 2>&1); rc=$$?
+            fi
+            echo "$$out" | tail -n 15; echo "Ergebnis: $$rc"
+          done
+          sleep $$(( $$SYNC_MINUTES * 60 ))
+        done
+    environment:
+      TZ: ${TZ}
+      HOME: /config
+      RCLONE_CONFIG: /config/rclone.conf
+      SYNC_MINUTES: ${SYNC_MINUTES}
+    volumes:
+      - ./config:/config
+      - ${DATA_DIR}:/data
+    mem_limit: 256m

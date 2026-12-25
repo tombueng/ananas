@@ -1,0 +1,46 @@
+id = "searxng"
+name = "SearXNG"
+description = "Private Meta-Suchmaschine, die viele Suchdienste abfragt, ohne Profile anzulegen."
+description_en = "Private meta search engine that queries many search services without building profiles."
+long_description = """SearXNG ist eine Meta-Suchmaschine: Sie schickt jede Suche an viele Suchdienste (Google, Bing, DuckDuckGo, Wikipedia und weitere), fasst die Treffer zusammen und gibt dem Dienst dahinter weder Namen noch Browserdaten. Sie ist für Haushalte gedacht, die privat suchen wollen.
+
+Funktionen: Kategorien (Web, Bilder, Videos, Karten, Nachrichten, Wissenschaft), Auswahl der Suchdienste, Einstellungen im Browser ohne Konto, Eintrag als Standardsuche im Browser, keine Protokollierung der Suchen. Eine Anmeldung gibt es nicht.
+
+Hinweise: Etwa 512 MB RAM. Suchdienste sperren manchmal einzelne Abfragen; dann liefern andere Dienste die Treffer. Die Konfiguration (settings.yml) liegt im Ordner config. Nur im LAN betreiben, damit niemand von außen die Suche der NAS nutzt."""
+long_description_en = """SearXNG is a meta search engine: it sends every search to many search services (Google, Bing, DuckDuckGo, Wikipedia and more), merges the results and gives the service behind no name or browser data. It is meant for households that want to search privately.
+
+Features: categories (web, images, videos, maps, news, science), choice of search services, settings in the browser without an account, entry as the default search of the browser, no logging of searches. There is no sign-in.
+
+Notes: about 512 MB of RAM. Search services sometimes block single queries; other services then supply the results. The configuration (settings.yml) lives in the config folder. Run in the LAN only so nobody outside uses the NAS search."""
+category = "Netzwerk"
+image = "searxng/searxng:2026.12.1-6438ff578"
+license = "AGPL-3.0-or-later"
+homepage = "https://docs.searxng.org"
+web_port = 8123
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8123/tcp"]
+folders = ["config"]
+needs_ack = true
+notice = "Ohne Anmeldung, nur im LAN betreiben (sonst nutzen Fremde die Suche der NAS). Die Konfiguration steht in config/settings.yml (Suchdienste, Sprache); nach Änderungen die App neu starten."
+notice_en = "No sign-in, run in the LAN only (otherwise strangers use the search of the NAS). The configuration is in config/settings.yml (search services, language); restart the app after changes."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "SEARXNG_SECRET"
+generate = "secret"
+description = "Schlüssel der Anwendung (nicht ändern)"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:8123"
+description = "Adresse, unter der SearXNG aufgerufen wird"
+
+[customization]
+sso = "no"
+no_sso = "SearXNG hat keine Benutzer und keine Anmeldung. Nur im LAN betreiben."
+no_sso_en = "SearXNG has no users and no sign-in. Run in the LAN only."

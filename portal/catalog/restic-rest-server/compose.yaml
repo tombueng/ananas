@@ -1,0 +1,14 @@
+# Restic REST Server – Sicherungsziel (BSD-2-Clause), https://github.com/restic/rest-server
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  rest-server:
+    image: restic/rest-server:0.15.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8000"
+    environment:
+      TZ: ${TZ}
+      OPTIONS: "--private-repos"
+    volumes:
+      - ./data:/data
+    mem_limit: 128m

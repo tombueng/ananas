@@ -1,0 +1,30 @@
+# n8n – Workflow-Automatisierung (Sustainable Use License), https://n8n.io
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  n8n:
+    image: n8nio/n8n:3.4.2
+    user: "1000:1000"
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:5678"
+    environment:
+      GENERIC_TIMEZONE: ${TZ}
+      TZ: ${TZ}
+      N8N_EDITOR_BASE_URL: ${PUBLIC_URL}
+      WEBHOOK_URL: ${PUBLIC_URL}/
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      # the gateway or the direct port may be plain http inside the LAN
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_RUNNERS_ENABLED: "true"
+    volumes:
+      - ./data:/home/node/.n8n
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    mem_limit: 1024m

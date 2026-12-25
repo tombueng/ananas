@@ -1,0 +1,13 @@
+# Memos – Notizen (MIT), https://usememos.com
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  memos:
+    image: ghcr.io/usememos/memos:26.11.3
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:5230"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./data:/var/opt/memos
+    mem_limit: 384m

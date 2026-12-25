@@ -1,0 +1,50 @@
+id = "stalwart"
+name = "Stalwart Mail Server"
+description = "Eigener E-Mail-Server (IMAP, Versand über Relay) mit Web-Verwaltung – nur im Heimnetz."
+description_en = "Your own mail server (IMAP, sending via relay) with a web admin interface – home network only."
+long_description = """Stalwart ist ein vollständiger E-Mail-Server in einem Programm: Postfächer (IMAP), Versand (SMTP-Submission), Spamfilter, Kalender und Kontakte, mit einer Web-Oberfläche zur Verwaltung.
+
+Wichtig vorab: Auf einem privaten DSL-Anschluss ist direkter Versand ins Internet unzuverlässig, weil viele Empfänger Mail von Heimanschlüssen ablehnen (fehlender Reverse-DNS-Eintrag, Sperrlisten, gesperrter Port 25). Darum ist diese Vorlage so eingestellt: Postfächer und Speicherung liegen auf der NAS, IMAP (993) und Versand-Einlieferung (587/465) sind nur im Heimnetz erreichbar, Port 25 wird nicht ins Internet veröffentlicht. Für ausgehende Mail ist ein Relay (Smarthost) eines Anbieters vorgesehen. Vor der Installation zeigt die Seite „E-Mail“ im Portal eine Bereitschaftsprüfung.
+
+Hinweise: Etwa 300 bis 600 MB RAM. Die Ersteinrichtung (Domain, Zertifikate, Konten, Relay) läuft in der Web-Oberfläche der App; die Anmeldung dort ist der Benutzer admin mit dem erzeugten Startpasswort. Das Portal ändert die Konfiguration von Stalwart nicht selbst. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """Stalwart is a complete mail server in one program: mailboxes (IMAP), sending (SMTP submission), spam filter, calendars and contacts, with a web interface for administration.
+
+Important up front: on a private DSL line, sending mail directly to the internet is unreliable, because many recipients reject mail from home connections (missing reverse DNS entry, block lists, blocked port 25). This template is therefore set up as follows: mailboxes and storage live on the NAS, IMAP (993) and submission (587/465) are reachable in the home network only, and port 25 is not published to the internet. Outgoing mail is meant to go through a relay (smart host) of a provider. Before installing, the "E-mail" page in the portal shows a readiness check.
+
+Notes: about 300 to 600 MB of RAM. First-time setup (domain, certificates, accounts, relay) happens in the app's web interface; sign in there as user admin with the generated start password. The portal does not change Stalwart's configuration itself. There is no sign-in with the portal account."""
+category = "Netzwerk"
+image = "stalwartlabs/stalwart:v1.2.3"
+license = "AGPL-3.0-only"
+homepage = "https://stalw.art"
+web_port = 8080
+web_scheme = "http"
+memory_mb = 600
+arch = ["amd64", "arm64"]
+ports = ["8080/tcp", "993/tcp@LAN_BIND", "587/tcp@LAN_BIND", "465/tcp@LAN_BIND"]
+folders = ["config", "data"]
+needs_ack = true
+notice = "Stalwart nimmt Mail nur im Heimnetz an (IMAP 993, Versand 587/465 an der LAN-Adresse). Port 25 aus dem Internet ist NICHT geöffnet. Ausgehende Mail von einem Heimanschluss wird von vielen Empfängern abgelehnt: in der Web-Oberfläche einen Relay (Smarthost) eintragen (Anleitung auf der Portal-Seite „E-Mail“). Das Startpasswort des Benutzers admin steht im Installationsprotokoll und in .env (ADMIN_PASSWORD); nach der Ersteinrichtung in der App eigene Administratorkonten anlegen. Ordner config und data enthalten alle Mails und Schlüssel: Sicherung wird bei laufendem Dienst gestoppt. Bei Updates die Hinweise des Herstellers beachten (Version 1.x ist nicht in-place von 0.x aus aktualisierbar)."
+notice_en = "Stalwart accepts mail in the home network only (IMAP 993, submission 587/465 on the LAN address). Port 25 from the internet is NOT opened. Outgoing mail from a home line is rejected by many recipients: enter a relay (smart host) in the web interface (instructions on the portal page \"E-mail\"). The start password of user admin is in the install log and in .env (ADMIN_PASSWORD); after first-time setup create your own administrator accounts in the app. The folders config and data hold all mail and keys: the backup stops the service while it runs. For updates follow the vendor's notes (version 1.x cannot be upgraded in place from 0.x)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "LAN_BIND"
+generate = "lan_ip"
+description = "LAN-Adresse, auf der IMAP und Versand-Einlieferung lauschen"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+sso = "manual"
+no_sso = "Stalwart kann OpenID Connect als Verzeichnis nutzen, das wird aber in der Web-Oberfläche der App von Hand eingerichtet. Das Portal schreibt nicht in die Konfiguration von Stalwart. Bis dahin gilt die lokale Anmeldung (Benutzer admin)."
+no_sso_en = "Stalwart can use OpenID Connect as a directory, but that is set up by hand in the app's web interface. The portal does not write to Stalwart's configuration. Local sign-in applies (user admin)."
+
+[backup]
+quiesce = "stop"

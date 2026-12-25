@@ -1,0 +1,42 @@
+# Paperless-ngx – Dokumentenarchiv (GPL-3.0-only), https://docs.paperless-ngx.com
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.5.1
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8000"
+    environment:
+      TZ: ${TZ}
+      PAPERLESS_TIME_ZONE: ${TZ}
+      PAPERLESS_REDIS: redis://redis:6379
+      PAPERLESS_SECRET_KEY: ${SECRET_KEY}
+      PAPERLESS_ADMIN_USER: admin
+      PAPERLESS_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      PAPERLESS_URL: ${PUBLIC_URL}
+      PAPERLESS_OCR_LANGUAGE: ${OCR_LANGUAGE}
+      PAPERLESS_TASK_WORKERS: "1"
+      USERMAP_UID: ${PUID}
+      USERMAP_GID: ${PGID}
+    volumes:
+      - ./data:/usr/src/paperless/data
+      - ./media:/usr/src/paperless/media
+      - ./consume:/usr/src/paperless/consume
+      - ./export:/usr/src/paperless/export
+    depends_on:
+      redis:
+        condition: service_healthy
+    mem_limit: 1536m
+
+  redis:
+    image: redis:8.10.3-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 12
+    mem_limit: 256m

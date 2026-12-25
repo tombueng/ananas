@@ -1,0 +1,59 @@
+[Unit]
+Description=ananas-chronik – central database for measurements, backups and updates
+Documentation=file:///usr/share/doc/ananas-chronik/README.md
+After=local-fs.target
+# Data directory on /volume1: when it is missing (volume not mounted), the service keeps
+# trying with Restart=on-failure instead of writing into the root file system.
+RequiresMountsFor=/volume1
+
+[Service]
+Type=simple
+User=ananas-chronik
+Group=ananas-chronik
+ExecStart=/usr/bin/ananas-chronik --config /etc/ananas-chronik/config.toml run
+Restart=on-failure
+RestartSec=30
+
+# Socket: /run/ananas-chronik/api.sock (0660, group ananas-chronik)
+RuntimeDirectory=ananas-chronik
+RuntimeDirectoryMode=0750
+# Database. Another place: change "data" in the configuration and here with "systemctl edit".
+ReadWritePaths=-/volume1/.ananas/chronik
+# Without root: reads only /proc, /sys, /run/kopia, /run/ananas/power.json, /var/lib/kopia, /var/log/apt, /usr/share/doc
+# and asks systemd about the backup jobs ("systemctl show").
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectProc=invisible
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+# AF_NETLINK: "tc qdisc show" (read the throttle of the backup tunnel)
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0027
+# Memory: goal below 30 MB. GOMEMLIMIT keeps the Go memory tight, MemoryMax is the emergency brake
+# (DS213j: 500 MB RAM, one core).
+Environment=GOMEMLIMIT=24MiB GOGC=50
+MemoryMax=96M
+TasksMax=64
+Nice=10
+CPUWeight=20
+IOWeight=20
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+Package: nasmelder
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: @ARCH@
+Maintainer: nasmelder project <nasmelder@localhost>
+Depends: systemd
+Recommends: smartmontools, btrfs-progs
+Suggests: docker.io | docker-ce, libvirt-clients, nasportal
+Installed-Size: @SIZE@
+Description: health monitor and notifications for a self-built NAS
+ Checks SMART, fill level, Btrfs errors and scrubs, systemd units,
+ btrbk snapshots, the DS218+ hardware service, apt updates, Docker
+ containers, libvirt VMs, failed logins, certificates and backup ages.
+ Reports state changes via ntfy and e-mail (quiet hours, reminders,
+ daily report) and writes /run/nasmelder/zustand.json for nasportal.
+ Single static Go binary.

@@ -1,0 +1,22 @@
+{
+  "name": "nasportal-web",
+  "private": true,
+  "version": "0.7.4",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node tools/themes-pruefen.mjs && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "svelte": "^5.59.2",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
+    "@lucide/svelte": "^1.82.0",
+    "uplot": "^1.6.32"
+  }
+}

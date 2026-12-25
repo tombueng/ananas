@@ -1,0 +1,119 @@
+site_name: nasportal
+site_description: Weboberfläche für ein NAS mit Debian und OpenMediaVault
+docs_dir: docs
+repo_url: ""
+theme:
+  name: mkdocs
+  locale: de
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.keys
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_div_format
+# English pages use the suffix layout of mkdocs-static-i18n (foo.en.md).
+# Without the plugin, MkDocs builds them as separate pages.
+# plugins:
+#   - i18n:
+#       docs_structure: suffix
+#       languages:
+#         - locale: de
+#           default: true
+#           name: Deutsch
+#         - locale: en
+#           name: English
+# Mermaid-Diagramme brauchen mermaid.js (hier von einem CDN; offline bleibt der Quelltext sichtbar).
+extra_javascript:
+  - https://unpkg.com/mermaid@11/dist/mermaid.min.js
+nav:
+  - Start: index.md
+  - Benutzerhandbuch:
+      - benutzerhandbuch/index.md
+      - benutzerhandbuch/anmeldung.md
+      - benutzerhandbuch/desktop.md
+      - benutzerhandbuch/uebersicht.md
+      - benutzerhandbuch/apps.md
+      - benutzerhandbuch/katalog.md
+      - benutzerhandbuch/speicher.md
+      - benutzerhandbuch/dateien.md
+      - benutzerhandbuch/freigaben.md
+      - benutzerhandbuch/snapshots.md
+      - benutzerhandbuch/sicherung.md
+      - benutzerhandbuch/pc-sicherung.md
+      - benutzerhandbuch/benutzer.md
+      - benutzerhandbuch/mandanten.md
+      - benutzerhandbuch/anmeldedienst.md
+      - benutzerhandbuch/konto.md
+      - benutzerhandbuch/container.md
+      - benutzerhandbuch/vms.md
+      - benutzerhandbuch/aufgaben.md
+      - benutzerhandbuch/system.md
+      - benutzerhandbuch/meldungen.md
+      - benutzerhandbuch/verlauf.md
+      - benutzerhandbuch/update-verlauf.md
+      - benutzerhandbuch/aufbewahrung.md
+      - benutzerhandbuch/hardware.md
+      - benutzerhandbuch/prozesse.md
+      - benutzerhandbuch/netzwerk.md
+      - benutzerhandbuch/protokolle.md
+      - benutzerhandbuch/assistenten.md
+      - benutzerhandbuch/ersteinrichtung.md
+      - benutzerhandbuch/erscheinungsbild.md
+      - benutzerhandbuch/tastatur.md
+      - benutzerhandbuch/gateway.md
+      - benutzerhandbuch/passkeys.md
+      - benutzerhandbuch/firewall.md
+      - benutzerhandbuch/usv.md
+      - benutzerhandbuch/energie.md
+      - benutzerhandbuch/pwa.md
+      - benutzerhandbuch/pulse-kanaele.md
+  - Admin-Handbuch:
+      - admin/index.md
+      - Installation auf beliebiger Hardware: admin/installation.md
+      - Zentrale Anmeldung (OIDC): admin/oidc.md
+      - Passkeys (WebAuthn): admin/passkeys.md
+      - App-Katalog (Aufbau, Apps): admin/catalog.md
+      - Katalog-Apps anpassen (SSO): admin/katalog-anpassung.md
+      - App-Gateway (nginx): admin/gateway.md
+      - Zugriff auf Apps (Entwurf): admin/app-access-policy.md
+      - Pulse-Kanäle: admin/pulse-channels.md
+      - USV (NUT): admin/ups.md
+      - Energie (Verbrauch, Profile, Schlafen): admin/power.md
+      - Portfreigaben und DDNS: admin/port-forwards.md
+      - Firewall und automatische Sperre: admin/firewall-guard.md
+      - VM-Snapshots und Klone: admin/vm-snapshots.md
+      - Time travel (changes between snapshots): admin/snapshots.md
+      - Automatic updates (apps, Home Assistant, Debian): admin/auto-updates.md
+      - Quoten je Freigabe (Btrfs): admin/quotas.md
+      - Mandanten (eigene Bereiche, Nutzer, Grenzen): admin/tenants.md
+      - Websites (Hosting in Containern): admin/hosting.md
+      - Memory (swap, zram, kernel values): admin/memory.md
+      - E-mail (readiness check, Stalwart): admin/mail.md
+      - SFTP access (shares from outside): admin/sftp.md
+      - Cloud sync (rclone: S3, Drive, OneDrive, Dropbox, WebDAV, SFTP): admin/cloud-sync.md
+      - Logs (journal, containers, websites, sign-ins): admin/logs.md
+      - Speicher-Assistent (zweite Platte, RAID1): admin/storage-assistant.md
+      - Handy-App und Schnellstatus (PWA): admin/pwa.md
+      - Time Machine und NFS je Freigabe: admin/shares-timemachine-nfs.md
+      - Sicherung zwischen zwei Standorten (Kopia): admin/backup-guide.md
+      - PC-Sicherung (Kopia-Server): admin/client-backup.md
+      - Cloud-Sicherung (zweites Kopia-Ziel): admin/cloud-backup.md
+      - Wiederherstellungsprobe: admin/restore-test.md
+      - Schutz-Übersicht: admin/protection-overview.md
+      - Fehlersuche: admin/troubleshooting.md
+  - Architektur:
+      - Überblick: architecture/overview.md
+      - Komponenten: architecture/components.md
+      - Sicherheit: architecture/security.md
+      - Aufbau des Portals: architektur.md
+  - Referenz:
+      - API-Routen: reference/api.md
+      - API-Beschreibung mit Beispielen: api.md
+      - Konfiguration: reference/config.md
+      - Befehlszeile: reference/cli.md
+  - Glossar: glossary.md

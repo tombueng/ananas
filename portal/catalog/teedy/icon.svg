@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Teedy" fill="currentColor">
+<rect width="512" height="512" fill="none" style="fill:var(--logo-background,none);rx:var(--logo-radius,0px)"/>
+<g fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path d="M144 80h160l80 80v272H144z"/><path d="M304 80v80h80"/><path d="M200 248h128M200 304h128M200 360h80"/></g>
+</svg>

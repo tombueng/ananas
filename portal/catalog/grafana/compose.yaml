@@ -1,0 +1,20 @@
+# Grafana – Dashboards (AGPL-3.0-only), https://grafana.com/oss/grafana
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  grafana:
+    image: grafana/grafana:13.3.2
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:3000"
+    environment:
+      TZ: ${TZ}
+      GF_SECURITY_ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./data:/var/lib/grafana
+    mem_limit: 512m

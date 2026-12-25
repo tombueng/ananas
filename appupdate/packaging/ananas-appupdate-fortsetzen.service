@@ -1,0 +1,39 @@
+[Unit]
+Description=ananas-appupdate – roll back an interrupted app update (after a crash or power loss)
+Documentation=file:///usr/share/doc/ananas-appupdate/README.md
+After=docker.service local-fs.target
+Requires=docker.service
+# only if an update was interrupted (journal: running.json, older versions: laufend.json)
+ConditionPathExists=|/var/lib/ananas-appupdate/running.json
+ConditionPathExists=|/var/lib/ananas-appupdate/laufend.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ananas-appupdate --config /etc/ananas-appupdate/config.toml resume
+TimeoutStartSec=2h
+Environment=HOME=/root
+# same operations as "run" (docker, btrfs snapshots, restoring data), hence the same restrictions
+ProtectSystem=full
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_CHOWN CAP_FOWNER CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_MKNOD CAP_SETFCAP CAP_SETUID CAP_SETGID
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+UMask=0022
+StateDirectory=ananas-appupdate
+StateDirectoryMode=0700
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

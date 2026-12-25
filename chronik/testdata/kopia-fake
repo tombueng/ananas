@@ -1,0 +1,24 @@
+#!/bin/sh
+# Stand-in for "kopia snapshot create" in the tests of kopia-lauf.
+#   FAKE_FAIL=n     aborts in the n-th source (rc 1, no "Created snapshot")
+#   FAKE_HALT=n     hangs in the n-th source until SIGTERM arrives ("Upload canceled", rc 1)
+#   FAKE_MARKE=dat  creates this file when the first source is done
+n=0
+for a in "$@"; do
+	case $a in snapshot|create|--*) continue ;; esac
+	n=$((n + 1))
+	echo "Snapshotting root@nas:$a ..."
+	printf ' | 1 hashing, 5 hashed (10 MB), 2 cached (1 GB), uploaded 9.5 MB, estimating...\r'
+	if [ "${FAKE_HALT:-0}" = "$n" ]; then
+		[ -z "${FAKE_MARKE:-}" ] || : > "$FAKE_MARKE"
+		trap 'echo "Upload canceled"; exit 1' TERM
+		while :; do sleep 0.1; done
+	fi
+	if [ "${FAKE_FAIL:-0}" = "$n" ]; then
+		echo "ERROR upload failed: connection lost" >&2
+		exit 1
+	fi
+	printf ' * 0 hashing, 80 hashed (640 MB), 3 cached (1.5 GB), uploaded 637.2 MB, estimated 1.6 GB (99.9%%) 1m2s left\r\n'
+	echo "Created snapshot with root kabc and ID def in 2s"
+	[ "$n" != 1 ] || [ -z "${FAKE_MARKE:-}" ] || : > "$FAKE_MARKE"
+done

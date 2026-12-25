@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload >/dev/null || true
+fi
+if [ "$1" = "purge" ]; then
+    # The database is kept even on purge (/volume1/.ananas/chronik): it is the chronicle.
+    rm -f /etc/ananas-chronik/config.toml.dpkg-* 2>/dev/null || true
+    rmdir /etc/ananas-chronik 2>/dev/null || true
+    deluser --quiet --system ananas-chronik >/dev/null 2>&1 || true
+fi
+exit 0

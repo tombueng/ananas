@@ -1,0 +1,16 @@
+# File Browser – Dateimanager (Apache-2.0), https://filebrowser.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  filebrowser:
+    image: filebrowser/filebrowser:v2.63.23
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:80"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./database:/database
+      - ./config:/config
+      - ${DATA_DIR}:/srv
+    mem_limit: 192m

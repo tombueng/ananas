@@ -1,0 +1,56 @@
+id = "komga"
+name = "Komga"
+description = "Server für Comics und Mangas mit Weboberfläche und OPDS."
+description_en = "Server for comics and manga with web UI and OPDS."
+long_description = """Komga ist ein Server für Comics und Mangas mit Weboberfläche. Er ist für Sammler gedacht, die ihre Comic-Dateien ordnen und bequem im Browser oder in einer Lese-App lesen wollen.
+
+Funktionen: Bibliotheken mit Serien und Bänden, Formate wie CBZ, CBR, PDF und EPUB, Lesefortschritt pro Benutzer, Sammlungen und Leselisten, Metadaten, OPDS für Lese-Apps und mehrere Benutzer mit Rechten.
+
+Hinweise: Das Limit liegt bei 1 GB RAM, da es eine Java-Anwendung ist. Der Comic-Ordner wird nur lesend eingebunden. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine eigene App gibt es nicht, aber Drittanbieter-Apps nutzen OPDS. Kavita erfüllt eine ähnliche Aufgabe."""
+long_description_en = """Komga is a server for comics and manga with a web interface. It is meant for collectors who want to organise their comic files and read them comfortably in the browser or a reader app.
+
+Features: libraries with series and volumes, formats such as CBZ, CBR, PDF and EPUB, reading progress per user, collections and reading lists, metadata, OPDS for reader apps, and multiple users with permissions.
+
+Notes: the limit is 1 GB of RAM because it is a Java application. The comics folder is mounted read-only. Sign-in with the portal account (SSO) is set up. There is no official app, but third-party apps use OPDS. Kavita does a similar job."""
+category = "Medien"
+image = "gotson/komga:1.30.2"
+license = "MIT"
+homepage = "https://komga.org"
+web_port = 25600
+web_scheme = "http"
+memory_mb = 1024
+arch = ["amd64", "arm64"]
+ports = ["25600/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Gleich nach dem Installieren das Administratorkonto anlegen. Die Sammlung wird nur gelesen (aus /volume1/comics, sonst aus dem App-Ordner comics)."
+notice_en = "Create the admin account right after installing. The library is read-only (/volume1/comics, otherwise the app folder comics)."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "COMICS_DIR"
+generate = "dir:/volume1/comics|./comics"
+description = "Ordner mit Comics (nur lesend)"
+
+[customization]
+adapter = "komga"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto; neue Konten sind einfache Benutzer, Administratorrechte vergibt man in Komga. Das erste lokale Konto bleibt als Notzugang. Komga startet nur, wenn das Portal erreichbar ist."
+notice_sso_en = "Sign in with your portal account; new accounts are plain users, grant admin rights in Komga. The first local account stays as emergency access. Komga only starts while the portal is reachable."
+
+[backup]
+dump_command = "sqlite3 config/database.sqlite \".backup '{out}'\""
+dump_needs = "config/database.sqlite"
+dump_file = "komga.sqlite3"
+exclude = ["config/logs/"]

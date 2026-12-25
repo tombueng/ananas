@@ -1,0 +1,46 @@
+id = "bytestash"
+name = "ByteStash"
+description = "Sammlung für Code-Schnipsel und Befehle mit Suche und Freigabe."
+description_en = "Collection for code snippets and commands with search and sharing."
+long_description = """ByteStash ist ein Ablageort für Code-Schnipsel, Befehle und Konfigurationsbeispiele. Es ist für alle gedacht, die immer wieder dieselben Handgriffe nachschlagen und sie an einer Stelle mit Suche wiederfinden wollen.
+
+Funktionen: Schnipsel mit mehreren Dateien, Sprache, Kategorien und Syntaxfärbung, Suche, Freigabe per Link (öffentlich, geschützt oder nur für Angemeldete), Import und Export, mehrere Benutzer.
+
+Hinweise: Etwa 128 MB RAM. Die Registrierung ist offen; das erste Konto ist ein normaler Benutzer. Das Anmeldegeheimnis (JWT) wird bei der Installation erzeugt. Läuft auch auf der DS213j."""
+long_description_en = """ByteStash is a place for code snippets, commands and configuration examples. It is meant for anyone who looks up the same steps again and again and wants to find them in one place with search.
+
+Features: snippets with several files, language, categories and syntax highlighting, search, sharing by link (public, protected or only for signed-in users), import and export, several users.
+
+Notes: about 128 MB of RAM. Sign-up is open; the first account is an ordinary user. The sign-in secret (JWT) is generated at installation. Also runs on the DS213j."""
+category = "Werkzeuge"
+image = "ghcr.io/jordan-dalby/bytestash:1.6.2"
+license = "MIT"
+homepage = "https://github.com/jordan-dalby/ByteStash"
+web_port = 5100
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+tenant_ok = true
+ports = ["5100/tcp"]
+folders = ["data"]
+notice = "Gleich nach dem Installieren ein Konto registrieren; danach in compose.yaml ALLOW_NEW_ACCOUNTS auf \"false\" setzen und mit docker compose up -d neu erstellen. Läuft auch auf der DS213j."
+notice_en = "Register an account right after installing; then set ALLOW_NEW_ACCOUNTS to \"false\" in compose.yaml and recreate with docker compose up -d. Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "JWT_SECRET"
+generate = "secret"
+description = "Geheimnis für die Anmelde-Token (nicht ändern)"
+
+[customization]
+sso = "manual"
+no_sso = "ByteStash unterstützt OpenID (Umgebung OIDC_ENABLED, OIDC_ISSUER_URL, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET); die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "ByteStash supports OpenID (environment OIDC_ENABLED, OIDC_ISSUER_URL, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET); set-up is not automatic; local sign-in applies."
+
+[backup]
+dump_command = "sqlite3 data/snippets.db \".backup '{out}'\""
+dump_needs = "data/snippets.db"
+dump_file = "bytestash.sqlite3"

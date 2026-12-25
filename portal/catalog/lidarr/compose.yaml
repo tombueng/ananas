@@ -1,0 +1,16 @@
+# Lidarr – Musik-Verwaltung (GPL-3.0-only), https://lidarr.audio
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:3.1.6.5079-ls50
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8686"
+    environment:
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
+    volumes:
+      - ./config:/config
+      - ${DATA_DIR}:/data
+    mem_limit: 512m

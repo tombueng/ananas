@@ -1,0 +1,44 @@
+id = "qbittorrent"
+name = "qBittorrent"
+description = "BitTorrent-Client mit ausführlicher Weboberfläche."
+description_en = "Full-featured BitTorrent client with web UI."
+long_description = """qBittorrent ist ein BitTorrent-Client mit ausführlicher Weboberfläche. Er läuft rund um die Uhr auf dem NAS, sodass Downloads und Seeds nicht von einem eingeschalteten PC abhängen. Er ist für alle gedacht, die Linux-Abbilder, freie Medien oder Torrents ihrer eigenen Dateien verteilen und laden.
+
+Funktionen: Warteschlange und Prioritäten, Kategorien und Schlagwörter, Geschwindigkeitsbegrenzung mit Zeitplan, RSS-Abonnements, Suche, Auswahl einzelner Dateien eines Torrents sowie eine API, die Sonarr, Radarr und Lidarr als Download-Client nutzen.
+
+Hinweise: Etwa 512 MB RAM. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Für gute Verbindungen sollte Port 6881 von außen erreichbar sein. Transmission ist die schlankere Alternative."""
+long_description_en = """qBittorrent is a BitTorrent client with a full-featured web interface. It runs around the clock on the NAS, so downloads and seeding do not depend on a PC being switched on. It is meant for anyone who downloads and shares Linux images, free media or torrents of their own files.
+
+Features: queue and priorities, categories and tags, speed limits with a schedule, RSS subscriptions, search, selecting single files within a torrent, and an API that Sonarr, Radarr and Lidarr use as a download client.
+
+Notes: about 512 MB of RAM. There is no sign-in with the portal account. For good connectivity, port 6881 should be reachable from outside. Transmission is the leaner alternative."""
+category = "Netzwerk"
+image = "lscr.io/linuxserver/qbittorrent:5.3.1"
+license = "GPL-2.0-or-later"
+homepage = "https://www.qbittorrent.org"
+web_port = 8086
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8086/tcp", "6881/tcp", "6881/udp"]
+folders = ["config", "downloads"]
+owner = "1000:1000"
+notice = "Das vorläufige Passwort für den Benutzer admin steht nach dem Start im Container-Protokoll; gleich in den Einstellungen ein eigenes setzen. Läuft nicht auf 32-Bit-ARM."
+notice_en = "The temporary password for user admin is printed in the container log; set your own in the settings right away. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (Benutzer und Passwort in der App). Passwort setzen und nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (user and password in the app). Set a password and run in the LAN only."

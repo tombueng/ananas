@@ -1,0 +1,60 @@
+id = "vikunja"
+name = "Vikunja"
+description = "Aufgaben und Projekte mit Listen, Kanban und Kalender."
+description_en = "Tasks and projects with lists, kanban and calendar."
+long_description = """Vikunja verwaltet Aufgaben und Projekte mit Listen, Kanban-Tafeln und Kalender. Es ist für Familien, Wohngemeinschaften und kleine Teams gedacht, die gemeinsam To-dos, Einkaufslisten oder Vorhaben organisieren wollen.
+
+Funktionen: Projekte und Unterprojekte, Listen-, Kanban-, Tabellen- und Gantt-Ansicht, Fälligkeiten und Erinnerungen, Wiederholungen, Schlagwörter, Anhänge, Teilen mit anderen Benutzern, CalDAV-Anbindung und eine API. Es ersetzt Todoist oder Microsoft To Do.
+
+Hinweise: Etwa 256 MB RAM. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine offizielle Handy-App gibt es nur eingeschränkt, die Oberfläche funktioniert im mobilen Browser; über CalDAV lassen sich Aufgaben auch in anderen Apps nutzen."""
+long_description_en = """Vikunja manages tasks and projects with lists, kanban boards and a calendar. It is meant for families, shared flats and small teams who want to organise to-dos, shopping lists or projects together.
+
+Features: projects and sub-projects, list, kanban, table and Gantt views, due dates and reminders, repeating tasks, tags, attachments, sharing with other users, CalDAV connection and an API. It replaces Todoist or Microsoft To Do.
+
+Notes: about 256 MB of RAM. Sign-in with the portal account (SSO) is set up. Official phone app support is limited; the interface works in a mobile browser, and CalDAV lets other apps use the tasks."""
+category = "Haushalt"
+image = "vikunja/vikunja:2.8.0"
+license = "AGPL-3.0-or-later"
+homepage = "https://vikunja.io"
+web_port = 3456
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["3456/tcp"]
+folders = ["db", "files"]
+owner = "1000:1000"
+notice = "Ohne Anmeldedienst im Portal: gleich nach dem Installieren registrieren; die Registrierung bleibt offen, bis sie abgeschaltet wird (VIKUNJA_SERVICE_ENABLEREGISTRATION=false in anpassung.env oder compose.yaml). Mit eingerichtetem Anmeldedienst entfällt das."
+notice_en = "Without the portal sign-in service: register right after installing; sign-up stays open until switched off (VIKUNJA_SERVICE_ENABLEREGISTRATION=false in anpassung.env or compose.yaml). With the sign-in service set up this is not needed."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:3456"
+description = "Adresse, unter der Vikunja aufgerufen wird"
+
+[[env]]
+name = "SECRET_KEY"
+generate = "secret"
+
+[customization]
+adapter = "vikunja"
+sso = "yes"
+local_off = "new"
+notice_sso = "Anmeldung mit dem Portal-Konto („Mit Portal anmelden“). Registrierung und lokale Anmeldung sind abgeschaltet; Notzugang: Doku katalog-anpassung."
+notice_sso_en = "Sign in with your portal account (\"Mit Portal anmelden\"). Registration and local sign-in are switched off; emergency access: see the catalogue customisation guide."
+
+[backup]
+dump_command = "sqlite3 db/vikunja.db \".backup '{out}'\""
+dump_needs = "db/vikunja.db"
+dump_file = "vikunja.sqlite3"

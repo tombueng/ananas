@@ -1,0 +1,19 @@
+[Unit]
+Description=Restore test of the Kopia backups (3 random files per job)
+Documentation=file:///usr/share/doc/nasmelder/README.md
+# only on devices with Kopia backup jobs
+ConditionPathExists=/etc/kopia
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ananas-restore-test
+# the test must never get in the way of the backup or of the services
+Nice=19
+IOSchedulingClass=idle
+CPUSchedulingPolicy=idle
+Environment=GOMEMLIMIT=96MiB
+MemoryMax=192M
+TimeoutStartSec=4h
+# a failed test is reported by nasmelder (critical), not by a failed unit
+SuccessExitStatus=1

@@ -1,0 +1,52 @@
+id = "homepage"
+name = "Homepage"
+description = "Startseite mit Kacheln für alle Dienste im Heimnetz, mit Wetter, Suche und optionalen Statusanzeigen der Apps."
+description_en = "Start page with tiles for all services in the home network, with weather, search and optional status widgets of the apps."
+long_description = """Homepage ist eine Startseite mit Kacheln für alle Dienste im Heimnetz. Sie ist der gemeinsame Einstieg für Familie und Gäste, damit niemand Adressen und Ports auswendig kennen muss.
+
+Funktionen: Kacheln mit Symbol und Link, Gruppen, Wetter, Suchfeld, Anzeige von Uhrzeit und Systemwerten sowie optionale Statusanzeigen vieler Apps, etwa Zahl der Downloads oder Filme. Die Konfiguration erfolgt über einfache Textdateien.
+
+Hinweise: Sehr genügsam, etwa 256 MB RAM. Die Seite zeigt nur Verknüpfungen und Statuswerte; sie ist kein Ersatz für die Anmeldung bei den Diensten. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Statuswerte einzelner Apps brauchen deren Zugangsdaten in der Konfiguration."""
+long_description_en = """Homepage is a start page with tiles for all services in the home network. It is the common entry point for family and guests, so nobody has to remember addresses and ports.
+
+Features: tiles with icon and link, groups, weather, a search box, time and system values, and optional status widgets for many apps, such as number of downloads or movies. Configuration is done through simple text files.
+
+Notes: very frugal, about 256 MB of RAM. The page shows only shortcuts and status values; it does not replace signing in to the services. There is no sign-in with the portal account. Status widgets for individual apps need their credentials in the configuration."""
+category = "Werkzeuge"
+image = "ghcr.io/gethomepage/homepage:v2.8.0"
+license = "GPL-3.0-only"
+homepage = "https://gethomepage.dev"
+web_port = 3035
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["3035/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Die Oberfläche hat keine Anmeldung: nur im LAN betreiben. Kacheln und Anzeigen werden in den YAML-Dateien im Ordner config eingetragen (services.yaml, bookmarks.yaml, widgets.yaml); der Docker-Zugriff (Container-Status) ist absichtlich nicht eingerichtet, weil er den Docker-Socket brauchte. HOMEPAGE_ALLOWED_HOSTS muss die Adresse enthalten, unter der die Seite aufgerufen wird (Rechnername:Port oder IP:Port, mit Komma getrennt). Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "The interface has no sign-in: run in the LAN only. Tiles and widgets are entered in the YAML files in the config folder (services.yaml, bookmarks.yaml, widgets.yaml); Docker access (container status) is deliberately not set up because it would need the Docker socket. HOMEPAGE_ALLOWED_HOSTS must contain the address the page is opened with (host:port or IP:port, comma separated). Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "LAN_IP"
+generate = "lan_ip"
+
+[[env]]
+name = "NAS_NAME"
+generate = "hostname"
+
+[customization]
+sso = "no"
+no_sso = "Homepage ist eine reine Anzeigeseite ohne Benutzer und ohne Anmeldung. Nur im LAN betreiben oder über das Portal-Gateway schützen."
+no_sso_en = "Homepage is a pure display page without users or sign-in. Run in the LAN only or protect it through the portal gateway."

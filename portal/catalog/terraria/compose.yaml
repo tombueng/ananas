@@ -1,0 +1,48 @@
+# Terraria Server, Vanilla (ryshe/terraria, MIT), https://github.com/ryansheehan/terraria
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# Keine Weboberfläche: nur der Spielport. Die Welt wird beim ersten Start angelegt (-autocreate).
+# Der Einstiegspunkt des Images (bootstrap.sh) reicht SIGTERM nicht an den Server weiter: Docker
+# würde nach 10 s hart beenden, ohne dass der Server die Welt speichert. Deshalb startet ein kleines
+# Skript den Server (wie bootstrap.sh) und schickt bei SIGTERM den Konsolenbefehl "exit" (speichert
+# die Welt und beendet den Server).
+services:
+  terraria:
+    image: ryshe/terraria:vanilla-1.4.6.1
+    restart: unless-stopped
+    ports:
+      - "7777:7777"
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /config && cp ./serverconfig-default.txt /config/serverconfig.txt
+        rm -f /tmp/console && mkfifo /tmp/console
+        EXE=./TerrariaServer
+        if [ "$$TARGETARCH" = arm64 ] || [ "$$TARGETARCH" = arm ]; then EXE="mono ./TerrariaServer.exe"; fi
+        $$EXE -config /config/serverconfig.txt -logpath /terraria-server/logs "$$@" < /tmp/console &
+        pid=$$!
+        exec 3> /tmp/console
+        trap 'echo exit >&3' TERM INT
+        while kill -0 $$pid 2>/dev/null; do wait $$pid; done
+      - --
+    command:
+      - "-world"
+      - "/root/.local/share/Terraria/Worlds/world.wld"
+      - "-autocreate"
+      - "${WORLD_SIZE}"
+      - "-maxplayers"
+      - "${MAX_PLAYERS}"
+      - "-password"
+      - "${SERVER_PASSWORD}"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./data:/root/.local/share/Terraria/Worlds
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/7777'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 3m
+    stop_grace_period: 1m
+    mem_limit: 1536m

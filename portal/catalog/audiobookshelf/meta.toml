@@ -1,0 +1,46 @@
+id = "audiobookshelf"
+name = "Audiobookshelf"
+description = "Hörbücher und Podcasts verwalten und hören, mit Lesezeichen und Fortschritt auf allen Geräten."
+description_en = "Organise and listen to audiobooks and podcasts, with progress synced across devices."
+long_description = """Audiobookshelf ist ein Server für Hörbücher und Podcasts. Er richtet sich an Familien und Hörbuchfans mit eigener Sammlung, die Fortschritt und Lesezeichen auf allen Geräten behalten wollen.
+
+Funktionen: Bibliothek mit Cover, Autoren und Serien, Hörfortschritt und Lesezeichen pro Benutzer, mehrere Benutzer, Podcasts abonnieren und automatisch laden, Sleep-Timer und Wiedergabegeschwindigkeit, Metadaten-Abgleich. Es gibt Handy-Apps für Android und iOS, auch mit Offline-Download. Damit ersetzt es Dienste wie Audible nur für die eigene Sammlung.
+
+Hinweise: Etwa 256 MB RAM. Eine Anmeldung mit dem Portal-Konto (OpenID) ist möglich, muss aber manuell eingerichtet werden. Die Hörbuchdateien müssen bereits auf dem NAS liegen."""
+long_description_en = """Audiobookshelf is a server for audiobooks and podcasts. It is aimed at families and audiobook fans with their own collection who want progress and bookmarks on every device.
+
+Features: a library with covers, authors and series, listening progress and bookmarks per user, multiple users, subscribing to podcasts with automatic downloads, sleep timer and playback speed, metadata matching. Phone apps exist for Android and iOS, including offline downloads. It replaces services like Audible only for your own collection.
+
+Notes: about 256 MB of RAM. Sign-in with the portal account (OpenID) is possible but must be set up manually. The audiobook files must already be on the NAS."""
+category = "Medien"
+image = "ghcr.io/advplyr/audiobookshelf:2.38.0"
+license = "GPL-3.0-only"
+homepage = "https://www.audiobookshelf.org"
+web_port = 13378
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["13378/tcp"]
+folders = ["config", "metadata", "podcasts"]
+notice = "Beim ersten Aufruf legt man das Administratorkonto an. Hörbücher kommen aus /volume1/audiobooks (falls vorhanden), sonst aus dem App-Ordner audiobooks."
+notice_en = "On first visit you create the administrator account. Audiobooks come from /volume1/audiobooks (if present), otherwise from the app folder audiobooks."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "AUDIOBOOKS_DIR"
+generate = "dir:/volume1/audiobooks|./audiobooks"
+description = "Ordner mit Hörbüchern"
+
+[customization]
+sso = "manual"
+no_sso = "Audiobookshelf kann OpenID, aber nur über die Datenbank bzw. die Admin-API; die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "Audiobookshelf can do OpenID, but only through the database or admin API; set-up is not automatic; local sign-in applies."
+
+[backup]
+dump_command = "sqlite3 config/absdatabase.sqlite \".backup '{out}'\""
+dump_needs = "config/absdatabase.sqlite"
+dump_file = "audiobookshelf.sqlite3"
+exclude = ["metadata/cache/"]

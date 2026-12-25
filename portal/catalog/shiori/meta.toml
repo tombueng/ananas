@@ -1,0 +1,45 @@
+id = "shiori"
+name = "Shiori"
+description = "Einfacher Lesezeichen-Manager mit Archiv der Seiten."
+description_en = "Simple bookmark manager with an archive of the pages."
+long_description = """Shiori ist ein einfacher Lesezeichen-Manager, der von jeder gespeicherten Seite auf Wunsch ein Archiv anlegt, damit sie auch erreichbar bleibt, wenn das Original verschwindet. Er ist für alle gedacht, die ihre Lesezeichen selbst halten wollen und eine kleine, schnelle Lösung statt Pocket oder Raindrop suchen.
+
+Funktionen: Lesezeichen mit Schlagwörtern und Beschreibung, Lesemodus, Archiv als Offline-Kopie, Browser-Erweiterung für Firefox und Chrome, Import und Export (Netscape-Format), mehrere Benutzer, Programmierschnittstelle. Das Gegenstück mit mehr Funktionen ist Karakeep, mit Lesen-später-Liste Wallabag.
+
+Hinweise: Etwa 128 MB RAM, Datenbank als Datei (SQLite). Läuft auch auf der DS213j."""
+long_description_en = """Shiori is a simple bookmark manager that can create an archive of every saved page so that it stays reachable when the original disappears. It is meant for anyone who wants to host their bookmarks themselves and is looking for a small, fast alternative to Pocket or Raindrop.
+
+Features: bookmarks with tags and description, reader mode, archive as an offline copy, browser extension for Firefox and Chrome, import and export (Netscape format), several users, an API. The counterpart with more features is Karakeep, with a read-it-later list Wallabag.
+
+Notes: about 128 MB of RAM, database as a file (SQLite). Also runs on the DS213j."""
+category = "Werkzeuge"
+image = "ghcr.io/go-shiori/shiori:v1.8.0"
+license = "MIT"
+homepage = "https://github.com/go-shiori/shiori"
+web_port = 8122
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8122/tcp"]
+folders = ["data"]
+notice = "Erster Aufruf: Benutzer shiori mit Passwort gopher, sofort ändern (Einstellungen → Konto). Läuft auch auf der DS213j."
+notice_en = "First visit: user shiori with password gopher, change it immediately (Settings, Account). Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "SECRET_KEY"
+generate = "secret"
+description = "Schlüssel für die Anmeldesitzungen (nicht ändern)"
+
+[customization]
+sso = "no"
+no_sso = "Shiori hat eigene Benutzer ohne OpenID. Nur im LAN betreiben."
+no_sso_en = "Shiori has its own users without OpenID. Run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 data/shiori.db \".backup '{out}'\""
+dump_needs = "data/shiori.db"
+dump_file = "shiori.sqlite3"

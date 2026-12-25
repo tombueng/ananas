@@ -1,0 +1,40 @@
+id = "wallos"
+name = "Wallos"
+description = "Abos und wiederkehrende Kosten im Blick behalten, mit Erinnerungen vor der Abbuchung."
+description_en = "Keep track of subscriptions and recurring costs, with reminders before payment."
+long_description = """Wallos verwaltet Abonnements und wiederkehrende Kosten wie Streaming, Versicherungen, Software oder Vereinsbeiträge. Es zeigt, was monatlich und jährlich zusammenkommt, und erinnert rechtzeitig vor der Abbuchung. Es ist für Haushalte gedacht, die den Überblick über ihre Verträge behalten wollen.
+
+Funktionen: Kategorien und Zahlungsarten, Kosten pro Monat und Jahr mit Statistik, mehrere Währungen mit Umrechnung, Erinnerungen per E-Mail, Mitteilungsdienst (z. B. ntfy, Gotify) oder Webhook, Aufteilung auf mehrere Personen, Kalenderansicht, Logos der Anbieter.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM, läuft auch auf 32-Bit-ARM. Beim ersten Aufruf das Konto anlegen; die Registrierung lässt sich danach in den Einstellungen abschalten. Wallos kann OpenID in den Einstellungen (Administrator); die Einrichtung ist hier nicht automatisiert."""
+long_description_en = """Wallos manages subscriptions and recurring costs such as streaming, insurance, software or club fees. It shows what adds up per month and per year and reminds you before the payment. It is meant for households that want to keep an overview of their contracts.
+
+Features: categories and payment methods, costs per month and year with statistics, several currencies with conversion, reminders by e-mail, notification services (e.g. ntfy, Gotify) or webhook, splitting among several people, a calendar view, provider logos.
+
+Notes: very frugal, about 128 MB of RAM, and it also runs on 32-bit ARM. On the first visit create the account; sign-up can then be switched off in the settings. Wallos can do OpenID in the settings (administrator); set-up is not automated here."""
+category = "Haushalt"
+image = "bellamy/wallos:5.13.0"
+license = "GPL-3.0-only"
+homepage = "https://wallosapp.com"
+web_port = 8282
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8282/tcp"]
+folders = ["db", "logos"]
+notice = "Gleich nach dem Installieren das erste Konto anlegen (es wird Administrator), danach unter Einstellungen die Registrierung abschalten. Läuft auch auf der DS213j."
+notice_en = "Create the first account right after installing (it becomes administrator), then switch off registration in the settings. Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "manual"
+no_sso = "Wallos kann OpenID (Einstellungen → OIDC, in der Oberfläche); die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "Wallos can do OpenID (Settings, OIDC, in the interface); set-up is not automatic; local sign-in applies."
+
+[backup]
+dump_command = "sqlite3 db/wallos.db \".backup '{out}'\""
+dump_needs = "db/wallos.db"
+dump_file = "wallos.sqlite3"

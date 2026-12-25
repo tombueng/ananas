@@ -1,0 +1,17 @@
+# Calibre-Web Automated – E-Book-Bibliothek mit Auto-Import (GPL-3.0-or-later), https://github.com/crocodilestick/Calibre-Web-Automated
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:v4.0.8
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8083"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config
+      - ./ingest:/cwa-book-ingest
+      - ${LIBRARY_DIR}:/calibre-library
+    mem_limit: 768m

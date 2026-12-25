@@ -1,0 +1,47 @@
+id = "wg-easy"
+name = "wg-easy"
+description = "WireGuard-VPN mit Weboberfläche: Handys und Laptops per QR-Code einrichten, um von unterwegs ins Heimnetz zu kommen."
+description_en = "WireGuard VPN with a web interface: set up phones and laptops with a QR code to reach the home network from outside."
+long_description = """wg-easy ist ein WireGuard-VPN mit Weboberfläche. Handys und Laptops werden per QR-Code oder Konfigurationsdatei eingerichtet, um von unterwegs ins Heimnetz zu kommen. Es ist für alle gedacht, die von außen sicher auf NAS und Dienste zugreifen wollen, ohne sie ins Internet zu stellen.
+
+Funktionen: Anlegen und Löschen von Geräten per Klick, QR-Code für die WireGuard-App, Anzeige von Verbindungsstatus und Datenmenge, Aktivieren und Deaktivieren einzelner Zugänge sowie Abruf der Konfiguration als Datei.
+
+Hinweise: Sehr genügsam, etwa 256 MB RAM. Der VPN-Port (UDP 51822) muss im Router weitergeleitet werden. Eine Anmeldung mit dem Portal-Konto gibt es nicht, der Zugang zur Oberfläche ist durch das Administratorkonto geschützt."""
+long_description_en = """wg-easy is a WireGuard VPN with a web interface. Phones and laptops are set up by QR code or configuration file so you can reach the home network from outside. It is meant for anyone who wants secure access to the NAS and services from outside without exposing them to the internet.
+
+Features: adding and removing devices with a click, QR code for the WireGuard app, display of connection status and data volume, enabling and disabling single clients, and downloading the configuration as a file.
+
+Notes: very frugal, about 256 MB of RAM. The VPN port (UDP 51822) must be forwarded in the router. There is no sign-in with the portal account; the interface is protected by the administrator account."""
+category = "Netzwerk"
+image = "ghcr.io/wg-easy/wg-easy:15.5.0"
+license = "AGPL-3.0-only"
+homepage = "https://wg-easy.github.io/wg-easy/"
+web_port = 51821
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["51821/tcp", "51822/udp"]
+folders = ["wireguard"]
+notice = "ACHTUNG Tunnel Standort A–Standort B: Der Sicherungstunnel läuft getrennt über systemd-networkd und belegt UDP 51820 (Fritzbox-Freigabe → DS218+). Dieser Server nutzt deshalb UDP 51822 und das Netz 10.8.0.0/24 (nicht 10.213.218.0/24): in der Fritzbox eine zweite Freigabe UDP 51822 → NAS einrichten, sonst erreicht ihn kein Gerät von außen. Anmeldung: admin mit dem Startpasswort; INIT_HOST ist der Name, mit dem sich die Clients verbinden (z. B. home.example.org). Die Anmeldung läuft unverschlüsselt über http (INSECURE): nur im LAN öffnen. Der Container braucht NET_ADMIN und SYS_MODULE und setzt eigene Firewallregeln in seinem Netz. Nur DS218+ (kein Image für 32-Bit-ARM); die DS213j verwendet den vorhandenen Tunnel."
+notice_en = "NOTE tunnel Standort A–Standort B: the backup tunnel runs separately through systemd-networkd and occupies UDP 51820 (Fritzbox forward → DS218+). This server therefore uses UDP 51822 and the network 10.8.0.0/24 (not 10.213.218.0/24): create a second Fritzbox forward UDP 51822 → NAS, otherwise no device from outside reaches it. Sign in as admin with the initial password; INIT_HOST is the name clients connect to (e.g. home.example.org). Sign-in is unencrypted over http (INSECURE): open in the LAN only. The container needs NET_ADMIN and SYS_MODULE and sets its own firewall rules inside its network. DS218+ only (no image for 32-bit ARM); the DS213j uses the existing tunnel."
+
+[[env]]
+name = "INIT_USERNAME"
+default = "admin"
+description = "Benutzername des Administrators (nur bei der ersten Einrichtung)"
+
+[[env]]
+name = "INIT_PASSWORD"
+generate = "password"
+description = "Startpasswort des Administrators (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "INIT_HOST"
+generate = "hostname"
+description = "Name oder Adresse, mit der sich die Clients verbinden (später in der Oberfläche änderbar)"
+
+[customization]
+sso = "no"
+no_sso = "wg-easy hat nur einen eigenen Administrator mit Passwort (kein OpenID). Weil es das VPN-Netz verwaltet: nur im LAN öffnen und ein langes Passwort behalten."
+no_sso_en = "wg-easy has only its own administrator with a password (no OpenID). Because it manages the VPN network: open in the LAN only and keep a long password."

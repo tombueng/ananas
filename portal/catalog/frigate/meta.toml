@@ -1,0 +1,38 @@
+id = "frigate"
+name = "Frigate"
+description = "Kameraüberwachung mit Aufnahme und Objekterkennung (Person, Auto, Tier) für IP-Kameras per RTSP."
+description_en = "Camera surveillance with recording and object detection (person, car, animal) for RTSP IP cameras."
+long_description = """Frigate ist ein Überwachungssystem für IP-Kameras mit Aufnahme und Objekterkennung. Es richtet sich an Haus- und Gartenbesitzer, die mehrere Kameras per RTSP auf dem eigenen NAS aufzeichnen wollen, ohne Cloud-Abo.
+
+Funktionen: Dauer- oder ereignisgesteuerte Aufnahme, Erkennung von Personen, Autos und Tieren, Zonen und Masken gegen Fehlalarme, Zeitleiste mit Ereignissen, Live-Ansicht und Anbindung an Home Assistant.
+
+Hinweise: Das Limit liegt bei 2 GB RAM, und die Erkennung belastet den Prozessor stark; auf einem schwachen NAS ohne Beschleuniger sind nur wenige Kameras sinnvoll. Aufnahmen brauchen viel Speicherplatz. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """Frigate is a surveillance system for IP cameras with recording and object detection. It is aimed at home and garden owners who want to record several cameras over RTSP on their own NAS, without a cloud subscription.
+
+Features: continuous or event-based recording, detection of people, cars and animals, zones and masks against false alarms, a timeline with events, live view, and integration with Home Assistant.
+
+Notes: the limit is 2 GB of RAM, and detection puts a heavy load on the processor; on a weak NAS without an accelerator only a few cameras make sense. Recordings need a lot of storage. There is no sign-in with the portal account."""
+category = "Sicherheit"
+image = "ghcr.io/blakeblackshear/frigate:0.18.3"
+license = "MIT"
+homepage = "https://frigate.video"
+web_port = 8971
+web_scheme = "https"
+memory_mb = 2048
+arch = ["amd64", "arm64"]
+ports = ["8971/tcp"]
+folders = ["config", "media"]
+notice = "Nur DS218+, Rechenbedarf beachten: ohne Coral-Beschleuniger rechnet die Erkennung auf der CPU des Celeron J3355 und reicht für wenige Kameras mit niedriger Erkennungsauflösung (Substream); mit dem Intel-Grafikchip (OpenVINO, Gerät /dev/dri in compose.yaml freigeben) geht mehr. Ohne Kameras startet Frigate mit leerer Konfiguration: Kameras unter Einstellungen → Konfigurationseditor eintragen. Die Oberfläche läuft verschlüsselt mit selbst signiertem Zertifikat (Browser-Warnung bestätigen). Das Startpasswort des Benutzers admin steht einmalig im Containerprotokoll (`docker compose logs frigate`). Läuft nicht auf der DS213j."
+notice_en = "DS218+ only, mind the compute need: without a Coral accelerator detection runs on the Celeron J3355 CPU and suffices for a few cameras with a low detect resolution (substream); the Intel GPU (OpenVINO, enable /dev/dri in compose.yaml) allows more. Without cameras Frigate starts with an empty configuration: add cameras under Settings → Config editor. The interface runs encrypted with a self-signed certificate (confirm the browser warning). The initial password of user admin is printed once in the container log (`docker compose logs frigate`). Does not run on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Frigate hat eine eigene Benutzerverwaltung (Benutzer admin, Rollen); OpenID gibt es nicht, nur die Anmeldung über einen vorgeschalteten Proxy mit Kopfzeilen. Nur im LAN betreiben."
+no_sso_en = "Frigate has its own user management (user admin, roles); there is no OpenID, only sign-in through an upstream proxy with headers. Run in the LAN only."
+
+[backup]
+exclude = ["config/model_cache/"]

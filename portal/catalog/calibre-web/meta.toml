@@ -1,0 +1,54 @@
+id = "calibre-web"
+name = "Calibre-Web"
+description = "E-Book-Bibliothek im Browser: lesen, herunterladen und an den Reader senden."
+description_en = "E-book library in the browser: read, download and send to your reader."
+long_description = """Calibre-Web zeigt eine bestehende Calibre-Bibliothek im Browser an. Es ist für Familien und Büchersammler gedacht, die E-Books auf der NAS ablegen und von jedem Gerät aus durchsuchen, lesen oder auf den E-Reader schicken wollen.
+
+Funktionen: Regale, Suche nach Autor, Reihe und Schlagwort, Lesen im Browser (EPUB, PDF, Comics), OPDS-Katalog für Reader-Apps, Versand an Kindle per E-Mail, mehrere Benutzer mit Rechten, Kobo-Synchronisation, Metadaten bearbeiten. Es ersetzt den Calibre-Server auf dem Rechner oder Online-Bibliotheken.
+
+Hinweise: Etwa 256 MB RAM. Die Bibliothek (Ordner mit der Datei metadata.db) wird beschreibbar eingebunden. Beim ersten Aufruf unter Admin den Pfad /books als Calibre-Bibliothek eintragen. Läuft nicht auf 32-Bit-ARM. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """Calibre-Web shows an existing Calibre library in the browser. It is meant for families and book collectors who keep e-books on the NAS and want to search, read or send them to their e-reader from any device.
+
+Features: shelves, search by author, series and tag, reading in the browser (EPUB, PDF, comics), an OPDS catalogue for reader apps, sending to a Kindle by e-mail, several users with permissions, Kobo sync, editing metadata. It replaces the Calibre server on a computer or online libraries.
+
+Notes: about 256 MB of RAM. The library (a folder with the file metadata.db) is mounted writable. On first use enter /books as the Calibre library under Admin. Does not run on 32-bit ARM. There is no sign-in with the portal account."""
+category = "Medien"
+image = "linuxserver/calibre-web:0.6.27"
+license = "GPL-3.0-or-later"
+homepage = "https://github.com/janeczku/calibre-web"
+web_port = 8108
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["8108/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Erster Aufruf: Benutzer admin, Passwort admin123 sofort ändern. Danach Admin → Datenbankkonfiguration: /books als Pfad der Calibre-Bibliothek eintragen (der Ordner BOOKS_DIR muss eine Calibre-Datei metadata.db enthalten; eine leere Bibliothek lässt sich mit Calibre auf dem Rechner anlegen). Läuft nicht auf 32-Bit-ARM."
+notice_en = "First visit: user admin, change the password admin123 immediately. Then Admin, Database configuration: enter /books as the path of the Calibre library (BOOKS_DIR must contain a Calibre metadata.db; create an empty library with Calibre on a computer). Does not run on 32-bit ARM."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "BOOKS_DIR"
+generate = "dir:/volume1/books|./books"
+description = "Ordner mit der Calibre-Bibliothek (enthält metadata.db), wird beschreibbar eingebunden"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (nur lokale Benutzer, LDAP und Proxy-Kopfzeile). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (local users, LDAP and proxy header only). Run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/app.db \".backup '{out}'\""
+dump_needs = "config/app.db"
+dump_file = "calibre-web.sqlite3"

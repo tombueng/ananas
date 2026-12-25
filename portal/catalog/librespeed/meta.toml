@@ -1,0 +1,43 @@
+id = "librespeed"
+name = "LibreSpeed"
+description = "Geschwindigkeitstest für das eigene Netz: Durchsatz und Laufzeit zur NAS."
+description_en = "Speed test for your own network: throughput and latency to the NAS."
+long_description = """LibreSpeed ist ein Geschwindigkeitstest, der auf dem eigenen Server läuft. Er misst Download, Upload, Laufzeit und Schwankung zwischen dem Browser und der NAS. Er ist für alle gedacht, die das WLAN, ein Kabel oder eine VPN-Verbindung ins Heimnetz prüfen wollen, ohne einen fremden Dienst zu fragen.
+
+Funktionen: Messung im Browser (kein Plugin), Ergebnisse als Bild teilen, optional Ergebnisliste in einer Datenbank. Ergänzt den Speedtest Tracker, der die Internetleitung misst.
+
+Hinweise: Etwa 128 MB RAM. Gemessen wird der Weg zur NAS, nicht die Internetgeschwindigkeit. Ohne Anmeldung; die Seite hat keine Daten, die geschützt werden müssten."""
+long_description_en = """LibreSpeed is a speed test that runs on your own server. It measures download, upload, latency and jitter between the browser and the NAS. It is meant for anyone who wants to check Wi-Fi, a cable or a VPN connection into the home network without asking a third-party service.
+
+Features: measurement in the browser (no plug-in), sharing results as an image, optional results list in a database. It complements Speedtest Tracker, which measures the internet line.
+
+Notes: about 128 MB of RAM. It measures the path to the NAS, not the internet speed. No sign-in; the page holds no data that needs protection."""
+category = "Netzwerk"
+image = "linuxserver/librespeed:6.3.1"
+license = "LGPL-3.0-or-later"
+homepage = "https://librespeed.org"
+web_port = 8117
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64"]
+ports = ["8117/tcp"]
+folders = ["config"]
+notice = "Gemessen wird der Weg zwischen Browser und NAS (WLAN, Kabel, VPN), nicht die Internetleitung; dafür gibt es Speedtest Tracker. Ohne Anmeldung."
+notice_en = "It measures the path between browser and NAS (Wi-Fi, cable, VPN), not the internet line; use Speedtest Tracker for that. No sign-in."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "LibreSpeed hat keine Benutzer und keine Anmeldung; es zeigt nur die Messung. Nur im LAN betreiben."
+no_sso_en = "LibreSpeed has no users and no sign-in; it only shows the measurement. Run in the LAN only."

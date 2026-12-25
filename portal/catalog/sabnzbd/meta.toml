@@ -1,0 +1,49 @@
+id = "sabnzbd"
+name = "SABnzbd"
+description = "Download-Programm für Usenet (NZB-Dateien) mit Weboberfläche, Nachbearbeitung und Anbindung an Sonarr und Radarr."
+description_en = "Usenet (NZB) download program with web interface, post-processing and integration with Sonarr and Radarr."
+long_description = """SABnzbd ist ein Download-Programm für Usenet (NZB-Dateien) mit Weboberfläche. Es lädt, prüft, repariert und entpackt Downloads selbstständig. Es ist für alle gedacht, die einen Usenet-Zugang haben und das automatisieren wollen.
+
+Funktionen: Warteschlange mit Prioritäten, Reparatur und Entpacken, Kategorien mit eigenen Zielordnern, Zeitplan und Geschwindigkeitsbegrenzung, Nachbearbeitung, RSS sowie Anbindung an Sonarr, Radarr und Lidarr als Download-Client.
+
+Hinweise: Etwa 512 MB RAM. Man braucht einen Usenet-Anbieter und in der Regel einen Indexer, beides kostet meist Geld und ist nicht enthalten. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Die Nutzung muss im Einklang mit dem geltenden Recht erfolgen."""
+long_description_en = """SABnzbd is a download program for Usenet (NZB files) with a web interface. It downloads, verifies, repairs and extracts on its own. It is meant for anyone with a Usenet account who wants to automate this.
+
+Features: queue with priorities, repair and extraction, categories with their own target folders, schedule and speed limits, post-processing, RSS, and integration with Sonarr, Radarr and Lidarr as a download client.
+
+Notes: about 512 MB of RAM. You need a Usenet provider and usually an indexer, both of which typically cost money and are not included. There is no sign-in with the portal account. Use must comply with applicable law."""
+category = "Netzwerk"
+image = "lscr.io/linuxserver/sabnzbd:5.1.3-ls283"
+license = "GPL-2.0-or-later"
+homepage = "https://sabnzbd.org"
+web_port = 8098
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8098/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Beim ersten Aufruf führt ein Assistent durch den Usenet-Zugang (Server eines Usenet-Anbieters ist nötig, kostet meist Geld). Danach unter Konfiguration → Allgemein Benutzer und Passwort setzen. Wird die Oberfläche mit einem Rechnernamen statt der IP aufgerufen, den Namen unter Konfiguration → Spezial → host_whitelist eintragen. Heruntergeladen wird nach DOWNLOAD_DIR (Vorgabe /volume1/downloads; fertig in /downloads/complete). Welche Inhalte geladen werden, liegt in der Verantwortung des Benutzers. Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "On first access a wizard asks for the Usenet access (a server of a Usenet provider is needed, usually paid). Then set a user and password under Config → General. If you open the interface with a host name instead of the IP, add the name under Config → Special → host_whitelist. Downloads go to DOWNLOAD_DIR (default /volume1/downloads; finished in /downloads/complete). What gets downloaded is the user's own responsibility. Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "DOWNLOAD_DIR"
+generate = "dir:/volume1/downloads|./downloads"
+description = "Ordner für die heruntergeladenen Dateien (im Container unter /downloads)"
+
+[customization]
+sso = "no"
+no_sso = "SABnzbd kennt nur Benutzer/Passwort oder API-Schlüssel (OpenID nicht vorhanden). Passwort setzen, nur im LAN betreiben."
+no_sso_en = "SABnzbd only knows user/password or API key (no OpenID). Set a password and run in the LAN only."

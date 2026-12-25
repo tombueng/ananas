@@ -1,0 +1,17 @@
+# ntfy – Push-Nachrichten (Apache-2.0 OR GPL-2.0-only), https://ntfy.sh
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2.38.3
+    command: serve
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:80"
+    environment:
+      TZ: ${TZ}
+      NTFY_BASE_URL: ${PUBLIC_URL}
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_AUTH_FILE: /var/lib/ntfy/user.db
+    volumes:
+      - ./data:/var/lib/ntfy
+    mem_limit: 256m

@@ -1,0 +1,18 @@
+{
+ "time": 1796265600,
+ "check_only": false,
+ "steps": [
+  {"step": "backup", "ok": true},
+  {"step": "addon", "name": "core_configurator", "from": "6.3.0", "to": "6.3.1", "ok": true, "error": ""},
+  {"step": "core", "name": "core", "from": "2026.10.4", "to": "2026.12.0", "ok": false, "error": "core does not answer"},
+  {"step": "rollback", "name": "core", "ok": true, "message": "restored"}
+ ],
+ "result": "rolled_back",
+ "pending": [
+  {"kind": "addon", "name": "core_configurator", "from": "6.3.0", "to": "6.3.1"},
+  {"kind": "core", "name": "core", "from": "2026.10.4", "to": "2026.12.0"}
+ ],
+ "backup": "ananas-auto-20261202-0340",
+ "backup_slug": "a1b2c3d4",
+ "finished": 1796268000
+}

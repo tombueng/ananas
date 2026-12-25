@@ -1,0 +1,17 @@
+Package: nasportal
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: @ARCH@
+Maintainer: nasportal project <nasportal@localhost>
+Depends: adduser, systemd
+Recommends: smartmontools, btrfs-progs, unattended-upgrades
+Suggests: docker.io | docker-ce, docker-compose-plugin | docker-compose, libvirt-clients, nasmelder, cockpit, ananas-chronik
+Installed-Size: @SIZE@
+Homepage: https://example.invalid/nasportal
+Description: modern, lightweight web portal for a Debian/OpenMediaVault NAS
+ Dashboard with live load, temperatures, fan control and LED status of a
+ DS218+ (via ds218plus-hw), drives with SMART, Docker containers,
+ libvirt VMs with browser consoles, apt updates, resource history, an event
+ timeline, nasmelder notifications and an app catalogue. Single static Go binary with an
+ embedded Svelte frontend; privileged actions go through a small root helper.

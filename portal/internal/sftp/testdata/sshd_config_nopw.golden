@@ -1,0 +1,39 @@
+# Written by nasportal (SFTP access). Do not edit: the next change overwrites this file.
+# A second sshd; the administrator's sshd (port 22) is not touched.
+Port 2023
+HostKey /etc/ananas-sftp/ssh_host_ed25519_key
+PidFile /run/ananas-sftp/sshd.pid
+LogLevel VERBOSE
+PermitRootLogin no
+StrictModes yes
+PubkeyAuthentication yes
+AuthorizedKeysFile /etc/ananas-sftp/keys/%u
+HostbasedAuthentication no
+GSSAPIAuthentication no
+KerberosAuthentication no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+UsePAM no
+AllowUsers anna ben
+MaxAuthTries 3
+LoginGraceTime 20
+MaxStartups 6:50:20
+MaxSessions 4
+ClientAliveInterval 60
+ClientAliveCountMax 5
+DisableForwarding yes
+AllowTcpForwarding no
+AllowStreamLocalForwarding no
+AllowAgentForwarding no
+X11Forwarding no
+PermitTunnel no
+PermitTTY no
+PermitUserEnvironment no
+PermitUserRC no
+GatewayPorts no
+PrintMotd no
+PrintLastLog no
+Subsystem sftp internal-sftp
+ChrootDirectory /srv/ananas-sftp/%u
+ForceCommand internal-sftp -u 0007 -P symlink,hardlink@openssh.com

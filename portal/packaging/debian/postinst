@@ -1,0 +1,44 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    if ! getent group nasportal >/dev/null; then
+        addgroup --system nasportal
+    fi
+    if ! getent passwd nasportal >/dev/null; then
+        adduser --system --ingroup nasportal --home /var/lib/nasportal --no-create-home \
+            --shell /usr/sbin/nologin --gecos "nasportal web interface" nasportal
+    fi
+    install -d -o nasportal -g nasportal -m 0750 /var/lib/nasportal
+    # history database (ananas-chronik): its socket belongs to this group.
+    # systemd gives the web service all groups of its user, so the unit needs
+    # no SupplementaryGroups= and still starts without the group.
+    if getent group ananas-chronik >/dev/null; then
+        adduser --quiet nasportal ananas-chronik
+    fi
+    # helper state (H-2): root only; the helper moves old files there at start
+    install -d -o root -g root -m 0700 /var/lib/nasportal-helper
+    chown root:nasportal /etc/nasportal/config.toml
+    chmod 0640 /etc/nasportal/config.toml
+    # secrets of the single sign-on clients (0.6.0): readable by the web service only
+    install -d -o root -g nasportal -m 0750 /etc/nasportal/oidc
+    if [ -d /run/systemd/system ]; then
+        systemd-tmpfiles --create /usr/lib/tmpfiles.d/nasportal.conf || true
+        systemctl daemon-reload
+        systemctl enable nasportal-helper.service nasportal.service >/dev/null 2>&1 || true
+        systemctl restart nasportal-helper.service nasportal.service || true
+    fi
+    cat >&2 <<'MSG'
+
+nasportal is installed.
+
+  IMPORTANT: have a backup. Make a backup of your data before you change anything
+  with the portal, and keep a copy on another device.
+  The installation did not touch any disk or data. Existing disks and files stay as
+  they are; only the storage assistant can erase a disk, after you type its name.
+
+  Open https://<this machine>:5001 and sign in with a Linux account from the group sudo.
+  Remove it again with: apt remove nasportal  (apt purge also removes the configuration)
+
+MSG
+fi
+exit 0

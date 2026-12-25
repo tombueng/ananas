@@ -1,0 +1,37 @@
+id = "radicale"
+name = "Radicale"
+description = "Schlanker CalDAV-/CardDAV-Server für Kalender, Aufgaben und Kontakte."
+description_en = "Lightweight CalDAV/CardDAV server for calendars, tasks and contacts."
+long_description = """Radicale ist ein kleiner Server für Kalender, Aufgaben und Adressbücher nach den Standards CalDAV und CardDAV. Er ist für Familien und Einzelne gedacht, die ihre Termine und Kontakte auf der eigenen NAS halten und mit Handy, Thunderbird oder dem Kalender des Betriebssystems abgleichen wollen.
+
+Funktionen: mehrere Kalender und Adressbücher, Aufgabenlisten, Zugriff von Android (z. B. mit DAVx5), iOS, macOS, Thunderbird und Evolution. Die Daten liegen als einfache Dateien (.ics, .vcf) im Datenordner und lassen sich leicht sichern. Er ersetzt Google Kalender oder iCloud-Kalender. Eine eigene Weboberfläche gibt es nur zum Anlegen von Sammlungen.
+
+Hinweise: Sehr genügsam, etwa 64 MB RAM. Die Vorlage startet ohne Anmeldung: Jeder im LAN kann Kalender anlegen und lesen. Wer mehrere Benutzer will, richtet eine Anmeldung (htpasswd) in der Konfiguration des Images ein. Baikal im Katalog ist die Alternative mit Benutzerverwaltung im Browser."""
+long_description_en = """Radicale is a small server for calendars, tasks and address books using the CalDAV and CardDAV standards. It is meant for families and individuals who want to keep their appointments and contacts on their own NAS and sync them with a phone, Thunderbird or the calendar of their operating system.
+
+Features: several calendars and address books, task lists, access from Android (for example with DAVx5), iOS, macOS, Thunderbird and Evolution. The data is stored as plain files (.ics, .vcf) in the data folder and is easy to back up. It replaces Google Calendar or iCloud calendars. A web interface exists only for creating collections.
+
+Notes: very frugal, about 64 MB of RAM. The template starts without sign-in: anyone on the LAN can create and read calendars. If you want several users, set up authentication (htpasswd) in the image configuration. Baikal in the catalogue is the alternative with user management in the browser."""
+category = "Haushalt"
+image = "tomsquest/docker-radicale:3.9.2.0"
+license = "GPL-3.0-or-later"
+homepage = "https://radicale.org"
+web_port = 5232
+web_scheme = "http"
+memory_mb = 64
+arch = ["amd64", "arm64"]
+ports = ["5232/tcp"]
+folders = ["data"]
+owner = "2999:2999"
+needs_ack = true
+notice = "Ohne Anmeldung ausgeliefert: jeder im LAN kann Kalender und Kontakte lesen und ändern. Nur im LAN betreiben. Adresse für Handys und Programme: http://<NAS>:5232/ (CalDAV/CardDAV); eine Sammlung zuerst über die Weboberfläche anlegen."
+notice_en = "Shipped without sign-in: anyone on the LAN can read and change calendars and contacts. Run in the LAN only. Address for phones and programs: http://<NAS>:5232/ (CalDAV/CardDAV); create a collection first in the web interface."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Radicale kennt keine OpenID-Anmeldung (nur htpasswd, LDAP und Proxy-Kopfzeile); Kalenderprogramme könnten sie ohnehin nicht nutzen. Nur im LAN betreiben."
+no_sso_en = "Radicale has no OpenID sign-in (htpasswd, LDAP and proxy header only); calendar clients could not use it anyway. Run in the LAN only."

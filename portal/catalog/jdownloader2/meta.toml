@@ -1,0 +1,55 @@
+id = "jdownloader2"
+name = "JDownloader 2"
+description = "Download-Manager für Hoster und Direktlinks (Linkerkennung, Wiederaufnahme, Zeitplan), bedient im Browser."
+description_en = "Download manager for file hosters and direct links (link detection, resume, scheduling), operated in the browser."
+long_description = """JDownloader 2 ist ein Download-Manager für Hoster und Direktlinks. Hier läuft er auf dem NAS und wird über den Browser bedient, sodass lange Downloads nicht den PC blockieren.
+
+Funktionen: automatische Linkerkennung aus der Zwischenablage, Wiederaufnahme abgebrochener Downloads, Zeitplan und Geschwindigkeitsbegrenzung, Entpacken von Archiven, Anbindung von Hoster-Konten und Linksammlungen sowie Ablage in frei wählbaren Ordnern. Für sehr viele Hoster liefert JDownloader eigene Plugins.
+
+Hinweise: Das Limit liegt bei 1 GB RAM, weil es eine Java-Anwendung ist. Die Bedienung im Browser läuft über eine Fernbildschirm-Ansicht und ist weniger flüssig als ein lokales Programm. Es gibt keine Anmeldung mit dem Portal-Konto; geschützt wird die Oberfläche durch ein VNC-Passwort."""
+long_description_en = """JDownloader 2 is a download manager for file hosters and direct links. Here it runs on the NAS and is operated from the browser, so long downloads do not tie up your PC.
+
+Features: automatic link detection from the clipboard, resuming interrupted downloads, schedule and speed limits, extracting archives, hoster accounts and link collections, and saving to freely chosen folders. JDownloader ships its own plugins for a great many hosters.
+
+Notes: the limit is 1 GB of RAM because it is a Java application. Browser operation works through a remote-screen view and feels less smooth than a local program. There is no sign-in with the portal account; the interface is protected by a VNC password."""
+category = "Netzwerk"
+image = "jlesage/jdownloader-2:v26.11.2"
+license = "MIT (Container); JDownloader selbst proprietär"
+homepage = "https://github.com/jlesage/docker-jdownloader-2"
+web_port = 5800
+web_scheme = "http"
+memory_mb = 1024
+arch = ["amd64", "arm64"]
+ports = ["5800/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Die Oberfläche ist die echte JDownloader-Oberfläche im Browser (VNC im Browser) und mit dem Startpasswort geschützt. Heruntergeladen wird nach DOWNLOAD_DIR (Vorgabe /volume1/downloads). Lizenz: Der Container steht unter MIT, JDownloader selbst ist nicht quelloffen. Java braucht Speicher: läuft nicht auf der DS213j."
+notice_en = "The interface is the real JDownloader interface in the browser (VNC in the browser), protected by the start password. Downloads go to DOWNLOAD_DIR (default /volume1/downloads). Licence: the container is MIT, JDownloader itself is not open source. Java needs memory: does not run on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "VNC_PASSWORD"
+generate = "password"
+description = "Passwort der Weboberfläche (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "DOWNLOAD_DIR"
+generate = "dir:/volume1/downloads|./downloads"
+description = "Ordner für die heruntergeladenen Dateien"
+
+[customization]
+sso = "no"
+no_sso = "Der Zugang ist ein einfaches Passwort (VNC). Es gibt keine OpenID-Anmeldung; nur im LAN betreiben."
+no_sso_en = "Access is a plain password (VNC). There is no OpenID sign-in; run in the LAN only."

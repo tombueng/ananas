@@ -1,0 +1,54 @@
+id = "gitea"
+name = "Gitea"
+description = "Eigener Git-Server mit Weboberfläche, Issues und Pull Requests."
+description_en = "Self-hosted Git with web UI, issues and pull requests."
+long_description = """Gitea ist ein eigener Git-Server mit Weboberfläche, Issues und Pull Requests. Er eignet sich für Privatpersonen, Familien und kleine Teams, die Code, Skripte und Konfigurationen auf dem eigenen NAS verwalten wollen.
+
+Funktionen: Git-Repositories per HTTPS und SSH, Issues und Pull Requests, Wiki, Organisationen und Teams, Webhooks, Paketregistrierung und Actions für Automatisierung. Er ersetzt GitHub oder GitLab für den privaten Gebrauch und ist deutlich genügsamer als GitLab.
+
+Hinweise: Etwa 512 MB RAM. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Der SSH-Zugang nutzt Port 2222. Gitea und Forgejo erfüllen ähnliche Aufgaben, man braucht in der Regel nur eines von beiden."""
+long_description_en = """Gitea is a self-hosted Git server with a web interface, issues and pull requests. It suits individuals, families and small teams who want to manage code, scripts and configurations on their own NAS.
+
+Features: Git repositories over HTTPS and SSH, issues and pull requests, wiki, organisations and teams, webhooks, package registry and Actions for automation. It replaces GitHub or GitLab for private use and is much lighter than GitLab.
+
+Notes: about 512 MB of RAM. Sign-in with the portal account (SSO) is set up. SSH access uses port 2222. Gitea and Forgejo do similar jobs, so you normally need only one of them."""
+category = "Werkzeuge"
+image = "gitea/gitea:28.4.0"
+license = "MIT"
+homepage = "https://about.gitea.com"
+web_port = 3031
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["3031/tcp", "2222/tcp"]
+owner = "1000:1000"
+notice = "Gleich nach dem Installieren die Einrichtungsseite öffnen und dort das Administratorkonto anlegen; bis dahin kann das jeder im Netz. Git über SSH läuft auf Port 2222. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Open the setup page right after installing and create the administrator account there; until then anyone on the network can. Git over SSH uses port 2222. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:3031"
+description = "Adresse, unter der Gitea aufgerufen wird"
+
+[customization]
+adapter = "gitea"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto (Knopf „portal“ auf der Anmeldeseite). Portal-Administratoren werden Gitea-Administratoren; die Registrierung ist abgeschaltet, das lokale Konto bleibt als Notzugang."
+notice_sso_en = "Sign in with your portal account (button \"portal\"). Portal administrators become Gitea administrators; registration is off, the local account stays as emergency access."
+
+[backup]
+dump_command = "sqlite3 data/gitea/gitea.db \".backup '{out}'\""
+dump_needs = "data/gitea/gitea.db"
+dump_file = "gitea.sqlite3"

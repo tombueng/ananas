@@ -1,0 +1,50 @@
+id = "siyuan"
+name = "SiYuan"
+description = "Notizen mit Blöcken, Verknüpfungen und Markdown, als Wissensbasis auf der NAS."
+description_en = "Notes with blocks, links and Markdown as a knowledge base on the NAS."
+long_description = """SiYuan ist eine Notiz-Anwendung, die Inhalte in Blöcken verwaltet, ähnlich wie Notion oder Logseq. Jeder Block lässt sich verlinken und einbetten. Es ist für Menschen gedacht, die ihr Wissen, Tagebuch oder ihre Projekte in einem eigenen, privaten System aufbauen wollen.
+
+Funktionen: Block-Verweise und Rückverweise, Dokumentenbaum, Markdown-Editor mit Vorschau, Datenbanken (Tabellen), Zeichnungen, Karteikarten zum Lernen, Vorlagen, Suche, Export als Markdown, PDF oder Word, Apps für Windows, Mac, Linux, Android und iOS, die sich mit dem Arbeitsbereich verbinden.
+
+Hinweise: Etwa 512 MB RAM. Der Zugang ist durch einen Zugangscode geschützt (wird nur einmal angezeigt). Die Datenhaltung liegt als Dateien im Arbeitsbereich. Läuft auch auf 32-Bit-ARM (DS213j), dort mit wenig Speicher aber langsam. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """SiYuan is a note application that manages content in blocks, similar to Notion or Logseq. Every block can be linked and embedded. It is meant for people who want to build their knowledge, journal or projects in a private system of their own.
+
+Features: block references and backlinks, a document tree, a Markdown editor with preview, databases (tables), drawings, flashcards for learning, templates, search, export as Markdown, PDF or Word, apps for Windows, Mac, Linux, Android and iOS that connect to the workspace.
+
+Notes: about 512 MB of RAM. Access is protected by an access code (shown only once). Data lives as files in the workspace. Also runs on 32-bit ARM (DS213j), but slowly with little memory. There is no sign-in with the portal account."""
+category = "Werkzeuge"
+image = "b3log/siyuan:v3.8.12"
+license = "AGPL-3.0-only"
+homepage = "https://b3log.org/siyuan"
+web_port = 6806
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64", "armv7"]
+ports = ["6806/tcp"]
+folders = ["workspace"]
+owner = "1000:1000"
+notice = "Zugangscode (wird nur einmal angezeigt) beim ersten Aufruf eingeben. Die Oberfläche steht ohne HTTPS: das Netz muss vertrauenswürdig sein. Läuft auch auf der DS213j (langsam)."
+notice_en = "Enter the access code (shown only once) on the first visit. The interface is served without HTTPS: the network must be trusted. Also runs on the DS213j (slowly)."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "ACCESS_CODE"
+generate = "password"
+description = "Zugangscode der Weboberfläche (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (ein einziger Zugangscode). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (a single access code). Run in the LAN only."

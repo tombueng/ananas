@@ -1,0 +1,39 @@
+# Firefly III – Finanzverwaltung (AGPL-3.0-or-later), https://www.firefly-iii.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  firefly:
+    image: fireflyiii/core:version-6.7.14
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8080"
+    environment:
+      TZ: ${TZ}
+      APP_KEY: ${APP_KEY}
+      APP_URL: ${PUBLIC_URL}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_DATABASE: firefly
+      DB_USERNAME: firefly
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./upload:/var/www/html/storage/upload
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 768m
+
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: firefly
+      POSTGRES_DB: firefly
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-U", "firefly", "-d", "firefly"]
+      interval: 10s
+      retries: 12
+    mem_limit: 512m

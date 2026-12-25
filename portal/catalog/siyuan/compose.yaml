@@ -1,0 +1,17 @@
+# SiYuan – Notizen (AGPL-3.0), https://b3log.org/siyuan
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  siyuan:
+    image: b3log/siyuan:v3.8.12
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    command:
+      - --workspace=/siyuan/workspace/
+      - --accessAuthCode=${ACCESS_CODE}
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:6806"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./workspace:/siyuan/workspace
+    mem_limit: 768m

@@ -1,0 +1,27 @@
+{
+ "time": 1796333184,
+ "check_only": true,
+ "steps": [],
+ "result": "check",
+ "pending": [
+  {
+   "kind": "addon",
+   "name": "core_configurator",
+   "from": "6.3.0",
+   "to": "6.3.1"
+  },
+  {
+   "kind": "core",
+   "name": "core",
+   "from": "2026.10.4",
+   "to": "2026.12.0"
+  },
+  {
+   "kind": "os",
+   "name": "os",
+   "from": "18.3",
+   "to": "18.4"
+  }
+ ],
+ "finished": 1796333193
+}

@@ -1,0 +1,20 @@
+# UrBackup – PC-Sicherung (AGPL-3.0-or-later), https://www.urbackup.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# Das Image hat nur bewegliche Tags (2.5.x = neueste 2.5-Ausgabe), keine festen Ausgaben.
+services:
+  urbackup:
+    image: uroni/urbackup-server:2.5.x
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:55414"
+      - "55413:55413"
+      - "55415:55415"
+      - "35623:35623/udp"
+    environment:
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
+    volumes:
+      - ./db:/var/urbackup
+      - ${BACKUP_DIR}:/backups
+    mem_limit: 1024m

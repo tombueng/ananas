@@ -1,0 +1,56 @@
+id = "firefly-iii"
+name = "Firefly III"
+description = "Konten, Budgets und Auswertungen für die privaten Finanzen."
+description_en = "Accounts, budgets and reports for personal finance."
+long_description = """Firefly III ist eine Software für die privaten Finanzen: Konten, Ausgaben, Einnahmen, Budgets und Auswertungen an einem Ort. Sie ist für alle, die ihre Finanzen genau auswerten wollen und die Daten nicht an einen Online-Dienst geben möchten.
+
+Funktionen: mehrere Konten und Währungen, Kategorien und Schlagwörter, Budgets, Sparziele, wiederkehrende Buchungen, Regeln zum automatischen Zuordnen, Import von Kontoauszügen über das Zusatzprogramm Data Importer, Berichte und Diagramme sowie eine API. Es ersetzt Dienste wie Finanzguru oder MoneyMoney.
+
+Hinweise: Etwa 512 MB RAM, mit eigener Datenbank. Der Umgang ist anspruchsvoller als bei einem einfachen Haushaltsbuch. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Eine offizielle Handy-App existiert nicht, Drittanbieter-Apps nutzen die API."""
+long_description_en = """Firefly III is personal finance software: accounts, expenses, income, budgets and reports in one place. It is for anyone who wants to analyse their finances in detail and does not want to give the data to an online service.
+
+Features: multiple accounts and currencies, categories and tags, budgets, savings goals, recurring transactions, rules for automatic assignment, bank statement import through the separate Data Importer, reports and charts, and an API. It replaces services like Finanzguru or MoneyMoney.
+
+Notes: about 512 MB of RAM, with its own database. It takes more effort to use than a simple budget book. There is no sign-in with the portal account. There is no official phone app; third-party apps use the API."""
+category = "Haushalt"
+image = "fireflyiii/core:version-6.7.14"
+license = "AGPL-3.0-or-later"
+homepage = "https://www.firefly-iii.org"
+web_port = 8097
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8097/tcp"]
+folders = ["upload"]
+owner = "33:33"
+notice = "Gleich nach dem Installieren registrieren (das erste Konto ist Administrator). Wiederkehrende Buchungen brauchen zusätzlich den Cron-Aufruf laut Anleitung. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Register right after installing (the first account is the administrator). Recurring transactions additionally need the cron call described in the docs. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "APP_KEY"
+generate = "hex32"
+description = "Schlüssel der Anwendung (nicht ändern)"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:8097"
+description = "Adresse, unter der Firefly III aufgerufen wird"
+
+[[env]]
+name = "DB_PASSWORD"
+generate = "secret"
+description = "Passwort der Datenbank (nur intern)"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung. Firefly III kennt nur Anmeldung über einen vorgeschalteten Proxy (Kopfzeile remote_user_guard). Es gilt das lokale Konto; nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in. Firefly III only knows sign-in through an upstream proxy header (remote_user_guard). The local account applies; run in the LAN only."
+
+[backup]
+dump_service = "db"
+dump_command = "pg_dumpall -U \"$POSTGRES_USER\""
+dump_file = "postgres.sql"

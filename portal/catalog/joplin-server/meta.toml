@@ -1,0 +1,49 @@
+id = "joplin-server"
+name = "Joplin Server"
+description = "Synchronisationsserver für die Joplin-Notiz-Apps, mit Freigabe von Notizbüchern."
+description_en = "Sync server for the Joplin note apps, with shared notebooks."
+long_description = """Joplin Server ist der Synchronisationsserver für die Notiz-App Joplin. Notizen in Markdown liegen auf allen Geräten (Windows, Mac, Linux, Android, iOS) und werden über die NAS abgeglichen. Es ist für alle gedacht, die ihre Notizen nicht bei einem Online-Dienst ablegen wollen.
+
+Funktionen: Abgleich der Notizen und Anhänge, Ende-zu-Ende-Verschlüsselung in den Apps, Notizbücher mit anderen Benutzern teilen, Veröffentlichen einzelner Notizen als Webseite, mehrere Benutzer.
+
+Hinweise: Zwei Container (Server und PostgreSQL), zusammen etwa 768 MB RAM. Beim ersten Aufruf gilt admin@localhost mit dem Passwort admin; beides sofort ändern. Die Server-Adresse (APP_BASE_URL) muss die Adresse sein, unter der die Apps den Server erreichen. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Läuft nicht auf 32-Bit-ARM."""
+long_description_en = """Joplin Server is the sync server for the Joplin note app. Notes in Markdown live on all devices (Windows, Mac, Linux, Android, iOS) and are synchronised through the NAS. It is meant for anyone who does not want to keep notes with an online service.
+
+Features: syncing notes and attachments, end-to-end encryption in the apps, sharing notebooks with other users, publishing single notes as a web page, several users.
+
+Notes: two containers (server and PostgreSQL), about 768 MB of RAM together. On the first visit admin@localhost with the password admin applies; change both immediately. The server address (APP_BASE_URL) must be the address the apps use to reach the server. There is no sign-in with the portal account. Does not run on 32-bit ARM."""
+category = "Haushalt"
+image = "joplin/server:3.7.6"
+license = "AGPL-3.0-or-later"
+homepage = "https://joplinapp.org"
+web_port = 22300
+web_scheme = "http"
+memory_mb = 768
+arch = ["amd64", "arm64"]
+ports = ["22300/tcp"]
+folders = ["db"]
+notice = "Erster Aufruf: admin@localhost mit Passwort admin; sofort E-Mail-Adresse und Passwort ändern. In den Joplin-Apps als Abgleichsziel „Joplin Server“ mit der Adresse PUBLIC_URL wählen. Wird die Adresse der NAS geändert, APP_BASE_URL in .env anpassen. Läuft nicht auf 32-Bit-ARM."
+notice_en = "First visit: admin@localhost with the password admin; change e-mail address and password immediately. In the Joplin apps choose \"Joplin Server\" as sync target with the PUBLIC_URL address. If the NAS address changes, adjust APP_BASE_URL in .env. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:22300"
+description = "Adresse, unter der Joplin Server erreichbar ist (die Apps verwenden sie)"
+
+[[env]]
+name = "DB_PASSWORD"
+generate = "password"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (eigene Benutzer, E-Mail und Passwort). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (own users, e-mail and password). Run in the LAN only."
+
+[backup]
+dump_service = "db"
+dump_command = "pg_dumpall -U \"$POSTGRES_USER\""
+dump_file = "postgres.sql"

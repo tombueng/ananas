@@ -1,0 +1,15 @@
+# SearXNG – Meta-Suchmaschine (AGPL-3.0-or-later), https://docs.searxng.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  searxng:
+    image: searxng/searxng:2026.12.1-6438ff578
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8080"
+    environment:
+      TZ: ${TZ}
+      SEARXNG_SECRET: ${SEARXNG_SECRET}
+      SEARXNG_BASE_URL: ${PUBLIC_URL}/
+    volumes:
+      - ./config:/etc/searxng
+    mem_limit: 640m

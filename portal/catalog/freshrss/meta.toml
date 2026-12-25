@@ -1,0 +1,37 @@
+id = "freshrss"
+name = "FreshRSS"
+description = "RSS-/Atom-Reader mit Weboberfläche und API für Handy-Apps."
+description_en = "RSS/Atom reader with web UI and API for mobile apps."
+long_description = """FreshRSS ist ein RSS- und Atom-Reader mit Weboberfläche. Er sammelt Nachrichten, Blogs und Podcasts an einem Ort, für alle, die Quellen selbst auswählen wollen, statt sich von Algorithmen füttern zu lassen.
+
+Funktionen: Feeds in Kategorien, Suche und Filter, Markieren und Merken, mehrere Benutzer, Veröffentlichung eigener Feeds und eine API, mit der Handy-Apps wie Reeder oder FeedMe zugreifen. Erweiterungen ergänzen zum Beispiel Seiten ohne Feed. Es ersetzt Dienste wie Feedly.
+
+Hinweise: Etwa 256 MB RAM. Eine Anmeldung mit dem Portal-Konto ist möglich, muss aber manuell eingerichtet werden. Eine eigene App gibt es nicht, aber viele Drittanbieter-Apps."""
+long_description_en = """FreshRSS is an RSS and Atom reader with a web interface. It collects news, blogs and podcasts in one place, for anyone who wants to pick their own sources instead of being fed by algorithms.
+
+Features: feeds in categories, search and filters, starring and saving, multiple users, publishing your own feeds, and an API that phone apps such as Reeder or FeedMe use. Extensions add things like pages without a feed. It replaces services like Feedly.
+
+Notes: about 256 MB of RAM. Sign-in with the portal account is possible but must be set up manually. There is no official app, but many third-party apps work with it."""
+category = "Werkzeuge"
+image = "freshrss/freshrss:1.31.0"
+license = "AGPL-3.0-only"
+homepage = "https://freshrss.org"
+web_port = 8084
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["8084/tcp"]
+notice = "Gleich nach dem Installieren den Einrichtungsassistenten im Browser durchlaufen und das eigene Konto anlegen; bis dahin kann das jeder im Netz."
+notice_en = "Run the setup wizard right after installing and create your account; until then anyone on the network can."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "manual"
+no_sso = "FreshRSS kann OpenID nur im Debian-Image über mod_auth_openidc und die Anmeldeart http_auth (nur x86-64); das stellt man bei der Ersteinrichtung ein. Bis dahin gilt die lokale Anmeldung."
+no_sso_en = "FreshRSS can do OpenID only in the Debian image through mod_auth_openidc and the http_auth login type (x86-64 only), chosen at first set-up. Local sign-in applies."
+
+[backup]
+exclude = ["data/cache/"]

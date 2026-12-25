@@ -1,0 +1,46 @@
+id = "kavita"
+name = "Kavita"
+description = "Comics, Mangas und E-Books im Browser lesen."
+description_en = "Read comics, manga and e-books in the browser."
+long_description = """Kavita ist ein Server zum Lesen von Comics, Mangas und E-Books im Browser. Er richtet sich an Leser mit einer eigenen Sammlung auf dem NAS, die komfortabel auf PC, Tablet oder Handy lesen wollen.
+
+Funktionen: Bibliotheken für Comics, Manga und Bücher, Formate wie CBZ, CBR, EPUB und PDF, Lesefortschritt pro Benutzer, Sammlungen und Leselisten, Metadaten, OPDS für Lese-Apps sowie mehrere Benutzer mit Rechten.
+
+Hinweise: Etwa 512 MB RAM. Der Ordner mit den Büchern wird nur lesend eingebunden. Eine Anmeldung mit dem Portal-Konto (OpenID) ist möglich, muss aber manuell eingerichtet werden. Eine eigene App gibt es nicht, aber Drittanbieter-Apps nutzen OPDS."""
+long_description_en = """Kavita is a server for reading comics, manga and e-books in the browser. It is aimed at readers with their own collection on the NAS who want to read comfortably on PC, tablet or phone.
+
+Features: libraries for comics, manga and books, formats such as CBZ, CBR, EPUB and PDF, reading progress per user, collections and reading lists, metadata, OPDS for reader apps, and multiple users with permissions.
+
+Notes: about 512 MB of RAM. The folder with the books is mounted read-only. Sign-in with the portal account (OpenID) is possible but must be set up manually. There is no official app, but third-party apps use OPDS."""
+category = "Medien"
+image = "jvmilazz0/kavita:0.9.1"
+license = "GPL-3.0-only"
+homepage = "https://www.kavitareader.com"
+web_port = 8091
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8091/tcp"]
+folders = ["config"]
+notice = "Gleich nach dem Installieren das Administratorkonto anlegen. Die Bücher werden nur gelesen (aus /volume1/books, sonst aus dem App-Ordner books)."
+notice_en = "Create the admin account right after installing. Books are mounted read-only (/volume1/books, otherwise the app folder books)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "BOOKS_DIR"
+generate = "dir:/volume1/books|./books"
+description = "Ordner mit Büchern und Comics (nur lesend)"
+
+[customization]
+sso = "manual"
+no_sso = "Kavita kann OpenID, die Einstellungen stehen aber in Datei und Datenbank (nicht in Umgebungsvariablen); die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "Kavita can do OpenID, but its settings live in a file and the database (not environment variables); set-up is not automatic; local sign-in applies."
+
+[backup]
+dump_command = "sqlite3 config/kavita.db \".backup '{out}'\""
+dump_needs = "config/kavita.db"
+dump_file = "kavita.sqlite3"
+exclude = ["config/cache/", "config/logs/"]

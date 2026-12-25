@@ -1,0 +1,38 @@
+id = "stirling-pdf"
+name = "Stirling-PDF"
+description = "PDF-Werkzeuge im Browser: zusammenfügen, teilen, drehen, komprimieren, Texterkennung (OCR)."
+description_en = "PDF tools in the browser: merge, split, rotate, compress, text recognition (OCR)."
+long_description = """Stirling-PDF ist ein Werkzeugkasten für PDF-Dateien im Browser. Die Dateien werden auf dem eigenen NAS bearbeitet und nicht auf eine fremde Webseite hochgeladen. Es ist für alle gedacht, die gelegentlich PDFs bearbeiten müssen.
+
+Funktionen: zusammenfügen, teilen, drehen, Seiten umordnen, komprimieren, Texterkennung (OCR), Wasserzeichen, Schwärzen, Passwort setzen oder entfernen, Umwandlung von und in Bilder und Office-Formate sowie Unterschriften. Es ersetzt Online-Werkzeuge wie iLovePDF.
+
+Hinweise: Das Limit liegt bei 1 GB RAM, größere Dateien und OCR belasten den Prozessor. Die Verarbeitung erfolgt pro Auftrag, es werden keine Dokumente dauerhaft archiviert. Eine Anmeldung mit dem Portal-Konto ist möglich, muss aber manuell eingerichtet werden."""
+long_description_en = """Stirling-PDF is a toolbox for PDF files in the browser. Files are processed on your own NAS and not uploaded to someone else's website. It is meant for anyone who occasionally has to edit PDFs.
+
+Features: merge, split, rotate, reorder pages, compress, text recognition (OCR), watermarks, redaction, setting or removing passwords, conversion to and from images and office formats, and signatures. It replaces online tools such as iLovePDF.
+
+Notes: the limit is 1 GB of RAM; large files and OCR load the processor. Processing happens per job, and no documents are archived permanently. Sign-in with the portal account is possible but must be set up manually."""
+category = "Werkzeuge"
+image = "stirlingtools/stirling-pdf:3.5.0"
+license = "MIT"
+homepage = "https://www.stirlingpdf.com"
+web_port = 8087
+web_scheme = "http"
+memory_mb = 1024
+arch = ["amd64", "arm64"]
+ports = ["8087/tcp"]
+folders = ["configs", "logs", "tessdata", "pipeline"]
+notice = "Die Dateien werden auf der NAS verarbeitet und nicht dauerhaft gespeichert. Die App braucht etwa 1 GB Arbeitsspeicher."
+notice_en = "Files are processed on the NAS and not stored permanently. The app needs about 1 GB of RAM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "manual"
+no_sso = "Stirling-PDF kann OpenID (Umgebungsvariablen SECURITY_OAUTH2_*), die Einrichtung geschieht nicht automatisch; die App beendet sich, wenn das Portal beim Start fehlt. Ohne Anmeldung nur im LAN betreiben."
+no_sso_en = "Stirling-PDF can do OpenID (SECURITY_OAUTH2_* variables); set-up is not automatic; the app exits when the portal is missing at start. Run it without sign-in in the LAN only."
+
+[backup]
+exclude = ["logs/"]

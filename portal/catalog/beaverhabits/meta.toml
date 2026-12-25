@@ -1,0 +1,35 @@
+id = "beaverhabits"
+name = "Beaver Habits"
+description = "Gewohnheiten verfolgen, ohne Ziele und Zwang: einfache Häkchen-Tabelle."
+description_en = "Track habits without goals or pressure: a simple tick table."
+long_description = """Beaver Habits ist ein Gewohnheits-Tracker ohne Ziele und Streak-Zwang: Man hakt pro Tag ab, ob etwas geklappt hat, und sieht den Verlauf. Es ist für Einzelne und Familien gedacht, die Gewohnheiten wie Sport, Trinken oder Lesen festhalten wollen, ohne einen Cloud-Dienst zu füttern.
+
+Funktionen: Häkchen-Raster pro Gewohnheit, Kalenderansicht, Notizen zu Tagen, Gruppen und Reihenfolge, Zeitplan (z. B. dreimal die Woche), mehrere Benutzer, Auswertung als Raster. Es ersetzt Streaks, Habitica oder Loop.
+
+Hinweise: Etwa 128 MB RAM. Die Registrierung ist offen, bis sie über die Umgebung begrenzt wird. Läuft auch auf der DS213j, wenn auch langsam."""
+long_description_en = """Beaver Habits is a habit tracker without goals or streak pressure: you tick off each day whether something worked and see the history. It is meant for individuals and families who want to record habits such as exercise, drinking or reading without feeding a cloud service.
+
+Features: tick grid per habit, calendar view, notes on days, groups and ordering, schedule (for example three times a week), several users, evaluation as a grid. It replaces Streaks, Habitica or Loop.
+
+Notes: about 128 MB of RAM. Sign-up is open until limited through the environment. Also runs on the DS213j, if slowly."""
+category = "Haushalt"
+image = "daya0576/beaverhabits:0.10.1"
+license = "BSD-3-Clause"
+homepage = "https://github.com/daya0576/beaverhabits"
+web_port = 8119
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8119/tcp"]
+folders = ["user"]
+notice = "Gleich nach dem Installieren ein Konto registrieren; die Registrierung bleibt offen. Läuft auch auf der DS213j."
+notice_en = "Register an account right after installing; sign-up stays open. Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Beaver Habits hat eigene Benutzer ohne OpenID. Nur im LAN betreiben."
+no_sso_en = "Beaver Habits has its own users without OpenID. Run in the LAN only."

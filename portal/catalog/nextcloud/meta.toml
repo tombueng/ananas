@@ -1,0 +1,59 @@
+id = "nextcloud"
+name = "Nextcloud"
+description = "Dateien, Kalender und Kontakte mit Apps für Desktop und Handy."
+description_en = "Files, calendars and contacts with desktop and mobile apps."
+long_description = """Nextcloud ist die eigene Cloud für Dateien, Kalender und Kontakte. Es richtet sich an Familien und kleine Gruppen, die Daten teilen und auf allen Geräten haben wollen, ohne sie Dropbox, Google oder Microsoft anzuvertrauen.
+
+Funktionen: Dateisynchronisation mit Apps für Windows, macOS, Linux, Android und iOS, Freigaben per Link, Kalender und Kontakte, Aufgaben, Notizen, Fotos-Ansicht, Bearbeitung von Dokumenten über Zusatz-Apps und viele Erweiterungen. Es ersetzt Dropbox, Google Drive und Teile von Google Kalender.
+
+Hinweise: Das Limit liegt bei 1,5 GB RAM, mit eigener Datenbank; es ist spürbar schwerer als einfache Dateidienste wie Syncthing. Die Anmeldung mit dem Portal-Konto ist möglich, muss aber manuell eingerichtet werden."""
+long_description_en = """Nextcloud is your own cloud for files, calendars and contacts. It is aimed at families and small groups who want to share data and have it on all devices without trusting Dropbox, Google or Microsoft.
+
+Features: file sync with apps for Windows, macOS, Linux, Android and iOS, shares by link, calendar and contacts, tasks, notes, a photos view, document editing through add-on apps, and many extensions. It replaces Dropbox, Google Drive and parts of Google Calendar.
+
+Notes: the limit is 1.5 GB of RAM, with its own database; it is noticeably heavier than simple file tools such as Syncthing. Sign-in with the portal account is possible but must be set up manually."""
+category = "Dateien"
+image = "nextcloud:35.0.3-apache"
+license = "AGPL-3.0-or-later"
+homepage = "https://nextcloud.com"
+web_port = 8082
+web_scheme = "http"
+memory_mb = 1536
+arch = ["amd64", "arm64"]
+ports = ["8082/tcp"]
+notice = "Anmeldung: admin mit dem Startpasswort. Der erste Start dauert einige Minuten. Weitere Adressen (z. B. von außen) gehören in NEXTCLOUD_TRUSTED_DOMAINS bzw. in die config.php; dafür ist ein Reverse-Proxy mit HTTPS nötig."
+notice_en = "Log in as admin with the initial password. The first start takes a few minutes. Further addresses (e.g. from outside) belong in NEXTCLOUD_TRUSTED_DOMAINS or config.php and need a reverse proxy with HTTPS."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "TRUSTED_IP"
+generate = "lan_ip"
+
+[[env]]
+name = "NAS_NAME"
+generate = "hostname"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "DB_PASSWORD"
+generate = "secret"
+description = "Passwort der Datenbank (nur intern)"
+
+[customization]
+sso = "manual"
+no_sso = "Nextcloud kann OpenID mit der App user_oidc (occ app:install, Download aus dem App-Store); die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung (admin mit dem Startpasswort)."
+no_sso_en = "Nextcloud can do OpenID with the user_oidc app (occ app:install, downloaded from the app store); set-up is not automatic; local sign-in applies (admin with the start password)."
+
+[backup]
+dump_service = "db"
+dump_command = "pg_dumpall -U \"$POSTGRES_USER\""
+dump_file = "postgres.sql"
+exclude = ["html/data/appdata_*/preview/"]

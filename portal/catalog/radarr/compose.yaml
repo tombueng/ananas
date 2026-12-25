@@ -1,0 +1,16 @@
+# Radarr – Film-Verwaltung (GPL-3.0-only), https://radarr.video
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  radarr:
+    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls329
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:7878"
+    environment:
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
+    volumes:
+      - ./config:/config
+      - ${DATA_DIR}:/data
+    mem_limit: 512m

@@ -1,0 +1,19 @@
+# Wallabag – Später lesen (MIT), https://wallabag.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  wallabag:
+    image: wallabag/wallabag:2.6.19
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:80"
+    environment:
+      TZ: ${TZ}
+      SYMFONY__ENV__DOMAIN_NAME: ${PUBLIC_URL}
+      SYMFONY__ENV__SECRET: ${SECRET_KEY}
+      SYMFONY__ENV__FOSUSER_REGISTRATION: "false"
+      SYMFONY__ENV__FOSUSER_CONFIRMATION: "false"
+      SYMFONY__ENV__SERVER_NAME: Wallabag
+    volumes:
+      - ./data:/var/www/wallabag/data
+      - ./images:/var/www/wallabag/web/assets/images
+    mem_limit: 384m

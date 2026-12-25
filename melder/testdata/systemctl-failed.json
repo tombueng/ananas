@@ -1,0 +1,1 @@
+[{"unit":"certbot.service","load":"loaded","active":"failed","sub":"failed","description":"Certbot"},{"unit":"nginx.service","load":"loaded","active":"failed","sub":"failed","description":"A high performance web server and a reverse proxy server"}]

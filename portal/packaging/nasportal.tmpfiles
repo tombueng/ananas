@@ -1,0 +1,3 @@
+# Status files for nasmelder (quotas, power, storage RAID, port forwards): written by the web
+# process (user nasportal), read by nasmelder and the root helper.
+d /run/ananas 0775 root nasportal -

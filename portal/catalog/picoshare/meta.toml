@@ -1,0 +1,41 @@
+id = "picoshare"
+name = "PicoShare"
+description = "Dateien per Link teilen, wie WeTransfer, auf der eigenen NAS."
+description_en = "Share files by link, like WeTransfer, on your own NAS."
+long_description = """PicoShare ist ein kleiner Dienst zum Teilen großer Dateien per Link. Er ist für alle gedacht, die Freunden oder Kunden Dateien schicken wollen, die für eine E-Mail zu groß sind, ohne sie bei einem fremden Dienst abzulegen.
+
+Funktionen: Hochladen (auch sehr große Dateien), Link mit Ablaufdatum, Hochladen durch Gäste über einen eigenen Link, Notizen, Download-Zähler, Anzeige aller geteilten Dateien. Verwaltung mit einem gemeinsamen Passwort statt Benutzerkonten.
+
+Hinweise: Etwa 128 MB RAM. Die Dateien liegen in einer SQLite-Datei im Datenordner; sie wächst mit den geteilten Dateien. Das Passwort steht in der Einstellung und wird bei der Installation einmal angezeigt. Für Links nach außen braucht die NAS eine Freigabe im Router und https."""
+long_description_en = """PicoShare is a small service for sharing large files by link. It is meant for anyone who wants to send friends or customers files that are too large for e-mail without placing them with a third-party service.
+
+Features: upload (also very large files), link with an expiry date, uploads by guests through a separate link, notes, download counter, a list of all shared files. Managed with one shared password instead of user accounts.
+
+Notes: about 128 MB of RAM. The files live in one SQLite file in the data folder; it grows with the shared files. The password is an install setting and shown once at installation. Links to the outside need a forwarding in the router and https."""
+category = "Dateien"
+image = "mtlynch/picoshare:v1.5.5"
+license = "AGPL-3.0-only"
+homepage = "https://github.com/mtlynch/picoshare"
+web_port = 4001
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["4001/tcp"]
+folders = ["data"]
+notice = "Anmeldung mit dem gemeinsamen Passwort PS_SHARED_SECRET (wird bei der Installation einmal angezeigt). Alle Dateien liegen in data/store.db. Läuft auch auf der DS213j."
+notice_en = "Sign in with the shared password PS_SHARED_SECRET (shown once at installation). All files live in data/store.db. Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PS_SHARED_SECRET"
+generate = "password"
+description = "Gemeinsames Passwort der Verwaltung (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+sso = "no"
+no_sso = "PicoShare kennt nur ein gemeinsames Passwort, keine Benutzer und kein OpenID."
+no_sso_en = "PicoShare has only one shared password, no users and no OpenID."

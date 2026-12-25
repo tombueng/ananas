@@ -1,0 +1,53 @@
+id = "clamav"
+name = "ClamAV"
+description = "Virenscanner: hält die Signaturen aktuell, prüft die NAS-Ordner regelmäßig und schreibt Berichte; bietet clamd für andere Apps (z. B. Nextcloud)."
+description_en = "Virus scanner: keeps signatures current, scans the NAS folders regularly and writes reports; offers clamd for other apps (e.g. Nextcloud)."
+long_description = """ClamAV ist ein quelloffener Virenscanner. Hier hält er seine Signaturen aktuell, prüft die NAS-Ordner regelmäßig und schreibt Berichte. Er richtet sich an alle, die Dateien auf dem NAS, etwa von Windows-Rechnern oder aus Downloads, auf Schadsoftware untersuchen wollen.
+
+Funktionen: automatische Signatur-Updates, zeitgesteuerte Prüfung ausgewählter Ordner, Berichte über Funde und der Dienst clamd, den andere Apps wie Nextcloud zum Scannen hochgeladener Dateien nutzen können.
+
+Hinweise: Sehr speicherhungrig, das Limit liegt bei 3 GB RAM, weil die Signaturdatenbank im Speicher gehalten wird. Das ist auf kleinen NAS-Geräten spürbar. Es gibt keine Weboberfläche und keine Anmeldung mit dem Portal-Konto. Ein Echtzeitschutz wie bei Windows-Virenscannern ist nicht vorgesehen."""
+long_description_en = """ClamAV is an open-source virus scanner. Here it keeps its signatures up to date, scans the NAS folders regularly and writes reports. It is aimed at anyone who wants to check files on the NAS, for example from Windows PCs or downloads, for malware.
+
+Features: automatic signature updates, scheduled scans of selected folders, reports of findings, and the clamd service that other apps such as Nextcloud can use to scan uploaded files.
+
+Notes: very memory-hungry, the limit is 3 GB of RAM because the signature database is held in memory. That is noticeable on small NAS devices. There is no web interface and no sign-in with the portal account. Real-time protection like Windows antivirus tools is not provided."""
+category = "Sicherheit"
+image = "clamav/clamav:1.5.5"
+license = "GPL-2.0-only"
+homepage = "https://www.clamav.net"
+web_port = 3310
+web_scheme = "http"
+memory_mb = 3072
+arch = ["amd64", "arm64"]
+ports = ["3310/tcp@CLAMD_BIND"]
+folders = ["db", "berichte"]
+notice = "Keine Weboberfläche. Der Prüflauf (alle SCAN_DAYS Tage, Vorgabe 7) liest SCAN_DIR (Vorgabe /volume1) nur lesend und schreibt Berichte in den Ordner berichte (letzter.log, Zeilen mit FOUND sind Funde); es wird nichts gelöscht oder verschoben. clamd (Port 3310) lauscht nur auf CLAMD_BIND (Vorgabe 127.0.0.1) und hat keine Anmeldung: nicht auf das LAN ausweiten, außer für eine Anwendung, die ihn braucht. Die Signaturen (rund 300 MB) werden beim ersten Start geladen; clamd und der Prüflauf brauchen je gut 1 GB RAM. Nur amd64: läuft nicht auf der DS213j."
+notice_en = "No web interface. The scan (every SCAN_DAYS days, default 7) reads SCAN_DIR (default /volume1) read-only and writes reports to the berichte folder (letzter.log, lines with FOUND are findings); nothing is deleted or moved. clamd (port 3310) listens only on CLAMD_BIND (default 127.0.0.1) and has no authentication: do not open it to the LAN except for an application that needs it. The signatures (about 300 MB) are downloaded at first start; clamd and the scan need well over 1 GB RAM each. amd64 only: does not run on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "SCAN_DIR"
+generate = "dir:/volume1|./pruefen"
+description = "NAS-Ordner, der regelmäßig geprüft wird (nur lesend, im Container unter /scan)"
+
+[[env]]
+name = "SCAN_DAYS"
+default = "7"
+description = "Abstand der Prüfläufe in Tagen"
+
+[[env]]
+name = "CLAMD_BIND"
+default = "127.0.0.1"
+description = "Adresse, auf der clamd (Port 3310) lauscht"
+
+[customization]
+sso = "no"
+no_sso = "Keine Weboberfläche und keine Benutzer; clamd hat keine Anmeldung. Deshalb nur auf 127.0.0.1 binden oder im Docker-Netz einer Anwendung betreiben."
+no_sso_en = "No web interface and no users; clamd has no authentication. Bind it to 127.0.0.1 only or run it in the Docker network of an application."
+
+[backup]
+exclude = ["db/"]

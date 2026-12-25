@@ -1,0 +1,954 @@
+<script>
+  // One outgoing backup job (/api/chronik/backups): who backs up from
+  // where to where, since when, what is running, how far it is, and the
+  // last 30 days.
+  import { untrack } from 'svelte';
+  import Balken from './Balken.svelte';
+  import Verlaufskurve from './Verlaufskurve.svelte';
+  import { chronikDaten, gleicheQuelle, wannText, vorText, tagVor, auftragLage, zielName, pauseLang } from '../lib/chronik.svelte.js';
+  import { api } from '../lib/api.js';
+  import { confirm } from '../lib/confirm.svelte.js';
+  import { toast } from '../lib/state.svelte.js';
+  import { tc } from '../lib/texte-chronik.js';
+  import { locale } from '../lib/i18n.svelte.js';
+  import { bytes, num, rate, bitrate, duration, dateTime } from '../lib/format.js';
+
+  let { a, jetzt = Date.now() / 1000, geaendert = () => {} } = $props();
+
+  const id = $derived('auftrag-' + a.name);
+  const lage = $derived(auftragLage(a, jetzt));
+  const host = $derived(a.von?.host || '?');
+  const ziel = $derived(zielName(a));
+  const ordner = $derived(a.von?.ordner || []);
+  const laeuft = $derived(a.zustand === 'laeuft');
+  const pausiert = $derived(a.zustand === 'pausiert');
+  const lang = $derived(pauseLang(a, jetzt));
+  const x = $derived(laeuft || pausiert ? a.aktuell : null);
+  const led = $derived({ laeuft: 'blau', ok: 'ok', alt: 'warn', fehler: 'fehler', nie: 'warn', pausiert: lang ? 'warn' : 'aus' }[lage]);
+
+  const kopf = $derived.by(() => {
+    const p = { h: host, z: ziel };
+    if (lage === 'pausiert') return tc('s.kopf.pausiert', p);
+    if (lage === 'laeuft') return tc(a.erstsicherung ? 's.kopf.erst' : 's.kopf.laeuft', p);
+    if (lage === 'alt') return tc('s.kopf.alt', { ...p, t: vorText(a.letzter_erfolg) });
+    return tc('s.kopf.' + lage, p);
+  });
+  const unterzeile = $derived.by(() => {
+    if (pausiert) return tc('s.pause.seit', { w: wannText(a.pausiert_seit), r: vorText(a.pausiert_seit) });
+    if (laeuft) return a.beginn ? tc('s.begonnen', { w: wannText(a.beginn), r: vorText(a.beginn) }) : tc('s.beginnUnbekannt');
+    const teile = [];
+    if (a.letzter_erfolg) teile.push(`${tc('s.erfolg')}: ${wannText(a.letzter_erfolg)} (${vorText(a.letzter_erfolg)})`);
+    if (a.naechster) teile.push(tc('s.naechster', { w: wannText(a.naechster) }));
+    return teile.join(' · ');
+  });
+
+  const dauer = (s) => (s == null ? '–' : s < 60 ? tc('l.sek', { n: num(s) }) : duration(s));
+
+  // current source
+  const gesehen = $derived((x?.gelesen_b || 0) + (x?.unveraendert_b || 0));
+  const proz = $derived(x?.prozent > 0 ? Math.min(100, x.prozent) : x?.geschaetzt_b ? Math.min(99, (100 * gesehen) / x.geschaetzt_b) : null);
+  const standAlt = $derived(x?.stand ? jetzt - x.stand > 300 : false);
+  // whole run
+  const ges = $derived(a.gesamt || {});
+  const gesProz = $derived(ges.erwartet_b > 0 ? Math.min(99, (100 * (ges.verarbeitet_b || 0)) / ges.erwartet_b) : null);
+
+  // ---------------- amount, speed and limit (newer history service; older ones lack the fields)
+  const neu = $derived('durchgang' in ges);
+  const dg = $derived(!!ges.durchgang);
+  const bb = $derived(a.bandbreite);
+  const tp = $derived(a.tempo);
+  const gesichert = $derived(ges.gesichert_b ?? ges.verarbeitet_b ?? 0);
+  const groesseDa = $derived(ges.erwartet_b > 0 && ges.erwartet_vollstaendig !== false);
+  const quellenMitGroesse = $derived((a.quellen || []).filter((q) => q.groesse_b != null).length);
+  const zeigeMenge = $derived(neu && (dg || bb?.schnittstelle || ges.erwartet_b > 0));
+  const gedrosselt = $derived(bb?.drossel_bit_s != null);
+  const zp = $derived(bb?.zeitplan);
+  const tempoText = (v) => (v == null ? tc('m.t.keine') : rate(v));
+  const restS = $derived(tp?.rest_s_grob);
+  // the limit sentence, the priority sentence
+  const drosselText = $derived.by(() => {
+    if (!bb || !bb.schnittstelle) return tc('m.drossel.ohne');
+    if (!bb.vorhanden || !bb.bekannt) return tc('m.drossel.unbekannt');
+    if (gedrosselt) {
+      const p = { r: bitrate(bb.drossel_bit_s), p: bb.anteil_prozent, b: rate(bb.drossel_bit_s / 8) };
+      if (zp && zp.anteil_nacht !== zp.anteil_tag) return tc('m.drossel', { ...p, n: zp.anteil_nacht === bb.anteil_prozent ? zp.anteil_tag : zp.anteil_nacht, v: zp.nacht_von, w: zp.nacht_bis });
+      return tc('m.drossel.gleich', p);
+    }
+    return bb.ungedrosselt_grund === 'lan' ? tc('m.drossel.lan') : tc('m.drossel.keine', { i: bb.schnittstelle });
+  });
+  const prioText = $derived.by(() => {
+    const art = bb?.prioritaet?.art;
+    if (!bb || !bb.bekannt || art === 'unbekannt') return tc('m.prio.unbekannt');
+    if (art === 'klassen') return tc('m.prio.klassen', { i: bb.schnittstelle, q: bb.prioritaet.qdisc });
+    if (gedrosselt) return tc('m.prio.drossel', { p: bb.anteil_prozent });
+    return bb.ungedrosselt_grund === 'lan' ? tc('m.prio.lan') : tc('m.prio.offen');
+  });
+  // curve of the last 24 hours on an even time grid (gaps stay empty)
+  const kurve = $derived.by(() => {
+    const v = a.tempo_verlauf;
+    const p = v?.punkte || [];
+    if (!p.length) return null;
+    const st = v.schritt || 300;
+    const t0 = Math.floor(v.von / st) * st + st;
+    const n = Math.max(2, Math.floor(v.bis / st) - Math.floor(v.von / st));
+    const mittel = Array(n).fill(null);
+    const spitze = Array(n).fill(null);
+    for (const [t, m, x] of p) {
+      const i = Math.round((t - t0) / st);
+      if (i >= 0 && i < n) [mittel[i], spitze[i]] = [m, x];
+    }
+    const zeiten = Array.from({ length: n }, (_, i) => t0 + i * st);
+    // the limit by the schedule (changes between day and night), if the service sends it
+    let grenzen = null;
+    const gv = bb?.grenze_verlauf;
+    if (gv?.length) grenzen = zeiten.map((t) => (gv.findLast(([ab]) => ab <= t) ?? gv[0])[1] / 8);
+    return { zeiten, mittel, spitze, grenzen };
+  });
+  const grenzeBps = $derived(gedrosselt ? bb.drossel_bit_s / 8 : null);
+
+  // all sources of the running (or stopped) run with their state
+  const quellen = $derived.by(() => {
+    if (!laeuft && !pausiert) return [];
+    const fertig = [...(a.fertige_quellen || [])];
+    let laufend = !!x?.quelle;
+    const liste = ordner.map((o) => {
+      if (laufend && gleicheQuelle(o, x.quelle)) {
+        laufend = false;
+        return { name: o, stand: pausiert ? 'pausiert' : 'laeuft', d: x };
+      }
+      const i = fertig.findIndex((f) => gleicheQuelle(o, f.quelle));
+      if (i >= 0) return { name: o, stand: 'fertig', d: fertig.splice(i, 1)[0] };
+      return { name: o, stand: 'wartet', d: null };
+    });
+    // sources the service names but the folder list does not
+    for (const f of fertig) liste.push({ name: f.quelle, stand: 'fertig', d: f });
+    if (laufend) liste.push({ name: x.quelle, stand: pausiert ? 'pausiert' : 'laeuft', d: x });
+    return liste;
+  });
+  const fertigZahl = $derived(quellen.filter((q) => q.stand === 'fertig').length);
+
+  // ---------------- last 30 days
+  const tage = $derived((a.tage || []).filter((d) => d.tag >= tagVor(29)));
+  const tagVon = (n) => (a.tage || []).find((d) => d.tag === tagVor(n));
+  const summe = $derived(tage.reduce((s, d) => ({ neu: s.neu + (d.neu_b || 0), hoch: s.hoch + (d.hochgeladen_b || 0), laeufe: s.laeufe + (d.laeufe || 0), fehler: s.fehler + (d.fehler || 0) }), { neu: 0, hoch: 0, laeufe: 0, fehler: 0 }));
+  const zahlen = $derived([
+    ['h.gestern', tagVon(1)],
+    ['h.vorgestern', tagVon(2)],
+    ['h.monat', { neu_b: summe.neu, hochgeladen_b: summe.hoch, laeufe: summe.laeufe, fehler: summe.fehler }],
+  ]);
+  const datum = (tag, o) => {
+    const [j, m, d] = tag.split('-').map(Number);
+    return new Date(j, m - 1, d).toLocaleDateString(locale(), o);
+  };
+  const reihen = $derived([
+    { name: tc('h.neu'), values: tage.map((d) => d.neu_b || 0), farbe: '--kurve-2' },
+    { name: tc('h.hoch'), values: tage.map((d) => d.hochgeladen_b || 0), farbe: '--kurve-1' },
+  ]);
+  const tagZusatz = (i) => {
+    const d = tage[i];
+    if (!d) return '';
+    if (d.fehler) return tc('h.fehler', { n: d.fehler });
+    return d.laeufe ? tc('h.laeufe', { n: d.laeufe }) : tc('h.keinLauf');
+  };
+
+  // ---------------- list of runs: events "sicherung.lauf" of the history service
+  const von = Math.floor(Date.now() / 1000) - 31 * 86400;
+  const verlauf = chronikDaten(`/api/chronik/events?art=sicherung.lauf&von=${von}&limit=1000`, () => 300_000);
+  // asked again when a run has ended
+  let letzteEnde = a.letzter_lauf?.ende;
+  $effect(() => {
+    const e = a.letzter_lauf?.ende;
+    if (e === letzteEnde) return;
+    letzteEnde = e;
+    untrack(() => verlauf.reload());
+  });
+  const laeufe = $derived.by(() => {
+    const liste = [];
+    for (const e of verlauf.data?.ereignisse || []) {
+      const l = e.daten;
+      if (!l || (l.auftrag && l.auftrag !== a.name)) continue;
+      let gelesen = 0, unver = 0, hoch = 0;
+      for (const q of l.quellen || []) {
+        gelesen += q.gelesen_b || 0;
+        unver += q.unveraendert_b || 0;
+        hoch += q.hochgeladen_b || 0;
+      }
+      liste.push({ t: l.start || e.t, neu_b: gelesen, hochgeladen_b: hoch, gesamt_b: gelesen + unver, dauer_s: l.ende && l.start ? l.ende - l.start : undefined, rc: l.rc || 0 });
+    }
+    // failed days the events do not cover any more
+    for (const d of tage) {
+      if (d.fehler && !liste.some((r) => r.rc && tagText(r.t) === d.tag)) liste.push({ t: Date.parse(d.tag + 'T12:00:00') / 1000, nurTag: d.tag, rc: -1 });
+    }
+    return liste.sort((p, q) => q.t - p.t);
+  });
+  function tagText(unix) {
+    const d = new Date(unix * 1000);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  let alleLaeufe = $state(false);
+
+  // ---------------- pause and resume (administrators; the portal checks)
+  let arbeitet = $state(false);
+  async function pausieren() {
+    const ok = await confirm({
+      title: tc('s.pause.bestaetigen.titel', { z: ziel }),
+      detail: tc(laeuft ? 's.pause.bestaetigen.laeuft' : 's.pause.bestaetigen.wartet'),
+      confirmLabel: tc('s.pause.knopf'),
+    });
+    if (ok) await schalte('pausieren', tc('s.pause.paused', { z: ziel }));
+  }
+  const fortsetzen = () => schalte('fortsetzen', tc(a.aktuell ? 's.pause.resumed.laeuft' : 's.pause.resumed', { z: ziel }));
+  async function schalte(aktion, meldung) {
+    arbeitet = true;
+    try {
+      await api(`/api/backup/${encodeURIComponent(a.name)}/${aktion}`, { method: 'POST' });
+      toast(meldung);
+      geaendert();
+      setTimeout(geaendert, 3000);
+    } catch (e) {
+      toast(e.message, 'error', 8000);
+    } finally {
+      arbeitet = false;
+    }
+  }
+</script>
+
+<section class="gruppe auftrag" class:laeuft class:pausiert aria-labelledby={id}>
+  <header class="kopf" class:laeuft class:pausiert class:lang>
+    <div class="zeichen"><span class="led {led}" class:pulsieren={laeuft} aria-hidden="true"></span></div>
+    <div class="aussagen">
+      <h2 id={id}>{kopf}</h2>
+      {#if unterzeile}<p class="unter">{unterzeile}</p>{/if}
+      <p class="marken">
+        <span class="etikett {lage === 'laeuft' ? 'blau' : lage === 'ok' ? 'ok' : lage === 'fehler' ? 'fehler' : lage === 'pausiert' && !lang ? '' : 'warn'}">{tc('s.z.' + (lage === 'alt' || lage === 'ok' ? 'wartet' : lage))}</span>
+        {#if a.erstsicherung}<span class="etikett warn">{tc('s.erst')}</span>{/if}
+        <span class="leise small">{tc('s.auftrag', { n: a.name })}</span>
+      </p>
+      {#if a.erstsicherung}<p class="leise small">{tc('s.erst.d')}</p>{/if}
+    </div>
+    <div class="knoepfe">
+      {#if pausiert}
+        <button class="btn primary" type="button" disabled={arbeitet} onclick={fortsetzen}>{tc('s.pause.fortsetzen')}</button>
+      {:else}
+        <button class="btn" type="button" disabled={arbeitet} onclick={pausieren}>{tc('s.pause.knopf')}</button>
+      {/if}
+    </div>
+  </header>
+
+  {#if pausiert}
+    <div class="teil pause-teil">
+      <div class="hinweis {lang ? 'warn' : ''}" role="status">
+        <span class="led {lang ? 'warn' : 'aus'}" aria-hidden="true"></span>
+        <div>
+          <div class="titel">{tc('s.pause.titel')}</div>
+          <div class="text">{tc('s.pause.d')}{lang ? ' ' + tc('s.pause.lang') : ''}</div>
+        </div>
+        <span></span>
+      </div>
+      {#if x?.quelle}
+        <p class="small">{tc('s.pause.stand', { n: x.quelle_nr || fertigZahl + 1, m: x.quellen || quellen.length, q: x.quelle, t: x.stand ? wannText(x.stand) : '–' })}{#if a.beginn}{' '}{tc('s.pause.lauf', { w: wannText(a.beginn) })}{/if}</p>
+        <dl class="zahlen">
+          <div><dt>{tc('s.durchgesehen')}</dt><dd>{bytes(gesehen)}</dd></div>
+          <div><dt>{tc('s.neu')}</dt><dd>{bytes(x.gelesen_b || 0)}</dd></div>
+          <div><dt>{tc('s.uebertragen')}</dt><dd>{bytes(x.hochgeladen_b || 0)}</dd></div>
+          {#if ges.erwartet_b && !neu}<div><dt>{tc('s.gesamt')}</dt><dd>{tc('s.gesamt.von', { v: bytes(ges.verarbeitet_b || 0), g: bytes(ges.erwartet_b) })}</dd></div>{/if}
+        </dl>
+      {/if}
+    </div>
+  {/if}
+
+  {#if zeigeMenge}
+    <section class="teil menge" aria-labelledby={id + '-menge'}>
+      <h3 id={id + '-menge'}>{tc('m.titel')}</h3>
+      {#if dg}
+        <p class="satz">
+          {#if groesseDa}
+            <b>{tc('m.gesichert', { v: bytes(gesichert), g: bytes(ges.erwartet_b), p: num(ges.prozent ?? 0, ges.prozent < 10 ? 1 : 0) })}</b>
+          {:else if ges.erwartet_b > 0}
+            <b>{tc('m.gesichert.teil', { v: bytes(gesichert), n: quellenMitGroesse, m: ges.quellen_gesamt })}</b>
+          {:else}
+            <b>{tc('m.gesichert.ohne', { v: bytes(gesichert) })}</b>
+          {/if}
+        </p>
+        {#if groesseDa}
+          <div class="fortschritt dick" role="progressbar" aria-label={tc('s.gesamt')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(ges.prozent ?? 0)}><i style:width={(ges.prozent ?? 0) + '%'}></i></div>
+          <p>
+            {#if ges.zu_uebertragen_b_geschaetzt != null}
+              {tc(ges.neu_anteil_angenommen ? 'm.offen.max' : 'm.offen', { a: bytes(ges.offen_b), b: bytes(ges.zu_uebertragen_b_geschaetzt) })}
+            {:else if ges.offen_b > 0}
+              {tc('m.offen.ohne', { a: bytes(ges.offen_b) })}
+            {:else}
+              {tc('m.offen.nichts')}
+            {/if}
+          </p>
+        {/if}
+        <p>{tc('m.hoch', { c: bytes(ges.hochgeladen_b || 0) })}</p>
+        <dl class="zahlen tempo">
+          <div title={tc('m.t.mittel.d')}><dt>{tc('m.t.mittel')}</dt><dd>{tempoText(tp?.mittel_bps)}</dd></div>
+          <div title={tc('m.t.aktuell.d')}><dt>{tc(pausiert ? 'm.t.aktuell.pause' : 'm.t.aktuell')}</dt><dd>{tempoText(tp?.aktuell_bps)}</dd></div>
+          <div title={tc('m.t.spitze.d')}><dt>{tc('m.t.spitze')}</dt><dd>{tempoText(tp?.spitze_bps)}</dd></div>
+          {#if restS}<div title={tc('m.t.rest.d')}><dt>{tc(pausiert ? 'm.t.rest.pause' : 'm.t.rest')}</dt><dd>{tc('s.ca', { d: dauer(restS) })}</dd></div>{/if}
+        </dl>
+        {#if ges.zu_uebertragen_b_geschaetzt != null}<p class="leise small">{tc(ges.neu_anteil_angenommen ? 'm.offen.basis.max' : 'm.offen.basis')}</p>{/if}
+      {:else if ges.erwartet_b > 0}
+        <p>{tc('m.gross', { g: bytes(ges.erwartet_b) })}</p>
+      {/if}
+      <p class="bb"><span class="led {gedrosselt ? 'blau' : bb?.bekannt ? 'aus' : 'warn'}" aria-hidden="true"></span>{drosselText}</p>
+      <p class="bb"><span class="led {bb?.prioritaet?.art === 'klassen' || !bb?.bekannt || bb?.prioritaet?.art === 'unbekannt' ? 'aus' : gedrosselt || bb?.ungedrosselt_grund === 'lan' ? 'aus' : 'warn'}" aria-hidden="true"></span>{prioText}</p>
+      {#if dg && bb?.schnittstelle}
+        <div class="kurve-block">
+          <h4>{tc('m.verlauf')}</h4>
+          {#if kurve}
+            <Verlaufskurve
+              zeiten={kurve.zeiten}
+              reihen={[{ name: tc('m.verlauf.rate'), values: kurve.mittel, spitzen: kurve.spitze, farbe: '--kurve-1' }]}
+              format={(v) => rate(v)}
+              grenze={kurve.grenzen ? null : grenzeBps}
+              grenzen={kurve.grenzen}
+              hoehe={170}
+              label={tc('m.verlauf.label', { i: bb.schnittstelle })}
+            />
+            <div class="legende">
+              <span><i style:background="var(--kurve-1)"></i>{tc('m.verlauf.rate')}</span>
+              {#if gedrosselt}<span><i class="grenzlinie"></i>{tc('m.verlauf.grenze', { r: bitrate(bb.drossel_bit_s) })}</span>{/if}
+            </div>
+            <p class="leise small">{tc('m.verlauf.hinweis', { i: bb.schnittstelle })}</p>
+          {:else}
+            <p class="leise small">{tc('m.verlauf.leer')}</p>
+          {/if}
+        </div>
+      {/if}
+    </section>
+  {/if}
+
+  <div class="weg">
+    <div class="ort">
+      <span class="leise small">{tc('s.von')}</span>
+      <b>{host}</b>
+      {#if ordner.length === 1}
+        <span class="kennung small">{ordner[0]}</span>
+      {:else if ordner.length}
+        <details>
+          <summary>{tc('s.ordner', { n: ordner.length })}</summary>
+          <ul>{#each ordner as o (o)}<li class="kennung">{o}</li>{/each}</ul>
+        </details>
+      {/if}
+    </div>
+    <div class="pfeil" class:fliesst={laeuft} class:gestoert={lage === 'fehler' || lage === 'nie'} aria-hidden="true"><span></span></div>
+    <div class="ort">
+      <span class="leise small">{tc('s.nach')}</span>
+      <b>{ziel}</b>
+      {#if a.nach?.ziel && a.nach.ziel !== ziel}<span class="leise small kennung">{tc('s.adresse', { a: a.nach.ziel })}</span>{/if}
+    </div>
+  </div>
+
+  {#if laeuft}
+    <div class="teil jetzt">
+      {#if x?.quelle}
+        <div class="jetzt-kopf">
+          <h3>{tc('s.jetzt', { n: x.quelle_nr || fertigZahl + 1, m: x.quellen || quellen.length })}</h3>
+          <span class="kennung quelle">{x.quelle}</span>
+          {#if proz != null}<span class="messwert gross">{num(proz, 0)}<span class="einheit">%</span></span>{/if}
+        </div>
+        <div class="fortschritt dick" class:unbestimmt={proz == null} role="progressbar" aria-label={tc('s.quelleBalken')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={proz == null ? undefined : Math.round(proz)} aria-valuetext={proz == null ? tc('s.prozent.unbekannt') : undefined}>
+          <i style:width={proz == null ? '30%' : proz + '%'}></i>
+        </div>
+        <dl class="zahlen">
+          <div><dt>{tc('s.durchgesehen')}</dt><dd>{x.geschaetzt_b ? tc('s.von_ca', { v: bytes(gesehen), g: bytes(x.geschaetzt_b) }) : bytes(gesehen)}</dd></div>
+          <div><dt>{tc('s.neu')}</dt><dd>{bytes(x.gelesen_b || 0)}</dd></div>
+          <div><dt>{tc('s.uebertragen')}</dt><dd>{bytes(x.hochgeladen_b || 0)}</dd></div>
+          <div><dt>{tc('s.tempo')}</dt><dd>{x.tempo_bps ? rate(x.tempo_bps) : tc('s.unbekannt')}</dd></div>
+          <div><dt>{tc('s.rest')}</dt><dd>{x.rest_s ? dauer(x.rest_s) : tc('s.unbekannt')}</dd></div>
+        </dl>
+        {#if standAlt}
+          <p class="alt"><span class="led warn" aria-hidden="true"></span>{tc('s.standAlt', { t: wannText(x.stand) })}</p>
+        {:else if x.stand}
+          <p class="leise small">{tc('s.stand', { t: new Date(x.stand * 1000).toLocaleTimeString(locale()) })}</p>
+        {/if}
+      {:else}
+        <p>{tc('s.vorbereitung')}</p>
+      {/if}
+
+      {#if !neu}
+      <div class="gesamt">
+        <div class="jetzt-kopf">
+          <h3>{tc('s.gesamt')}</h3>
+          {#if gesProz != null}<span class="leise">{tc('s.gesamt.proz', { p: num(gesProz, 0) })}</span>{/if}
+        </div>
+        {#if gesProz != null}
+          <div class="fortschritt" role="progressbar" aria-label={tc('s.gesamt')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(gesProz)}><i style:width={gesProz + '%'}></i></div>
+          <p class="small">{tc('s.gesamt.von', { v: bytes(ges.verarbeitet_b || 0), g: bytes(ges.erwartet_b) })} · {tc('s.gesamt.hoch', { v: bytes(ges.hochgeladen_b || 0) })} <span class="leise">{tc('s.gesamt.basis')}</span></p>
+          {#if ges.rest_s}<p class="small" title={tc('s.gesamt.rest.d')}>{tc('s.gesamt.rest')}: <b>{tc('s.ca', { d: dauer(ges.rest_s) })}</b> <span class="leise">{tc('s.gesamt.rest.d')}</span></p>{/if}
+        {:else}
+          <p class="small">{tc('s.gesamt.ohne', { v: bytes(ges.verarbeitet_b || 0) })} · {tc('s.gesamt.hoch', { v: bytes(ges.hochgeladen_b || 0) })}</p>
+        {/if}
+      </div>
+      {/if}
+    </div>
+  {/if}
+
+  {#if lage === 'fehler'}
+    <div class="teil">
+      <div class="hinweis fehler">
+        <span class="led fehler" aria-hidden="true"></span>
+        <div><div class="titel">{tc('s.fehler.titel')}</div><div class="text">{tc('s.fehler.d', { n: a.name })}</div></div>
+        <a class="btn small" href={'/logs?unit=' + encodeURIComponent(`kopia-${a.name}.service`)}>{tc('s.protokoll')}</a>
+      </div>
+    </div>
+  {/if}
+
+  <div class="teil">
+    <dl class="zahlen">
+      <div><dt>{tc('s.erfolg')}</dt><dd title={a.letzter_erfolg ? dateTime(a.letzter_erfolg) : undefined}>{a.letzter_erfolg ? `${wannText(a.letzter_erfolg)}` : tc('s.nie')}</dd></div>
+      <div>
+        <dt>{tc('s.letzterLauf')}</dt>
+        <dd>
+          {#if a.letzter_lauf?.start}
+            {a.letzter_lauf.rc
+              ? tc('s.lauf.fehler', { rc: a.letzter_lauf.rc, d: dauer(a.letzter_lauf.ende - a.letzter_lauf.start) })
+              : tc('s.lauf.ok', { d: dauer(a.letzter_lauf.ende - a.letzter_lauf.start), u: bytes(a.letzter_lauf.hochgeladen_b || 0) })}
+          {:else}{tc('s.nie')}{/if}
+        </dd>
+      </div>
+      {#if a.letzter_lauf?.gesamt_b}<div><dt>{tc('s.lauf.groesse')}</dt><dd>{bytes(a.letzter_lauf.gesamt_b)}</dd></div>{/if}
+      <div><dt>{tc('s.naechsterTermin')}</dt><dd>{a.naechster ? wannText(a.naechster) : pausiert ? tc('s.termin.pause') : tc('s.keinTermin')}</dd></div>
+    </dl>
+  </div>
+
+  {#if dg && a.quellen?.length}
+    <details class="teil quellen" open>
+      <summary><h3>{tc('s.quellen')}</h3> <span class="leise small">{tc('s.quellen.d', { f: ges.quellen_fertig, n: ges.quellen_gesamt })}</span></summary>
+      <table class="liste">
+        <thead><tr><th scope="col">{tc('s.q.quelle')}</th><th scope="col">{tc('s.q.zustand')}</th><th scope="col" class="r">{tc('m.q.groesse')}</th><th scope="col" class="r">{tc('m.q.anteil')}</th><th scope="col" class="r">{tc('s.q.hoch')}</th></tr></thead>
+        <tbody>
+          {#each a.quellen as q (q.pfad)}
+            <tr class={q.zustand === 'angehalten' ? 'pausiert' : q.zustand === 'offen' ? 'wartet' : q.zustand}>
+              <th scope="row" class="kennung" title={q.pfad}>{q.quelle}</th>
+              <td><span class="led {q.zustand === 'fertig' ? 'ok' : q.zustand === 'laeuft' ? 'blau pulsieren' : q.zustand === 'angehalten' ? 'warn' : 'aus'}" aria-hidden="true"></span> {tc(q.zustand === 'angehalten' ? 's.q.pausiert' : q.zustand === 'offen' ? 'm.q.offen' : 's.q.' + q.zustand)}</td>
+              <td class="r" data-titel={tc('m.q.groesse')} title={q.groesse_von === 'letzter_lauf' ? tc('m.q.letzter') : undefined}>{q.groesse_b != null ? (q.groesse_von === 'geschaetzt' || q.groesse_von === 'kopia' || q.groesse_von === 'letzter_lauf' ? tc('s.ca', { d: bytes(q.groesse_b) }) : bytes(q.groesse_b)) : tc('m.q.ermittelt')}</td>
+              <td class="r anteil" data-titel={tc('m.q.anteil')}>
+                {#if q.prozent != null}
+                  <span class="mini" aria-hidden="true"><i style:width={q.prozent + '%'}></i></span> {num(q.prozent, q.prozent > 0 && q.prozent < 10 ? 1 : 0)} %
+                {/if}
+              </td>
+              <td class="r" data-titel={q.zustand === 'offen' ? '' : tc('s.q.hoch')}>{q.zustand === 'offen' ? '' : bytes(q.hochgeladen_b || 0)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </details>
+  {:else if (laeuft || (pausiert && x)) && quellen.length}
+    <details class="teil quellen" open>
+      <summary><h3>{tc('s.quellen')}</h3> <span class="leise small">{tc('s.quellen.d', { f: fertigZahl, n: quellen.length })}</span></summary>
+      <table class="liste">
+        <thead><tr><th scope="col">{tc('s.q.quelle')}</th><th scope="col">{tc('s.q.zustand')}</th><th scope="col" class="r">{tc('s.q.durchgesehen')}</th><th scope="col" class="r">{tc('s.q.hoch')}</th><th scope="col" class="r">{tc('s.q.dateien')}</th><th scope="col" class="r">{tc('s.q.dauer')}</th></tr></thead>
+        <tbody>
+          {#each quellen as q (q.name)}
+            <tr class={q.stand}>
+              <th scope="row" class="kennung">{q.name}</th>
+              <td><span class="led {q.stand === 'fertig' ? 'ok' : q.stand === 'laeuft' ? 'blau pulsieren' : q.stand === 'pausiert' ? 'warn' : 'aus'}" aria-hidden="true"></span> {tc('s.q.' + q.stand)}</td>
+              <td class="r" data-titel={q.d ? tc('s.q.durchgesehen') : ''}>{q.d ? bytes((q.d.gelesen_b || 0) + (q.d.unveraendert_b || 0)) : ''}</td>
+              <td class="r" data-titel={q.d ? tc('s.q.hoch') : ''}>{q.d ? bytes(q.d.hochgeladen_b || 0) : ''}</td>
+              <td class="r" data-titel={q.d?.dateien ? tc('s.q.dateien') : ''}>{q.d?.dateien ? num(q.d.dateien) : ''}</td>
+              <td class="r" data-titel={q.d?.sekunden ? tc('s.q.dauer') : ''}>{q.d?.sekunden ? dauer(q.d.sekunden) : ''}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    </details>
+  {/if}
+
+  <div class="teil verlauf">
+    <div class="abschnitt-kopf"><h3>{tc('h.titel')}</h3><span class="neben">{tc('h.d', { z: ziel })}</span></div>
+    <dl class="tage">
+      {#each zahlen as [name, d] (name)}
+        <div>
+          <dt>{tc(name)}</dt>
+          {#if d && (d.laeufe || d.neu_b || d.hochgeladen_b)}
+            <dd><span class="messwert">{bytes(d.neu_b || 0).split(' ')[0]}<span class="einheit">{bytes(d.neu_b || 0).split(' ')[1]} {tc('h.neu').toLowerCase()}</span></span>
+              <span class="small">{tc('h.uebertragen', { v: bytes(d.hochgeladen_b || 0) })}{#if d.fehler}{' · '}<span class="rot">{tc('h.fehler', { n: d.fehler })}</span>{/if}</span></dd>
+          {:else}
+            <dd><span class="messwert">–</span><span class="small">{tc('h.keinLauf')}</span></dd>
+          {/if}
+        </div>
+      {/each}
+    </dl>
+    <Balken
+      namen={tage.map((d) => datum(d.tag, { day: 'numeric', month: 'numeric' }))}
+      titel={tage.map((d) => datum(d.tag, { weekday: 'short', day: 'numeric', month: 'long' }))}
+      {reihen}
+      format={(v) => bytes(v)}
+      achse={(v) => bytes(v, v % 1e9 && v >= 1e9 ? 1 : 0)}
+      marken={tage.map((d) => d.fehler > 0)}
+      zusatz={tagZusatz}
+      label={tc('h.diagramm', { n: a.name })}
+    />
+    <div class="legende">
+      {#each reihen as r (r.name)}<span><i style:background={`var(${r.farbe})`}></i>{r.name}</span>{/each}
+      {#if summe.fehler}<span><b class="dreieck" aria-hidden="true">▲</b>{tc('d.markiert')}</span>{/if}
+    </div>
+
+    <details class="laeufe">
+      <summary><h3>{tc('h.liste')}</h3> <span class="leise small">{tc('h.summe', { n: summe.laeufe, f: summe.fehler })}</span></summary>
+      {#if laeufe.length}
+        <table class="liste">
+          <thead><tr><th scope="col">{tc('h.wann')}</th><th scope="col" class="r">{tc('h.dauer')}</th><th scope="col" class="r">{tc('h.neu')}</th><th scope="col" class="r">{tc('h.hoch')}</th><th scope="col" class="r">{tc('h.gesamt')}</th><th scope="col">{tc('h.ergebnis')}</th></tr></thead>
+          <tbody>
+            {#each alleLaeufe ? laeufe : laeufe.slice(0, 10) as r (r.t)}
+              <tr>
+                <th scope="row">{r.nurTag ? datum(r.nurTag, { weekday: 'short', day: 'numeric', month: 'short' }) : wannText(r.t)}</th>
+                <td class="r" data-titel={tc('h.dauer')}>{r.dauer_s != null ? dauer(r.dauer_s) : '–'}</td>
+                <td class="r" data-titel={tc('h.neu')}>{r.neu_b != null ? bytes(r.neu_b) : '–'}</td>
+                <td class="r" data-titel={tc('h.hoch')}>{r.hochgeladen_b != null ? bytes(r.hochgeladen_b) : '–'}</td>
+                <td class="r" data-titel={tc('h.gesamt')}>{r.gesamt_b ? bytes(r.gesamt_b) : '–'}</td>
+                <td><span class="etikett {r.rc ? 'fehler' : 'ok'}">{r.rc ? tc('h.schief') : tc('h.ok')}</span></td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+        {#if !alleLaeufe && laeufe.length > 10}<button class="btn small" type="button" onclick={() => (alleLaeufe = true)}>{tc('h.mehr', { n: laeufe.length })}</button>{/if}
+      {:else}
+        <p class="leise small">{tc('h.liste.leer')}</p>
+      {/if}
+    </details>
+  </div>
+</section>
+
+<style>
+  .auftrag {
+    display: flex;
+    flex-direction: column;
+  }
+  .auftrag > :global(*) {
+    order: 3;
+  }
+  .auftrag > .kopf {
+    order: 0;
+  }
+  .auftrag > .pause-teil {
+    order: 0;
+  }
+  .auftrag > .menge {
+    order: 1;
+  }
+  .auftrag > .weg {
+    order: 1;
+  }
+  .auftrag > .jetzt {
+    order: 2;
+  }
+  .kopf {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--a-4);
+    padding: var(--a-6) var(--a-6) var(--a-4);
+  }
+  .kopf.laeuft {
+    background: var(--taste-weich);
+  }
+  .zeichen .led {
+    width: 22px;
+    height: 9px;
+    margin-top: 12px;
+  }
+  .aussagen {
+    display: grid;
+    gap: 6px;
+  }
+  .aussagen h2 {
+    font-stretch: var(--breit);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+  .aussagen p {
+    margin: 0;
+  }
+  .unter {
+    font-size: var(--t-md);
+  }
+  .marken {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--a-2);
+    align-items: center;
+  }
+  .knoepfe {
+    align-self: start;
+  }
+  .kopf.pausiert.lang {
+    background: var(--warn-weich, transparent);
+  }
+  .kopf.laeuft .leise {
+    color: var(--text-2);
+  }
+  .kopf.laeuft .etikett.blau {
+    background: var(--flaeche);
+  }
+  .weg {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(48px, 0.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--a-3);
+    padding: var(--a-4) var(--a-6);
+    border-top: 1px solid var(--linie);
+  }
+  .ort {
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    padding: var(--a-3) var(--a-4);
+    border: 1px solid var(--linie);
+    border-radius: var(--r-bedien);
+    background: var(--flaeche-2);
+    overflow-wrap: anywhere;
+    align-self: stretch;
+  }
+  .ort b {
+    font-size: var(--t-md);
+  }
+  .ort summary {
+    cursor: pointer;
+    font-size: var(--t-sm);
+    color: var(--link, var(--taste));
+  }
+  .ort ul {
+    margin: var(--a-2) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--t-sm);
+  }
+  .pfeil {
+    position: relative;
+    height: 14px;
+  }
+  .pfeil::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 4px;
+    top: 6px;
+    height: 2px;
+    background: var(--text-3);
+  }
+  .pfeil span {
+    position: absolute;
+    right: 3px;
+    top: 2px;
+    width: 10px;
+    height: 10px;
+    border-top: 2px solid var(--text-3);
+    border-right: 2px solid var(--text-3);
+    transform: rotate(45deg);
+  }
+  .pfeil.fliesst::before {
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--taste) 0 10px, transparent 10px 16px);
+  }
+  .pfeil.fliesst span {
+    border-color: var(--taste);
+  }
+  .pfeil.gestoert::before {
+    background: repeating-linear-gradient(90deg, var(--leuchte-bernstein) 0 8px, transparent 8px 14px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pfeil.fliesst::before {
+      animation: fliessen 0.8s linear infinite;
+    }
+  }
+  @keyframes fliessen {
+    to {
+      background-position-x: 16px;
+    }
+  }
+  .teil {
+    display: grid;
+    gap: var(--a-3);
+    padding: var(--a-5) var(--a-6);
+    border-top: 1px solid var(--linie);
+    min-width: 0;
+  }
+  .teil p {
+    margin: 0;
+  }
+  details.teil {
+    display: block;
+  }
+  .jetzt-kopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--a-2) var(--a-3);
+  }
+  .quelle {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .gross {
+    margin-left: auto;
+    font-size: 2.25rem;
+  }
+  .fortschritt.dick {
+    height: 14px;
+  }
+  .fortschritt > i {
+    display: block;
+    transition: width var(--bew-lang) var(--kurve-aus);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .unbestimmt > i {
+      animation: suchen 1.8s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes suchen {
+    to {
+      margin-left: 70%;
+    }
+  }
+  .zahlen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--a-3) var(--a-5);
+    margin: 0;
+  }
+  dt {
+    color: var(--text-3);
+    font-size: var(--t-sm);
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .jetzt .zahlen dd {
+    font-size: var(--t-md);
+    font-weight: 600;
+  }
+  .alt {
+    display: flex;
+    gap: var(--a-3);
+    align-items: center;
+    color: var(--warn-text);
+  }
+  .gesamt {
+    display: grid;
+    gap: var(--a-2);
+    padding-top: var(--a-3);
+    border-top: 1px dashed var(--linie-2);
+  }
+  summary {
+    cursor: pointer;
+  }
+  summary h3 {
+    display: inline;
+    margin-right: var(--a-2);
+  }
+  table.liste {
+    width: 100%;
+    margin-top: var(--a-3);
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .liste th,
+  .liste td {
+    text-align: left;
+    padding: 6px var(--a-3) 6px 0;
+    border-bottom: 1px solid var(--linie);
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+  }
+  .liste thead th {
+    color: var(--text-3);
+    font-size: var(--t-sm);
+    font-weight: 600;
+  }
+  .liste tbody th {
+    font-weight: 500;
+  }
+  .liste .r {
+    text-align: right;
+  }
+  .liste td .led {
+    margin-right: 4px;
+  }
+  tr.laeuft {
+    background: var(--taste-weich);
+  }
+  tr.wartet {
+    color: var(--text-3);
+  }
+  .anteil {
+    white-space: nowrap;
+  }
+  .mini {
+    display: inline-block;
+    width: 56px;
+    height: 6px;
+    margin-right: 4px;
+    border-radius: 3px;
+    background: var(--linie);
+    vertical-align: middle;
+    overflow: hidden;
+  }
+  .mini i {
+    display: block;
+    height: 100%;
+    background: var(--taste);
+  }
+  .menge p {
+    max-width: 78ch;
+  }
+  .menge .satz {
+    font-size: var(--t-lg, 1.125rem);
+  }
+  .menge .zahlen.tempo dd {
+    font-size: var(--t-md);
+    font-weight: 600;
+  }
+  .bb {
+    display: flex;
+    gap: var(--a-3);
+    align-items: baseline;
+  }
+  .bb .led {
+    flex: none;
+    transform: translateY(1px);
+  }
+  .kurve-block {
+    display: grid;
+    gap: var(--a-2);
+    padding-top: var(--a-3);
+    border-top: 1px dashed var(--linie-2);
+  }
+  .kurve-block h4 {
+    margin: 0;
+    font-size: var(--t-md);
+  }
+  .grenzlinie {
+    height: 0 !important;
+    width: 16px !important;
+    border-top: 2px dashed var(--leuchte-bernstein);
+    border-radius: 0 !important;
+  }
+  .laeufe .btn {
+    margin-top: var(--a-3);
+  }
+  .tage {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--a-3);
+    margin: 0;
+  }
+  .tage > div {
+    padding: var(--a-3) var(--a-4);
+    border: 1px solid var(--linie);
+    border-radius: var(--r-bedien);
+  }
+  .tage dd {
+    display: grid;
+    gap: 4px;
+  }
+  .tage .messwert {
+    font-size: 1.875rem;
+  }
+  .tage .small {
+    color: var(--text-2);
+  }
+  .rot {
+    color: var(--fehler-text);
+  }
+  .legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--a-2) var(--a-5);
+    font-size: var(--t-sm);
+    color: var(--text-2);
+  }
+  .legende span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legende i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+  .dreieck {
+    color: var(--fehler-text);
+    font-size: 0.7rem;
+  }
+  @container (max-width: 700px) {
+    .kopf,
+    .weg,
+    .teil {
+      padding-left: var(--a-4);
+      padding-right: var(--a-4);
+    }
+    .aussagen h2 {
+      font-size: 1.25rem;
+    }
+    .kopf {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    .knoepfe {
+      grid-column: 1 / -1;
+    }
+    .weg {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--a-2);
+    }
+    /* on a phone the progress comes before the folders */
+    .auftrag.laeuft > .weg {
+      order: 3;
+    }
+    .auftrag.laeuft > .jetzt {
+      order: 2;
+    }
+    .pfeil {
+      justify-self: center;
+      width: 40px;
+      transform: rotate(90deg);
+    }
+    .tage {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .zahlen {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* tables as cards */
+    table.liste,
+    .liste tbody {
+      display: block;
+    }
+    .liste thead {
+      display: none;
+    }
+    .liste tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px var(--a-4);
+      padding: var(--a-2) 0;
+      border-bottom: 1px solid var(--linie);
+    }
+    .liste th,
+    .liste td {
+      border: 0;
+      padding: 0;
+    }
+    .liste tbody th {
+      flex-basis: 100%;
+      font-weight: 600;
+    }
+    .liste td:empty {
+      display: none;
+    }
+    .liste td[data-titel]:not([data-titel=''])::before {
+      content: attr(data-titel) ': ';
+      color: var(--text-3);
+    }
+  }
+</style>

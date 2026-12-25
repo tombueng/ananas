@@ -1,0 +1,16 @@
+# Calibre-Web – E-Book-Bibliothek (GPL-3.0), https://github.com/janeczku/calibre-web
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  calibre-web:
+    image: linuxserver/calibre-web:0.6.27
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8083"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config
+      - ${BOOKS_DIR}:/books
+    mem_limit: 384m

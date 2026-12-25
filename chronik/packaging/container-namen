@@ -1,0 +1,51 @@
+#!/bin/sh
+# Root helper of ananas-chronik (every minute, see ananas-chronik-container.timer). Writes to
+# /run/ananas-chronik-namen/ (the service ananas-chronik only reads there):
+#   container.tsv  "<container id> TAB <name> TAB <compose project>"  (docker ps, at most every 5 minutes)
+#   vm-memstat.txt "@<vm name>" followed by the lines of `virsh dommemstat <vm>` (KiB) for every running libvirt
+#                  VM; only when virsh exists (the collector VMs turns it into vm.<name>.mem_assigned|mem_rss|mem_used)
+#   net.tsv        "<container id> TAB <rx bytes> TAB <tx bytes>"      (/proc/<pid>/net/dev of the
+#                  container's network namespace without lo; not for containers on the host network)
+# The service cannot read /proc of other users (ProtectProc=invisible), hence the helper.
+set -eu
+VIRSH=${CHRONIK_VIRSH:-virsh}
+D=${CHRONIK_NAMEN_DIR:-/run/ananas-chronik-namen}
+PROC=${CHRONIK_PROC:-/proc}
+CG=${CHRONIK_CGROUP:-/sys/fs/cgroup/system.slice}
+now=$(date +%s)
+t=$D/container.tsv
+if [ ! -f "$t" ] || [ $((now - $(stat -c %Y "$t"))) -ge 290 ]; then
+	docker ps --no-trunc --format '{{.ID}}	{{.Names}}	{{.Label "com.docker.compose.project"}}' > "$t.new"
+	chmod 0644 "$t.new"
+	mv -f "$t.new" "$t"
+fi
+host_ns=$(readlink "$PROC/1/ns/net" 2>/dev/null || echo host)
+for f in "$CG"/docker-*.scope/cgroup.procs; do
+	[ -r "$f" ] || continue
+	dir=${f%/cgroup.procs}; id=${dir##*/docker-}; id=${id%.scope}
+	pid=$(head -n 1 "$f")
+	[ -n "$pid" ] || continue
+	[ "$(readlink "$PROC/$pid/ns/net" 2>/dev/null || echo host)" != "$host_ns" ] || continue
+	awk -v id="$id" 'NR > 2 { sub(/:/, " "); if ($1 != "lo") { rx += $2; tx += $10 } } END { printf "%s\t%.0f\t%.0f\n", id, rx, tx }' "$PROC/$pid/net/dev" 2>/dev/null || true
+done > "$D/net.tsv.new"
+chmod 0644 "$D/net.tsv.new"
+mv -f "$D/net.tsv.new" "$D/net.tsv"
+
+# VMs (libvirt): read-only connection, never changes a VM. Without virsh or libvirt no file is written.
+# The statistics fields available/usable only appear when the guest reports them (virtio balloon with a
+# stats period); the collector then writes no mem_used series.
+if command -v "$VIRSH" >/dev/null 2>&1; then
+	if names=$(timeout 10 "$VIRSH" -r -q -c qemu:///system list --name 2>/dev/null); then
+		{
+			printf '%s\n' "$names" | while IFS= read -r n; do
+				[ -n "$n" ] || continue
+				printf '@%s\n' "$n"
+				# guest memory statistics need a balloon polling period (live only, idempotent, no guest effect)
+				timeout 10 "$VIRSH" -q -c qemu:///system dommemstat "$n" --period 30 --live >/dev/null 2>&1 || true
+				timeout 10 "$VIRSH" -r -q -c qemu:///system dommemstat "$n" 2>/dev/null || true
+			done
+		} > "$D/vm-memstat.txt.new"
+		chmod 0644 "$D/vm-memstat.txt.new"
+		mv -f "$D/vm-memstat.txt.new" "$D/vm-memstat.txt"
+	fi
+fi

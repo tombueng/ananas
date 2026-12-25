@@ -1,0 +1,29 @@
+id = "cyberchef"
+name = "CyberChef"
+description = "Werkzeugkasten zum Kodieren, Umwandeln und Analysieren, läuft ganz im Browser."
+description_en = "Encode, convert and analyse data entirely in the browser."
+long_description = """CyberChef ist ein Werkzeugkasten zum Kodieren, Umwandeln und Analysieren von Daten, der komplett im Browser läuft. Er ist für Technikinteressierte, Administratoren und Entwickler gedacht, die schnell etwas entschlüsseln oder umformen wollen.
+
+Funktionen: Hunderte Bausteine, die sich zu Abläufen verketten lassen, zum Beispiel Base64, Hex, URL-Kodierung, Hashes, Verschlüsselung, Kompression, Zeitstempel, reguläre Ausdrücke und JSON-Umwandlung. Ein Ablauf lässt sich als Link speichern. Alle Daten bleiben im Browser und werden nicht an einen Fremddienst geschickt.
+
+Hinweise: Sehr klein, etwa 64 MB RAM, und ohne Datenbank. Es gibt keine Benutzerverwaltung und keine Anmeldung mit dem Portal-Konto. Handy-Apps gibt es nicht."""
+long_description_en = """CyberChef is a toolbox for encoding, converting and analysing data that runs entirely in the browser. It is meant for tech enthusiasts, administrators and developers who need to decode or reshape something quickly.
+
+Features: hundreds of building blocks that can be chained into recipes, such as Base64, hex, URL encoding, hashes, encryption, compression, timestamps, regular expressions and JSON conversion. A recipe can be saved as a link. All data stays in the browser and is not sent to a third-party service.
+
+Notes: very small, about 64 MB of RAM, and no database. There are no user accounts and no sign-in with the portal account. There are no phone apps."""
+category = "Werkzeuge"
+image = "ghcr.io/gchq/cyberchef:11.6.0"
+license = "Apache-2.0"
+homepage = "https://github.com/gchq/CyberChef"
+web_port = 8093
+web_scheme = "http"
+memory_mb = 64
+arch = ["amd64", "arm64"]
+tenant_ok = true
+ports = ["8093/tcp"]
+
+[customization]
+sso = "no"
+no_sso = "Keine Anmeldung nötig: reine Browser-Anwendung ohne Konten. Nur im LAN betreiben."
+no_sso_en = "No sign-in needed: browser-only tool without accounts. Run in the LAN only."

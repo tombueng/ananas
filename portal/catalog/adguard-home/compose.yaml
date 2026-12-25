@@ -1,0 +1,19 @@
+# AdGuard Home – DNS-Filter (GPL-3.0), https://adguard.com/adguard-home/overview.html
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# DNS lauscht nur auf der LAN-Adresse (DNS_BIND), damit lokale Resolver auf
+# 127.0.0.53 oder libvirt-dnsmasq nicht im Weg sind.
+services:
+  adguard-home:
+    image: adguard/adguardhome:v0.107.80
+    restart: unless-stopped
+    ports:
+      - "${DNS_BIND}:53:53/tcp"
+      - "${DNS_BIND}:53:53/udp"
+      - "${WEB_BIND}${WEB_PORT}:3000/tcp"
+      - "8083:80/tcp"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./work:/opt/adguardhome/work
+      - ./conf:/opt/adguardhome/conf
+    mem_limit: 256m

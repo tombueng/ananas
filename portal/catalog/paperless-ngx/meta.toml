@@ -1,0 +1,71 @@
+id = "paperless-ngx"
+name = "Paperless-ngx"
+description = "Dokumente einscannen, durchsuchbar machen (OCR) und archivieren."
+description_en = "Scan, OCR and archive your documents."
+long_description = """Paperless-ngx macht aus eingescannten Dokumenten ein durchsuchbares Archiv. Briefe, Rechnungen und Verträge werden per Texterkennung (OCR) lesbar gemacht, verschlagwortet und abgelegt. Es ist für alle, die den Papierkram digital und auffindbar haben wollen.
+
+Funktionen: Einlesen aus einem Eingangsordner, per Web-Upload oder E-Mail, OCR, automatische Zuordnung von Korrespondent, Dokumenttyp und Schlagwörtern nach lernenden Regeln, Volltextsuche, Speicherpfade, mehrere Benutzer mit Rechten und eine API.
+
+Hinweise: Das Limit liegt bei 1,5 GB RAM; die Texterkennung belastet den Prozessor. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine offizielle Handy-App gibt es nicht, Drittanbieter-Apps und die Oberfläche im Browser genügen meist."""
+long_description_en = """Paperless-ngx turns scanned documents into a searchable archive. Letters, invoices and contracts are made readable by text recognition (OCR), tagged and filed. It is for anyone who wants their paperwork digital and easy to find.
+
+Features: ingestion from an input folder, by web upload or by email, OCR, automatic assignment of correspondent, document type and tags using learning rules, full-text search, storage paths, multiple users with permissions, and an API.
+
+Notes: the limit is 1.5 GB of RAM; text recognition loads the processor. Sign-in with the portal account (SSO) is set up. There is no official phone app; third-party apps and the browser interface usually suffice."""
+category = "Haushalt"
+image = "ghcr.io/paperless-ngx/paperless-ngx:3.5.1"
+license = "GPL-3.0-only"
+homepage = "https://docs.paperless-ngx.com"
+web_port = 8000
+web_scheme = "http"
+memory_mb = 1536
+arch = ["amd64", "arm64"]
+ports = ["8000/tcp"]
+folders = ["data", "media", "consume", "export"]
+owner = "1000:1000"
+notice = "Anmeldung: admin mit dem Startpasswort. Dokumente zum Einlesen kommen in den Unterordner consume. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Log in as admin with the initial password. Put documents into the consume folder. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "SECRET_KEY"
+generate = "secret"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:8000"
+description = "Adresse, unter der Paperless aufgerufen wird"
+
+[[env]]
+name = "OCR_LANGUAGE"
+default = "deu+eng"
+description = "Sprachen der Texterkennung"
+
+[customization]
+adapter = "paperless"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto; Portal-Administratoren werden Superuser. Das lokale Konto admin (Startpasswort) bleibt als Notzugang."
+notice_sso_en = "Sign in with your portal account; portal administrators become superusers. The local admin account (start password) stays as emergency access."
+
+[backup]
+dump_command = "sqlite3 data/db.sqlite3 \".backup '{out}'\""
+dump_needs = "data/db.sqlite3"
+dump_file = "paperless-ngx.sqlite3"
+exclude = ["data/index/", "media/documents/thumbnails/"]

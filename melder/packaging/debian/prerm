@@ -1,0 +1,6 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ] && [ "$1" = "remove" ]; then
+    systemctl disable --now nasmelder.service nasmelder-startmarke.service ananas-restore-test.timer >/dev/null || true
+fi
+exit 0

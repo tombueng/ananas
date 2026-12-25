@@ -1,0 +1,16 @@
+# SmokePing – Latenz-Messung (GPL-2.0-or-later), https://oss.oetiker.ch/smokeping/
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  smokeping:
+    image: linuxserver/smokeping:2.9.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:80"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config
+      - ./data:/data
+    mem_limit: 384m

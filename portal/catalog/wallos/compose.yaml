@@ -1,0 +1,14 @@
+# Wallos – Abonnements (GPL-3.0), https://wallosapp.com
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  wallos:
+    image: bellamy/wallos:5.13.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:80"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./db:/var/www/html/db
+      - ./logos:/var/www/html/images/uploads/logos
+    mem_limit: 192m

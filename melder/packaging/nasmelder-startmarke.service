@@ -1,0 +1,13 @@
+[Unit]
+Description=Merkt sich unsauberes Herunterfahren (Strom weg, Absturz) für nasmelder
+After=local-fs.target systemd-journald.service
+RequiresMountsFor=/var/lib/nasmelder
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/nasmelder/startmarke start
+ExecStop=/usr/lib/nasmelder/startmarke stop
+
+[Install]
+WantedBy=multi-user.target

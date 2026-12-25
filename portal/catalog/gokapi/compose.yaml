@@ -1,0 +1,17 @@
+# Gokapi – Dateien per Link teilen (AGPL-3.0), https://github.com/Forceu/Gokapi
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  gokapi:
+    image: f0rc3/gokapi:v2.2.4
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:53842"
+    environment:
+      TZ: ${TZ}
+      GOKAPI_PORT: "53842"
+      GOKAPI_DATA_DIR: /app/data
+      GOKAPI_CONFIG_DIR: /app/config
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    mem_limit: 192m

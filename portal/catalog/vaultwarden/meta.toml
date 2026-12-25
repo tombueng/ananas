@@ -1,0 +1,45 @@
+id = "vaultwarden"
+name = "Vaultwarden"
+description = "Passwortverwaltung, kompatibel mit den Bitwarden-Apps und -Browsererweiterungen."
+description_en = "Password manager compatible with the Bitwarden apps and browser extensions."
+long_description = """Vaultwarden ist ein Passwort-Server, der mit den Bitwarden-Apps und -Browsererweiterungen zusammenarbeitet. Er ist für Familien gedacht, die Passwörter sicher und auf allen Geräten verfügbar halten wollen, ohne einen Anbieter zu nutzen.
+
+Funktionen: verschlüsselter Tresor mit Zugangsdaten, Notizen, Karten und Identitäten, Passwortgenerator, automatisches Ausfüllen in Browser und Handy, Organisationen und gemeinsame Sammlungen für die Familie, Zwei-Faktor-Anmeldung und Anhänge. Er ersetzt LastPass, 1Password oder Bitwarden als Dienst.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM. Nach dem Anlegen der eigenen Konten die Registrierung abschalten. Für die Apps ist eine HTTPS-Adresse nötig. Der Tresor ist nur so sicher wie das Hauptpasswort; ohne Sicherung ist ein Verlust nicht umkehrbar. Anmeldung mit dem Portal-Konto ist möglich, muss aber manuell eingerichtet werden."""
+long_description_en = """Vaultwarden is a password server that works with the Bitwarden apps and browser extensions. It is meant for families who want passwords kept safe and available on all devices without using a provider.
+
+Features: encrypted vault with logins, notes, cards and identities, password generator, autofill in browser and phone, organisations and shared collections for the family, two-factor sign-in and attachments. It replaces LastPass, 1Password or Bitwarden as a service.
+
+Notes: very frugal, about 128 MB of RAM. After creating your own accounts, switch off registration. The apps need an HTTPS address. The vault is only as safe as the master password; without a backup, a loss cannot be undone. Sign-in with the portal account is possible but must be set up manually."""
+category = "Sicherheit"
+image = "vaultwarden/server:1.37.5"
+license = "AGPL-3.0-only"
+homepage = "https://github.com/dani-garcia/vaultwarden"
+web_port = 8085
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8085/tcp"]
+folders = ["data"]
+notice = "Vaultwarden braucht HTTPS: Die Browser-Oberfläche und die Apps funktionieren nur über eine https-Adresse (z. B. nginx mit Zertifikat vor Port 8085). Die Registrierung ist offen; nach dem Anlegen der eigenen Konten SIGNUPS_ALLOWED=false in .env setzen und die App neu starten. Die https-Adresse kann in compose.yaml als DOMAIN eingetragen werden."
+notice_en = "Vaultwarden needs HTTPS: the web vault and apps only work via an https address (e.g. nginx with a certificate in front of port 8085). Sign-ups are open; after creating your accounts set SIGNUPS_ALLOWED=false in .env and restart the app. The https address can be added as DOMAIN in compose.yaml."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "SIGNUPS_ALLOWED"
+default = "true"
+description = "Nach dem Anlegen der eigenen Konten auf false setzen"
+
+[customization]
+sso = "manual"
+no_sso = "Vaultwarden kann OpenID (SSO_*), braucht dafür aber eine https-Adresse (DOMAIN); die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "Vaultwarden can do OpenID (SSO_*) but needs an https address (DOMAIN); automatic set-up follows with the app gateway. Local sign-in applies."
+
+[backup]
+dump_command = "sqlite3 data/db.sqlite3 \".backup '{out}'\""
+dump_needs = "data/db.sqlite3"
+dump_file = "vaultwarden.sqlite3"

@@ -1,0 +1,25 @@
+# Lyrion Music Server – Musikserver (GPL-2.0), https://lyrion.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  lyrion:
+    image: lmscommunity/lyrionmusicserver:9.2.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:9000"
+      - "3483:3483/tcp"
+      - "3483:3483/udp"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+      HTTP_PORT: "9000"
+    volumes:
+      - ./config:/config
+      - ./playlist:/playlist
+      - type: bind
+        source: ${MUSIC_DIR}
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 640m

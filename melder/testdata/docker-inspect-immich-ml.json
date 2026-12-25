@@ -1,0 +1,22 @@
+{
+  "State": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 1,
+    "Error": "",
+    "StartedAt": "2026-11-28T07:51:12.412907Z",
+    "FinishedAt": "2026-11-28T07:52:40.009113Z"
+  },
+  "HostConfig": {
+    "RestartPolicy": {
+      "Name": "on-failure",
+      "MaximumRetryCount": 5
+    }
+  },
+  "RestartCount": 5
+}

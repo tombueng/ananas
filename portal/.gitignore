@@ -1,0 +1,8 @@
+/build/
+/dist/
+/run/
+/mock-data/
+/web/node_modules/
+/web/dist/*
+!/web/dist/.placeholder
+/design/tools/.chrome-profil-*

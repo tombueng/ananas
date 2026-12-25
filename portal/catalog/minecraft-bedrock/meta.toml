@@ -1,0 +1,90 @@
+id = "minecraft-bedrock"
+name = "Minecraft Bedrock Server"
+description = "Eigener Minecraft-Server (Bedrock Edition) für Handy, Konsole und Windows."
+description_en = "Your own Minecraft server (Bedrock Edition) for phones, consoles and Windows."
+long_description = """Ein eigener Minecraft-Server der Bedrock Edition. Mit der Bedrock Edition spielen Handy, Tablet, Windows-10/11-Version und Konsolen gemeinsam; die Java Edition kann sich damit nicht verbinden (dafür gibt es den Java-Server). Das Image kommt von itzg und lädt die offizielle Server-Software beim Start.
+
+Funktionen: Spielerzugang über Port 19132 (TCP für den Verbindungsaufbau über HTTP, UDP für das Spiel; Übertragung über NetherNet/WebRTC), UDP 7551 für die Erkennung im Heimnetz, Spielmodus, Schwierigkeit und Name einstellbar, die Welt im Ordner `data`.
+
+Hinweise: Der Server hat keine Weboberfläche, deshalb gibt es hier keinen Weblink und kein Gateway. Konsolen verbinden sich nur mit Servern aus der Serverliste ihres Anbieters; sie brauchen dafür meist einen Umweg (Brückenapp), das ist keine Besonderheit dieser NAS. Für Mitspieler außerhalb des Heimnetzes ist eine Portfreigabe für TCP und UDP 19132 in der Fritzbox nötig. Mit der Installation bestätigst du die Minecraft-EULA. Wer die Adresse kennt, kann beitreten; mit ALLOW_LIST_USERS (Spielernamen, durch Komma getrennt) wird eine Zulassungsliste eingeschaltet. Der Server braucht etwa 1 GB Arbeitsspeicher. Auf ARM-Geräten (arm64) läuft er nur über eine Emulation und ist deutlich langsamer. Die Sicherung kopiert die Welt aus einem Snapshot; ein Spielstand mitten im Speichern kann dabei ungünstig erwischt werden, die Welt lässt sich aber in aller Regel wieder öffnen."""
+long_description_en = """Your own Minecraft server, Bedrock Edition. With Bedrock, phones, tablets, the Windows 10/11 edition and consoles play together; the Java Edition cannot connect to it (there is the Java server for that). The image comes from itzg and downloads the official server software at start.
+
+Features: players connect on port 19132 (TCP for the connection setup over HTTP, UDP for the game; transport over NetherNet/WebRTC), UDP 7551 for discovery in the home network, game mode, difficulty and name are adjustable, the world in the folder `data`.
+
+Notes: the server has no web interface, so there is no web link and no gateway here. Consoles only connect to servers from their platform's server list; they usually need a detour (a bridge app), which is not specific to this NAS. Players outside your home network need a port forward for TCP and UDP 19132 in the Fritzbox. By installing you accept the Minecraft EULA. By default anyone who knows the address can join; ALLOW_LIST_USERS (player names, comma separated) turns on an allow list. The server needs about 1 GB of RAM. On ARM devices (arm64) it only runs through emulation and is much slower. The backup copies the world from a snapshot; a save in the middle of writing can be caught at a bad moment, but the world can normally still be opened."""
+category = "Spiele"
+image = "itzg/minecraft-bedrock-server:2026.12.0"
+license = "Apache-2.0"
+homepage = "https://github.com/itzg/docker-minecraft-bedrock-server"
+memory_mb = 1024
+arch = ["amd64", "arm64"]
+ports = ["19132/tcp", "19132/udp", "7551/udp"]
+folders = ["data"]
+notice = "Mit der Installation bestätigst du die Minecraft-EULA (https://aka.ms/MinecraftEULA). Der Server hat keine Weboberfläche: Spieler der Bedrock Edition verbinden sich mit <NAS>:19132. Für Mitspieler außerhalb des Heimnetzes ist eine Portfreigabe für TCP und UDP 19132 in der Fritzbox nötig."
+notice_en = "By installing you accept the Minecraft EULA (https://aka.ms/MinecraftEULA). The server has no web interface: Bedrock Edition players connect to <NAS>:19132. Players outside the home network need a port forward for TCP and UDP 19132 in the Fritzbox."
+needs_ack = true
+
+[service]
+kind = "game"
+
+[[service.ports]]
+proto = "tcp"
+port = 19132
+hint = "Spieler der Bedrock Edition verbinden sich mit <NAS>:19132 (Anmeldung), zusammen mit UDP 19132 freigeben"
+hint_en = "Bedrock Edition players connect to <NAS>:19132 (sign-in), forward together with UDP 19132"
+
+[[service.ports]]
+proto = "udp"
+port = 19132
+hint = "Spielverkehr der Bedrock Edition"
+hint_en = "Bedrock Edition game traffic"
+
+[[service.ports]]
+proto = "udp"
+port = 7551
+hint = "Erkennung des Servers im Heimnetz (Liste „LAN“); nicht ins Internet freigeben"
+hint_en = "Discovery of the server in the home network (\"LAN\" list); do not forward to the internet"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "SERVER_NAME"
+default = "NAS Minecraft"
+description = "Name in der Serverliste"
+
+[[env]]
+name = "GAMEMODE"
+default = "survival"
+description = "survival, creative oder adventure"
+
+[[env]]
+name = "DIFFICULTY"
+default = "normal"
+description = "peaceful, easy, normal oder hard"
+
+[[env]]
+name = "SERVER_UDP_PORTS"
+default = "19132"
+description = "UDP-Port des Spielverkehrs. Wenn sich Spieler im Heimnetz nicht verbinden können: <Adresse der NAS>:19132:19132 eintragen (z. B. 192.168.1.52:19132:19132)"
+
+[[env]]
+name = "ALLOW_LIST"
+default = "false"
+description = "true: nur Spieler aus der Zulassungsliste dürfen beitreten; false: jeder, der die Adresse kennt"
+
+[[env]]
+name = "ALLOW_LIST_USERS"
+default = ""
+description = "Spielernamen der Zulassungsliste, durch Komma getrennt (nicht leer schaltet die Liste ein)"
+
+[customization]
+sso = "no"
+no_sso = "Ein Spiele-Server hat keine Weboberfläche und keine Anmeldung über das Portal; Zugang regeln das Spiel und das Serverkennwort."
+no_sso_en = "A game server has no web interface and no portal sign-in; the game and the server password control access."
+
+[backup]
+# the server program (about 250 MB) is downloaded again at start; checked: with data/bedrock_server-* removed the server fetches it and starts with the same world
+exclude = ["data/bedrock_server-*"]
+quiesce = "snapshot"

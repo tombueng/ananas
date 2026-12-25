@@ -1,0 +1,52 @@
+[Unit]
+Description=nasportal web interface
+Documentation=file:///usr/share/doc/nasportal/README.md
+After=network-online.target nasportal-helper.service ananas-chronik.service
+Wants=network-online.target nasportal-helper.service
+
+[Service]
+Type=simple
+User=nasportal
+Group=nasportal
+ExecStart=/usr/bin/nasportal --config /etc/nasportal/config.toml
+Restart=on-failure
+RestartSec=3
+StateDirectory=nasportal
+StateDirectoryMode=0750
+# Ports 5000/5001 need no privileges. For 80/443 add:
+# AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+# Hardening: the web process needs no privileges at all.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+# History database: the web process connects to /run/ananas-chronik/api.sock
+# itself. Access comes from the membership of the user nasportal in the group
+# ananas-chronik (added at installation; systemd loads the user's groups).
+# No SupplementaryGroups= here: the service must start without that group.
+# AF_UNIX below covers the socket; connecting needs no ReadWritePaths=.
+ProtectSystem=strict
+# status files for nasmelder (tmpfiles.d/nasportal.conf makes the directory group-writable)
+ReadWritePaths=-/run/ananas
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0027
+MemoryMax=96M
+
+[Install]
+WantedBy=multi-user.target

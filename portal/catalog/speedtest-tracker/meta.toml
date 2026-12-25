@@ -1,0 +1,70 @@
+id = "speedtest-tracker"
+name = "Speedtest Tracker"
+description = "Misst regelmäßig die Geschwindigkeit des Internetanschlusses und zeigt den Verlauf in Diagrammen."
+description_en = "Measures the internet connection speed regularly and shows the history in charts."
+long_description = """Speedtest Tracker misst regelmäßig die Geschwindigkeit des Internetanschlusses und zeigt den Verlauf in Diagrammen. Es ist für alle gedacht, die belegen wollen, ob der Anschluss die vertraglich zugesagte Leistung bringt, etwa für eine Reklamation beim Anbieter.
+
+Funktionen: Messungen nach Zeitplan, Download, Upload und Antwortzeit im Verlauf, Auswahl des Testservers, Benachrichtigung bei Unterschreiten von Grenzwerten, Export der Daten und mehrere Benutzer.
+
+Hinweise: Etwa 384 MB RAM. Jede Messung belastet kurz die Leitung und verbraucht Datenvolumen, bei großen Anschlüssen also spürbar. Gemessen wird der Weg vom NAS aus, nicht von einzelnen Geräten. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """Speedtest Tracker regularly measures the speed of the internet connection and shows the history in charts. It is meant for anyone who wants evidence of whether the line delivers the contracted performance, for example for a complaint to the provider.
+
+Features: scheduled measurements, download, upload and latency over time, choice of test server, notification when thresholds are missed, data export and multiple users.
+
+Notes: about 384 MB of RAM. Each measurement briefly loads the line and uses data volume, which adds up noticeably on fast connections. It measures the path from the NAS, not from individual devices. There is no sign-in with the portal account."""
+category = "Netzwerk"
+image = "lscr.io/linuxserver/speedtest-tracker:1.15.3"
+license = "MIT"
+homepage = "https://docs.speedtest-tracker.dev"
+web_port = 8102
+web_scheme = "http"
+memory_mb = 384
+arch = ["amd64", "arm64"]
+ports = ["8102/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Anmeldung: admin@example.invalid mit dem Startpasswort (E-Mail und Passwort stehen in der .env, ADMIN_EMAIL und ADMIN_PASSWORD; sie gelten nur bei der ersten Einrichtung). Messung alle 6 Stunden; jede Messung belegt die Leitung kurz voll (bei 180/41 Mbit/s einige Sekunden). Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "Sign in as admin@example.invalid with the initial password (e-mail and password are in the .env as ADMIN_EMAIL and ADMIN_PASSWORD; they only apply at first set-up). A test runs every 6 hours; each test briefly saturates the line. Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "APP_KEY"
+generate = "hex32"
+description = "Schlüssel der Anwendung (32 Zeichen, nicht ändern)"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:8102"
+description = "Adresse, unter der die Seite aufgerufen wird"
+
+[[env]]
+name = "ADMIN_EMAIL"
+default = "admin@example.invalid"
+description = "Anmelde-E-Mail des Administrators (nur bei der ersten Einrichtung)"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+description = "Startpasswort des Administrators (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "SCHEDULE"
+default = "0 */6 * * *"
+description = "Zeitplan der Messungen (Cron-Ausdruck)"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (eigene Benutzer, Anmeldung per E-Mail und Passwort). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (own users, sign-in by e-mail and password). Run in the LAN only."

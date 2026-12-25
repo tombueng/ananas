@@ -1,0 +1,76 @@
+id = "minecraft-java"
+name = "Minecraft Java Server"
+description = "Eigener Minecraft-Server (Java Edition) für Familie und Freunde."
+description_en = "Your own Minecraft server (Java Edition) for family and friends."
+long_description = """Ein eigener Minecraft-Server der Java Edition für Familie und Freunde. Die Welt liegt auf der NAS, du bestimmst, wer mitspielen darf, und es gibt kein monatliches Entgelt für einen Anbieter. Das Image kommt von itzg und kann den normalen Server, Paper, Fabric, Forge und weitere Varianten starten.
+
+Funktionen: Spielerzugang über Port 25565 (TCP), wählbare Version und Server-Art (Vorgabe: Vanilla, neueste Version), Fernsteuerung über RCON (nur im Container erreichbar, nicht im Netz), die Welt im Ordner `data`. Die Sicherung ruft vor dem Kopieren `save-all flush` auf, damit die Welt vollständig auf der Platte steht.
+
+Hinweise: Der Server hat keine Weboberfläche, deshalb gibt es hier keinen Weblink und kein Gateway. Für Mitspieler von außerhalb des Heimnetzes ist eine Portfreigabe für TCP 25565 in der Fritzbox nötig. Mit der Installation bestätigst du die Minecraft-EULA. Vorgabe sind 2 GB Java-Speicher (Einstellung MEMORY) und 3 GB Grenze für den Container (MEMORY_LIMIT); größere Welten und viele Spieler brauchen mehr. Beide Werte gemeinsam erhöhen: MEMORY_LIMIT etwa 1 GB über MEMORY. Ohne Anmeldung mit dem Portal-Konto; Mitspieler melden sich mit ihrem Minecraft-Konto an (Online-Modus)."""
+long_description_en = """Your own Minecraft server, Java Edition, for family and friends. The world lives on the NAS, you decide who may join, and no provider charges a monthly fee. The image comes from itzg and can run the plain server, Paper, Fabric, Forge and other flavours.
+
+Features: players connect on port 25565 (TCP), selectable version and server type (default: vanilla, latest version), remote control through RCON (reachable only inside the container, not on the network), the world in the folder `data`. Before copying, the backup runs `save-all flush` so the world is fully on disk.
+
+Notes: the server has no web interface, so there is no web link and no gateway here. Players outside your home network need a port forward for TCP 25565 in the Fritzbox. By installing you accept the Minecraft EULA. The default is 2 GB of Java memory (setting MEMORY) and a 3 GB limit for the container (MEMORY_LIMIT); bigger worlds and many players need more. Raise both together: MEMORY_LIMIT about 1 GB above MEMORY. No sign-in with the portal account; players sign in with their Minecraft account (online mode)."""
+category = "Spiele"
+image = "itzg/minecraft-server:2026.11.1-java25"
+license = "Apache-2.0"
+homepage = "https://github.com/itzg/docker-minecraft-server"
+memory_mb = 3072
+arch = ["amd64", "arm64"]
+ports = ["25565/tcp"]
+folders = ["data"]
+notice = "Mit der Installation bestätigst du die Minecraft-EULA (https://aka.ms/MinecraftEULA). Der Server hat keine Weboberfläche: Spieler verbinden sich mit <NAS>:25565. Für Mitspieler außerhalb des Heimnetzes ist eine Portfreigabe für TCP 25565 in der Fritzbox nötig. Der Server nimmt 3 GB Arbeitsspeicher (MEMORY / MEMORY_LIMIT in .env)."
+notice_en = "By installing you accept the Minecraft EULA (https://aka.ms/MinecraftEULA). The server has no web interface: players connect to <NAS>:25565. Players outside the home network need a port forward for TCP 25565 in the Fritzbox. The server takes 3 GB of RAM (MEMORY / MEMORY_LIMIT in .env)."
+needs_ack = true
+
+[service]
+kind = "game"
+
+[[service.ports]]
+proto = "tcp"
+port = 25565
+hint = "Spieler verbinden sich mit <NAS>:25565 (Java Edition)"
+hint_en = "Players connect to <NAS>:25565 (Java Edition)"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "MC_TYPE"
+default = "VANILLA"
+description = "Server-Art: VANILLA, PAPER, FABRIC, FORGE, …"
+
+[[env]]
+name = "MC_VERSION"
+default = "LATEST"
+description = "Minecraft-Version, z. B. 1.21.4, oder LATEST"
+
+[[env]]
+name = "MEMORY"
+default = "2G"
+description = "Java-Speicher des Servers (zusammen mit MEMORY_LIMIT erhöhen)"
+
+[[env]]
+name = "MEMORY_LIMIT"
+default = "3g"
+description = "Speichergrenze des Containers, etwa 1 GB über MEMORY"
+
+[[env]]
+name = "RCON_PASSWORD"
+generate = "password"
+description = "Passwort der Fernsteuerung (RCON, nur im Container erreichbar)"
+
+[customization]
+sso = "no"
+no_sso = "Ein Spiele-Server hat keine Weboberfläche und keine Anmeldung über das Portal; Zugang regeln das Spiel und das Serverkennwort."
+no_sso_en = "A game server has no web interface and no portal sign-in; the game and the server password control access."
+
+[backup]
+# RCON: write the world to disk before the copy. The recipe has no "after" step, so save-off/save-on is not used.
+dump_service = "minecraft"
+dump_command = "rcon-cli save-all flush"
+dump_file = "save-all.txt"
+exclude = ["data/logs/", "data/libraries/", "data/versions/", "data/.cache/"]
+quiesce = "snapshot"

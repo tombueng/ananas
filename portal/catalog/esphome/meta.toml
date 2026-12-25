@@ -1,0 +1,41 @@
+id = "esphome"
+name = "ESPHome"
+description = "Firmware für ESP32/ESP8266-Geräte per Weboberfläche erstellen und aktualisieren."
+description_en = "Build and update firmware for ESP32/ESP8266 devices from a web interface."
+long_description = """ESPHome erzeugt aus einfachen YAML-Dateien die Firmware für ESP32- und ESP8266-Geräte, zum Beispiel für Sensoren, Schalter, LED-Streifen oder Rollladensteuerungen. Es richtet sich an alle, die selbst gebaute Smart-Home-Geräte mit Home Assistant verbinden wollen.
+
+Funktionen: Dashboard mit allen Geräten, Editor mit Prüfung, Übersetzen der Firmware auf der NAS, Aktualisierung per WLAN (OTA), Protokollanzeige der Geräte, Einbindung in Home Assistant. Das erste Aufspielen per USB geschieht über den Browser des Rechners, an dem das Gerät steckt.
+
+Hinweise: Das Übersetzen braucht Speicher und Rechenzeit (Limit 1 GB RAM), die erste Übersetzung lädt Werkzeuge nach. Läuft nur auf x86-64 und 64-Bit-ARM, nicht auf der DS213j. Eine Anmeldung mit dem Portal-Konto gibt es nicht; die Oberfläche ist durch ein Passwort geschützt."""
+long_description_en = """ESPHome turns simple YAML files into firmware for ESP32 and ESP8266 devices, for example sensors, switches, LED strips or shutter controllers. It is meant for anyone who wants to connect self-built smart-home devices to Home Assistant.
+
+Features: a dashboard with all devices, an editor with validation, compiling firmware on the NAS, wireless updates (OTA), device log viewing, integration with Home Assistant. The first flash over USB is done through the browser of the computer the device is plugged into.
+
+Notes: compiling needs memory and CPU time (limit 1 GB of RAM), and the first build downloads tools. Runs only on x86-64 and 64-bit ARM, not on the DS213j. There is no sign-in with the portal account; the interface is protected by a password."""
+category = "Werkzeuge"
+image = "esphome/esphome:2026.11.1"
+license = "GPL-3.0-only"
+homepage = "https://esphome.io"
+web_port = 6052
+web_scheme = "http"
+memory_mb = 1024
+arch = ["amd64", "arm64"]
+ports = ["6052/tcp"]
+folders = ["config"]
+notice = "Anmeldung mit Benutzer admin und dem Startpasswort (wird nur einmal angezeigt). Geräte werden per Ping erreicht (mDNS-Erkennung geht im Docker-Netz nicht). Das Aufspielen per USB geht nur über einen Browser mit Web-Serial auf https oder localhost; sonst die Firmware herunterladen und mit dem ESPHome-Web-Flasher aufspielen. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Sign in with user admin and the initial password (shown once). Devices are reached by ping (mDNS discovery does not work in the Docker network). Flashing over USB works only from a browser with Web Serial on https or localhost; otherwise download the firmware and flash it with the ESPHome web flasher. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "ESPHOME_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (nur Benutzer und Passwort der Oberfläche). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (user and password of the interface only). Run in the LAN only."

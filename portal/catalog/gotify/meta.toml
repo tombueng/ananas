@@ -1,0 +1,47 @@
+id = "gotify"
+name = "Gotify"
+description = "Eigener Server für Push-Nachrichten mit Android-App."
+description_en = "Self-hosted push message server with Android app."
+long_description = """Gotify ist ein eigener Server für Push-Nachrichten. Andere Dienste und Skripte im Heimnetz schicken ihre Meldungen per HTTP an Gotify, und die Android-App zeigt sie auf dem Handy an. Er ist für alle, die Warnungen von NAS, Sicherungen oder Hausautomation ohne Fremdanbieter bekommen wollen.
+
+Funktionen: Anwendungen mit eigenem Token, Prioritäten, Verlauf in der Weboberfläche, mehrere Benutzer und Clients, Anzeige in Echtzeit über eine dauerhafte Verbindung. Es ersetzt Dienste wie Pushover.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM. Die offizielle App gibt es für Android; für iOS fehlt sie. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Wer iOS-Geräte nutzt, ist mit ntfy besser bedient."""
+long_description_en = """Gotify is a self-hosted server for push messages. Other services and scripts in the home network send their messages to Gotify over HTTP, and the Android app shows them on your phone. It is for anyone who wants alerts from the NAS, backups or home automation without a third-party provider.
+
+Features: applications with their own token, priorities, history in the web interface, multiple users and clients, real-time delivery over a persistent connection. It replaces services such as Pushover.
+
+Notes: very frugal, about 128 MB of RAM. The official app exists for Android; there is none for iOS. Sign-in with the portal account (SSO) is set up. If you use iOS devices, ntfy is the better choice."""
+category = "Netzwerk"
+image = "gotify/server:3.1.1"
+license = "MIT"
+homepage = "https://gotify.net"
+web_port = 8088
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8088/tcp"]
+folders = ["data"]
+notice = "Anmeldung: admin mit dem Startpasswort."
+notice_en = "Log in as admin with the initial password."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+adapter = "gotify"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto; Portal-Administratoren werden Gotify-Administratoren. Das lokale Konto admin (Startpasswort) bleibt als Notzugang. Gotify startet nur, wenn das Portal erreichbar ist."
+notice_sso_en = "Sign in with your portal account; portal administrators become Gotify admins. The local admin account (start password) stays as emergency access. Gotify only starts while the portal is reachable."
+
+[backup]
+dump_command = "sqlite3 data/gotify.db \".backup '{out}'\""
+dump_needs = "data/gotify.db"
+dump_file = "gotify.sqlite3"

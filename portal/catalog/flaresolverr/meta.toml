@@ -1,0 +1,35 @@
+id = "flaresolverr"
+name = "FlareSolverr"
+description = "Hilfsdienst für Prowlarr und Co.: löst Browser-Prüfungen von Webseiten mit einem Chrome im Hintergrund."
+description_en = "Helper service for Prowlarr and co.: solves browser checks of web sites with a Chrome in the background."
+long_description = """FlareSolverr ist ein Hilfsdienst: Er öffnet Webseiten mit einem Chrome im Hintergrund, löst dabei Browser-Prüfungen (z. B. Cloudflare) und gibt das Ergebnis an Programme wie Prowlarr, Sonarr oder Radarr zurück. Es hat keine Oberfläche, sondern eine Schnittstelle für andere Programme.
+
+Funktionen: Anfrage per HTTP an Port 8191, Sitzungen, Cookies und Seiteninhalt als Antwort, Proxy-Unterstützung. In Prowlarr trägt man FlareSolverr unter Einstellungen → Indexer → Proxys ein (Adresse http://<NAS>:8191).
+
+Hinweise: Etwa 768 MB RAM, deutlich mehr bei vielen gleichzeitigen Anfragen. Ohne Anmeldung, nur im LAN betreiben und nicht ins Internet freigeben. Die Erfolgsrate hängt davon ab, wie die Webseiten ihren Schutz ändern."""
+long_description_en = """FlareSolverr is a helper service: it opens web pages with a Chrome in the background, solves browser checks (for example Cloudflare) and returns the result to programs such as Prowlarr, Sonarr or Radarr. It has no interface but an API for other programs.
+
+Features: HTTP request on port 8191, sessions, cookies and page content as the answer, proxy support. In Prowlarr add FlareSolverr under Settings, Indexers, Proxies (address http://<NAS>:8191).
+
+Notes: about 768 MB of RAM, much more with many simultaneous requests. No sign-in; run in the LAN only and do not expose it to the internet. The success rate depends on how the web sites change their protection."""
+category = "Netzwerk"
+image = "ghcr.io/flaresolverr/flaresolverr:v3.5.2"
+license = "MIT"
+homepage = "https://github.com/FlareSolverr/FlareSolverr"
+web_port = 8191
+web_scheme = "http"
+memory_mb = 768
+arch = ["amd64", "arm64"]
+ports = ["8191/tcp"]
+needs_ack = true
+notice = "Kein Bedienfeld: Adresse http://<NAS>:8191 in Prowlarr (Einstellungen → Indexer → Proxys) eintragen. Ohne Anmeldung, nur im LAN betreiben. Braucht viel Arbeitsspeicher; läuft nicht auf 32-Bit-ARM."
+notice_en = "No control panel: enter the address http://<NAS>:8191 in Prowlarr (Settings, Indexers, Proxies). No sign-in; run in the LAN only. Needs a lot of memory; does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "FlareSolverr ist nur eine Schnittstelle ohne Benutzer. Nur im LAN betreiben."
+no_sso_en = "FlareSolverr is only an API without users. Run in the LAN only."

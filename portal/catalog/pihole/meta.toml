@@ -1,0 +1,53 @@
+id = "pihole"
+name = "Pi-hole"
+description = "DNS-Server für das Heimnetz, der Werbung und Tracker für alle Geräte filtert."
+description_en = "DNS server for the home network that blocks ads and trackers for every device."
+long_description = """Pi-hole ist ein DNS-Server für das Heimnetz, der Werbung, Tracker und bekannte Schadseiten für alle Geräte filtert, ohne dass auf jedem Gerät etwas installiert werden muss. Er ist die bekannte Alternative zu AdGuard Home und für Haushalte gedacht, die Werbeblocker auf Netzebene wollen.
+
+Funktionen: Filterlisten, eigene Sperr- und Freigaberegeln, Gruppen mit unterschiedlichen Regeln, Statistik und Protokoll der Anfragen pro Gerät, lokale DNS-Einträge und CNAME, optional DHCP-Server, Weboberfläche und API.
+
+Hinweise: Belegt Port 53 auf der gewählten LAN-Adresse, das muss frei sein; neben AdGuard Home nicht zugleich auf derselben Adresse betreiben. Etwa 128 MB RAM. Die Router-Einstellung (DNS-Server im Netz) muss selbst angepasst werden. Läuft nicht auf 32-Bit-ARM. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """Pi-hole is a DNS server for the home network that filters ads, trackers and known malicious sites for every device, without installing anything on each device. It is the well-known alternative to AdGuard Home and meant for households that want ad blocking at network level.
+
+Features: filter lists, custom block and allow rules, groups with different rules, statistics and a query log per device, local DNS entries and CNAME, optional DHCP server, a web interface and an API.
+
+Notes: uses port 53 on the chosen LAN address, which must be free; do not run it together with AdGuard Home on the same address. About 128 MB of RAM. The DNS server setting in your router has to be changed by hand. Does not run on 32-bit ARM. There is no sign-in with the portal account."""
+category = "Netzwerk"
+image = "pihole/pihole:2026.11.0"
+license = "EUPL-1.2"
+homepage = "https://pi-hole.net"
+web_port = 8115
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["53/tcp@DNS_BIND", "53/udp@DNS_BIND", "8115/tcp"]
+folders = ["etc-pihole"]
+needs_ack = true
+notice = "Pi-hole belegt Port 53 (DNS) auf der LAN-Adresse der NAS und kann daher nicht neben AdGuard Home laufen. Es wirkt erst, wenn die Fritzbox (Heimnetz → Netzwerk → Netzwerkeinstellungen → IPv4 → Lokaler DNS-Server) oder jedes Gerät die NAS als DNS-Server nutzt. Fällt der Container aus, geht im ganzen Netz keine Namensauflösung mehr, bis die Einstellung zurückgenommen ist. Anmeldung an der Oberfläche (/admin) mit dem Startpasswort (wird nur einmal angezeigt). Läuft nicht auf 32-Bit-ARM."
+notice_en = "Pi-hole uses port 53 (DNS) on the NAS's LAN address and therefore cannot run alongside AdGuard Home. It only takes effect once the router (or every device) uses the NAS as DNS server. If the container fails, name resolution stops for the whole network until that setting is reverted. Sign in to the interface (/admin) with the initial password (shown once). Does not run on 32-bit ARM."
+web_path = "/admin/"
+
+[[env]]
+name = "DNS_BIND"
+generate = "lan_ip"
+description = "LAN-Adresse, auf der DNS (Port 53) lauscht"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "WEBPASSWORD"
+generate = "password"
+description = "Startpasswort der Weboberfläche (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (ein Passwort der Weboberfläche). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (a single password for the web interface). Run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 etc-pihole/gravity.db \".backup '{out}'\""
+dump_needs = "etc-pihole/gravity.db"
+dump_file = "pihole.sqlite3"

@@ -1,0 +1,24 @@
+# Komga – Comic- und Mangaserver (MIT), https://komga.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  komga:
+    image: gotson/komga:1.30.2
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:25600"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config
+      - type: bind
+        source: ${COMICS_DIR}
+        target: /data
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 1536m

@@ -1,0 +1,15 @@
+# Heimdall – Startseite (MIT), https://heimdall.site
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  heimdall:
+    image: linuxserver/heimdall:2.8.5
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:80"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config
+    mem_limit: 256m

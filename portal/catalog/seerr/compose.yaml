@@ -1,0 +1,15 @@
+# Seerr – Medienwünsche (MIT), https://seerr.dev
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  seerr:
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    init: true
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:5055"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./config:/app/config
+    mem_limit: 768m

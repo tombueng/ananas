@@ -1,0 +1,46 @@
+id = "linkding"
+name = "linkding"
+description = "Lesezeichen sammeln, verschlagworten und durchsuchen."
+description_en = "Collect, tag and search bookmarks."
+long_description = """linkding ist ein schlanker Lesezeichen-Manager. Man sammelt Links, versieht sie mit Schlagwörtern und durchsucht sie später schnell. Er ist für alle, die ihre Lesezeichen unabhängig vom Browser und von Online-Diensten aufbewahren wollen.
+
+Funktionen: Lesezeichen mit Titel, Beschreibung und Schlagwörtern, schnelle Volltextsuche, Browser-Erweiterungen und Bookmarklet zum Speichern, Archivierung von Seiten, Import und Export, mehrere Benutzer und eine API. Er ersetzt etwa Pocket-Sammlungen oder Browser-Synchronisation für Lesezeichen.
+
+Hinweise: Sehr genügsam, etwa 256 MB RAM. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine offizielle App gibt es nicht, einige Drittanbieter-Apps nutzen die API."""
+long_description_en = """linkding is a lean bookmark manager. You collect links, tag them and search them quickly later. It is for anyone who wants to keep bookmarks independent of the browser and of online services.
+
+Features: bookmarks with title, description and tags, fast full-text search, browser extensions and a bookmarklet for saving, page archiving, import and export, multiple users and an API. It replaces things like Pocket collections or browser sync for bookmarks.
+
+Notes: very frugal, about 256 MB of RAM. Sign-in with the portal account (SSO) is set up. There is no official app; some third-party apps use the API."""
+category = "Werkzeuge"
+image = "sissbruecker/linkding:1.47.0"
+license = "MIT"
+homepage = "https://linkding.link"
+web_port = 9092
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["9092/tcp"]
+notice = "Anmeldung: admin mit dem Startpasswort."
+notice_en = "Log in as admin with the initial password."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+adapter = "linkding"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto („Login with OIDC“). Das lokale Konto admin (Startpasswort) bleibt als Notzugang; Portal-Konten sind einfache Benutzer."
+notice_sso_en = "Sign in with your portal account (\"Login with OIDC\"). The local admin account (start password) stays as emergency access; portal accounts are plain users."
+
+[backup]
+dump_command = "sqlite3 data/db.sqlite3 \".backup '{out}'\""
+dump_needs = "data/db.sqlite3"
+dump_file = "linkding.sqlite3"

@@ -1,0 +1,11 @@
+[Unit]
+Description=Weekly restore test of the Kopia backups
+
+[Timer]
+# Wednesday night: the backup jobs run at 01:30/02:30, the Sunday check at 05:00
+OnCalendar=Wed *-*-* 03:30
+RandomizedDelaySec=45min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

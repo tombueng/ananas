@@ -1,0 +1,54 @@
+id = "mealie"
+name = "Mealie"
+description = "Rezepte sammeln, aus Webseiten übernehmen, Wochenpläne und Einkaufslisten erstellen."
+description_en = "Collect recipes, import them from websites, plan meals and create shopping lists."
+long_description = """Mealie ist eine Rezeptverwaltung für den Haushalt. Man sammelt Rezepte, plant die Woche und erstellt daraus Einkaufslisten. Es ist für Familien und alle gedacht, die ihre Kochideen nicht in Browser-Lesezeichen und Zetteln verstreut haben wollen.
+
+Funktionen: Rezepte aus Webseiten per Link übernehmen, eigene Rezepte mit Zutaten, Schritten und Bildern, Schlagwörter und Kategorien, Wochenplaner, Einkaufslisten, Portionsumrechnung, mehrere Benutzer in Haushalten und eine API.
+
+Hinweise: Etwa 512 MB RAM. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine offizielle Handy-App gibt es nicht, die Oberfläche passt sich dem Handy an. Die Qualität beim Übernehmen hängt von der jeweiligen Webseite ab."""
+long_description_en = """Mealie is a recipe manager for the household. You collect recipes, plan the week and turn them into shopping lists. It is meant for families and anyone who does not want cooking ideas scattered across browser bookmarks and slips of paper.
+
+Features: importing recipes from websites by link, your own recipes with ingredients, steps and pictures, tags and categories, meal planner, shopping lists, portion scaling, multiple users in households, and an API.
+
+Notes: about 512 MB of RAM. Sign-in with the portal account (SSO) is set up. There is no official phone app; the interface adapts to the phone. Import quality depends on the individual website."""
+category = "Haushalt"
+image = "ghcr.io/mealie-recipes/mealie:v3.31.0"
+license = "AGPL-3.0-only"
+homepage = "https://mealie.io"
+web_port = 9925
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["9925/tcp"]
+folders = ["data"]
+owner = "1000:1000"
+notice = "Erste Anmeldung mit changeme@example.com und dem Passwort MyPassword – danach sofort E-Mail und Passwort ändern. Neue Registrierungen sind abgeschaltet."
+notice_en = "First login with changeme@example.com and the password MyPassword – change e-mail and password right away. Sign-ups are disabled."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "BASE_URL"
+generate = "host_url:9925"
+
+[customization]
+adapter = "mealie"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto (E-Mail-Adresse zählt: ein vorhandenes Konto mit gleicher Adresse wird übernommen). Das Startkonto changeme@example.com bleibt als Notzugang; sein Passwort trotzdem ändern."
+notice_sso_en = "Sign in with your portal account (the e-mail address counts: an existing account with the same address is taken over). The start account changeme@example.com stays as emergency access; change its password anyway."
+
+[backup]
+dump_command = "sqlite3 data/mealie.db \".backup '{out}'\""
+dump_needs = "data/mealie.db"
+dump_file = "mealie.sqlite3"

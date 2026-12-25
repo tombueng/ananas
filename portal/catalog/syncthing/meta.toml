@@ -1,0 +1,48 @@
+id = "syncthing"
+name = "Syncthing"
+description = "Ordner zwischen Rechnern und Handys synchronisieren – direkt, ohne Cloud."
+description_en = "Synchronise folders between computers and phones – directly, without a cloud."
+long_description = """Syncthing synchronisiert Ordner zwischen Rechnern und Handys direkt, ohne Cloud. Die Geräte verbinden sich selbst miteinander, verschlüsselt, und es gibt keinen Anbieter, der die Dateien speichert. Es ist für alle gedacht, die Dateien ohne Cloud auf mehreren Geräten gleich halten wollen.
+
+Funktionen: Ordner zwischen beliebig vielen Geräten abgleichen, Versionierung gelöschter oder geänderter Dateien, nur-senden- und nur-empfangen-Ordner, Erkennung im lokalen Netz und über Relays, Weboberfläche zur Verwaltung. Es gibt Apps für Android; für iOS nur Drittanbieter-Lösungen. Es ersetzt Dropbox für einfache Ordnerabgleiche.
+
+Hinweise: Sehr genügsam, etwa 256 MB RAM. Es ist kein Ersatz für eine Sicherung, denn gelöschte Dateien verschwinden auch auf den anderen Geräten. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """Syncthing synchronises folders between computers and phones directly, without a cloud. The devices connect to each other themselves, encrypted, and no provider stores the files. It is meant for anyone who wants to keep files identical on several devices without a cloud.
+
+Features: syncing folders between any number of devices, versioning of deleted or changed files, send-only and receive-only folders, discovery on the local network and via relays, and a web interface for management. Apps exist for Android; for iOS only third-party solutions. It replaces Dropbox for simple folder syncing.
+
+Notes: very frugal, about 256 MB of RAM. It is not a substitute for a backup, because deleted files also disappear on the other devices. There is no sign-in with the portal account."""
+category = "Dateien"
+image = "syncthing/syncthing:2.1.7"
+license = "MPL-2.0"
+homepage = "https://syncthing.net"
+web_port = 8384
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8384/tcp", "22000/tcp", "22000/udp", "21027/udp"]
+folders = ["data"]
+owner = "1000:1000"
+notice = "Die Oberfläche hat anfangs kein Passwort: beim ersten Aufruf unter Aktionen → Einstellungen → GUI sofort Benutzer und Passwort setzen."
+notice_en = "The web interface starts without a password: on first use set a user and password under Actions → Settings → GUI."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "HOSTNAME"
+generate = "hostname"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (GUI-Benutzer und Passwort). Beides setzen und nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (GUI user and password). Set both and run in the LAN only."

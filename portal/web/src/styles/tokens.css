@@ -1,0 +1,240 @@
+/* nasportal – design tokens "light language" (source: design/system/tokens.css).
+ * Colour means state: green is running, amber wants attention, red is a
+ * fault, blue is the button. Everything else is graphite and aluminium.
+ * Contrasts checked (design/tools/kontrast.mjs): text ≥ 4.5:1, field borders ≥ 3:1.
+ * The old names (--canvas, --surface, --ink …) stay as references so that
+ * every page inherits the new design. */
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('./fonts/archivo.woff2') format('woff2');
+  font-weight: 360 720;
+  font-stretch: 76% 112%;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --schrift: 'Archivo', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --schrift-code: ui-monospace, 'JetBrains Mono', 'Cascadia Mono', 'DejaVu Sans Mono', monospace;
+  --breit: 112%;
+  --schmal: 78%;
+
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-base: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: 1.3125rem;
+  --t-xl: 1.75rem;
+  --t-2xl: 2.25rem;
+  --t-4xl: 3.625rem;
+
+  --a-1: 4px;
+  --a-2: 8px;
+  --a-3: 12px;
+  --a-4: 16px;
+  --a-5: 20px;
+  --a-6: 24px;
+  --a-7: 32px;
+  --a-8: 40px;
+  --a-9: 56px;
+  --a-10: 72px;
+
+  --r-led: 999px;
+  --r-bedien: 8px;
+  --r-gruppe: 14px;
+  --r-ebene: 20px;
+  --r-app: 12px;
+
+  --bew-kurz: 120ms;
+  --bew-mittel: 220ms;
+  --bew-lang: 420ms;
+  --kurve-aus: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --kurve-ein: cubic-bezier(0.4, 0, 1, 1);
+  --kurve-leuchte: cubic-bezier(0.3, 1.4, 0.5, 1);
+
+  --leiste-breite: 248px;
+  --kopf-hoehe: 64px;
+  --inhalt-max: 1240px;
+
+  /* Leuchten: in beiden Themen gleich */
+  --leuchte-gruen: #3be07f;
+  --leuchte-bernstein: #ffae34;
+  --leuchte-rot: #ff5346;
+  --leuchte-blau: #4d80ff;
+  --leuchte-aus: #3b4046;
+
+  /* Housing: bar, sub-bar, device drawing, app icons, toasts */
+  --gehaeuse-1: #24282d;
+  --gehaeuse-2: #1b1e22;
+  --gehaeuse-3: #15171a;
+  --gehaeuse-taste: #2c3137;
+  --gehaeuse-linie: #30353b;
+  --gehaeuse-text: #eceef0;
+  --gehaeuse-text-2: #a4acb4;
+  --gehaeuse-text-3: #959da6;
+
+  /* ---- alte Namen ---- */
+  --font: var(--schrift);
+  --mono: var(--schrift-code);
+  --fs-xs: var(--t-xs);
+  --fs-sm: var(--t-sm);
+  --fs-md: var(--t-base);
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: var(--t-xl);
+  --lh: 1.5;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --r-xs: 5px;
+  --r-sm: var(--r-bedien);
+  --r-md: var(--r-gruppe);
+  --r-lg: var(--r-ebene);
+  --dur: var(--bew-kurz);
+  --ease: var(--kurve-aus);
+  --sidebar: var(--leiste-breite);
+  --topbar: var(--kopf-hoehe);
+  --chassis-1: #30353b;
+  --chassis-2: #15171a;
+  --tray: #0d0e10;
+  --tray-slot: #1f2226;
+  --led-green: var(--leuchte-gruen);
+  --led-orange: var(--leuchte-bernstein);
+  --led-blue: var(--leuchte-blau);
+  --led-off: var(--leuchte-aus);
+  --hw-label: #8d959d;
+}
+
+/* ===================== Hell: Aluminium ===================== */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --grund: #edeff1;
+  --flaeche: #ffffff;
+  --flaeche-2: #f6f7f8;
+  --flaeche-3: #e7eaed;
+  --linie: #dde1e5;
+  --linie-2: #c9ced4;
+  --linie-feld: #848d96;
+  --text: #15181c;
+  --text-2: #4e5660;
+  --text-3: #636c76;
+  --taste: #2448d6;
+  --taste-hover: #1b3bbb;
+  --taste-text: #ffffff;
+  --taste-weich: #e6ecff;
+  --ok-text: #0f6e3a;
+  --ok-weich: #e3f4ea;
+  --warn-text: #8a5100;
+  --warn-weich: #fdf0d9;
+  --fehler-text: #b4261c;
+  --fehler-weich: #fbe5e2;
+  --abdunkeln: rgba(21, 24, 28, 0.38);
+  --leuchte-ring: rgba(21, 24, 28, 0.28);
+  --leuchte-hof: 0.22;
+  --tiefe-1: 0 1px 0 rgba(21, 24, 28, 0.04), 0 1px 2px rgba(21, 24, 28, 0.07);
+  --tiefe-2: 0 14px 34px -10px rgba(21, 24, 28, 0.24), 0 2px 6px rgba(21, 24, 28, 0.07);
+  --tiefe-3: 0 30px 70px -16px rgba(21, 24, 28, 0.34), 0 4px 14px rgba(21, 24, 28, 0.1);
+  --kante-oben: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --kurve-1: #2448d6;
+  --kurve-2: #5b6673;
+  --kurve-raster: #e6e9ec;
+  /* Kurven nach Messgröße (je ≥ 3:1 gegen Fläche und Grund, WCAG 1.4.11): CPU blau, Speicher bernstein,
+   * Netzwerk grün, Platte violett, Temperatur rotorange, Lüfter türkis. "-2" ist die zweite Reihe
+   * derselben Größe (gesendet, geschrieben, Swap) und wird zusätzlich gestrichelt gezeichnet. */
+  --kurve-cpu: var(--kurve-1);
+  --kurve-mem: #a85f00;
+  --kurve-mem-2: #b9791b;
+  --kurve-net: #0a7a40;
+  --kurve-net-2: #2b8a52;
+  --kurve-io: #7a3fd0;
+  --kurve-io-2: #8c58dc;
+  --kurve-temp: #c9390f;
+  --kurve-fan: #0a7f8c;
+  --kurve-warn: #c8261c;
+}
+
+/* ===================== Dunkel: Graphit ===================== */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --grund: #17191c;
+  --flaeche: #1e2125;
+  --flaeche-2: #1a1c20;
+  --flaeche-3: #282c31;
+  --linie: #2c3036;
+  --linie-2: #3a3f46;
+  --linie-feld: #6b737c;
+  --text: #e9ebee;
+  --text-2: #aab1b9;
+  --text-3: #8d959e;
+  --taste: #8fa9ff;
+  --taste-hover: #adc0ff;
+  --taste-text: #0e1530;
+  --taste-weich: #1f2847;
+  --ok-text: #5ed897;
+  --ok-weich: #15291e;
+  --warn-text: #f4b95a;
+  --warn-weich: #2e2413;
+  --fehler-text: #ff8a7d;
+  --fehler-weich: #331a17;
+  --abdunkeln: rgba(5, 6, 8, 0.6);
+  --leuchte-ring: rgba(0, 0, 0, 0.5);
+  --leuchte-hof: 0.5;
+  --tiefe-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --tiefe-2: 0 16px 40px -10px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.35);
+  --tiefe-3: 0 32px 80px -16px rgba(0, 0, 0, 0.7), 0 4px 14px rgba(0, 0, 0, 0.4);
+  --kante-oben: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --kurve-1: #8fa9ff;
+  --kurve-2: #8d959e;
+  --kurve-raster: #2a2e33;
+  --kurve-cpu: var(--kurve-1);
+  --kurve-mem: #f2b84b;
+  --kurve-mem-2: #d9a54a;
+  --kurve-net: #4cd08a;
+  --kurve-net-2: #8fe3b3;
+  --kurve-io: #b794f6;
+  --kurve-io-2: #d4bdfa;
+  --kurve-temp: #ff9468;
+  --kurve-fan: #4fd0dc;
+  --kurve-warn: #ff7a6b;
+  --gehaeuse-1: #1c1f23;
+  --gehaeuse-2: #131518;
+  --gehaeuse-3: #0f1113;
+  --gehaeuse-taste: #24282d;
+  --gehaeuse-linie: #262a2f;
+}
+
+/* alte Namen, abgeleitet aus dem jeweiligen Thema */
+:root {
+  --canvas: var(--grund);
+  --surface: var(--flaeche);
+  --surface-2: var(--flaeche-2);
+  --surface-3: var(--flaeche-3);
+  --line: var(--linie);
+  --line-strong: var(--linie-feld);
+  --ink: var(--text);
+  --muted: var(--text-2);
+  --accent: var(--taste);
+  --accent-hover: var(--taste-hover);
+  --accent-ink: var(--taste-text);
+  --accent-soft: var(--taste-weich);
+  --ok: var(--ok-text);
+  --ok-soft: var(--ok-weich);
+  --warn: var(--warn-text);
+  --warn-soft: var(--warn-weich);
+  --danger: var(--fehler-text);
+  --danger-soft: var(--fehler-weich);
+  --focus: var(--taste);
+  --overlay: var(--abdunkeln);
+  --shadow-1: var(--tiefe-1);
+  --shadow-pop: var(--tiefe-2);
+  --chart-cpu: var(--kurve-1);
+  --chart-mem: var(--kurve-mem);
+  --chart-rx: var(--kurve-net);
+  --chart-tx: var(--kurve-net-2);
+}

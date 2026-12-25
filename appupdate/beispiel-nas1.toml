@@ -1,0 +1,73 @@
+# Example configuration for a Btrfs host: copy to /etc/ananas-appupdate/config.toml.
+# Cautious by default: projects holding documents or photos only notify.
+# Run "ananas-appupdate check" first (changes nothing), then set single projects to "auto".
+# /volume1/docker is one subvolume: a recovery point is a snapshot of it, but only the
+# listed data folders of a project are restored.
+
+apps_dir      = "/volume1/docker"
+catalog_mode = "auto"   # aktuell ist keine Katalog-App installiert
+foreign_mode   = "notify"
+
+# --- Paperless-ngx (+ Postgres, Redis, paperless-ai) ---
+# Main archive: notify only. Locally built images are skipped.
+[[project]]
+name    = "paperless"
+folder  = "/volume1/docker/paperless"
+files = ["/volume1/docker/paperless/compose.yaml", "/volume1/docker/paperless/compose.override.yaml"]
+mode   = "notify"
+web     = "http://127.0.0.1:8777/"
+data   = [
+  "/volume1/docker/paperless/db",
+  "/volume1/docker/paperless/redis",
+  "/volume1/docker/paperless/data",
+  "/volume1/docker/paperless/media",
+  "/volume1/docker/paperless/trash",
+  "/volume1/docker/paperless-ai",
+]
+# Never restore inbox and output: scans arriving during an update would be lost.
+exclude_data = ["/volume1/docker/paperless/consume", "/volume1/docker/paperless/export"]
+
+# --- Immich ---
+# Notify only: the database can be snapshotted, the photo library cannot sensibly be rolled back.
+[[project]]
+name    = "immich"
+folder  = "/volume1/docker/immich"
+files = ["/volume1/docker/immich/docker-compose.yml", "/volume1/docker/immich/docker-compose.override.yml"]
+mode   = "notify"
+web     = "http://127.0.0.1:2284/api/server/ping"
+data   = ["/volume1/docker/immich/postgres"]
+exclude_data = ["/volume1/photo/Immich", "/volume1/_docker-data/volumes/immich_model-cache"]
+
+# --- teddycloud ---
+# Notify only: rolling "latest" image; no web check possible (own macvlan address).
+[[project]]
+name    = "teddycloud"
+folder  = "/volume1/docker/teddycloud"
+files = ["/volume1/docker/teddycloud/compose.yaml", "/volume1/docker/teddycloud/compose.override.yaml"]
+mode   = "notify"
+data   = ["/volume1/docker/teddycloud/data"]
+
+# --- Arcane ---
+# Notify only: "latest" without version, mounts docker.sock.
+[[project]]
+name    = "arcane"
+folder  = "/opt/arcane"
+mode   = "notify"
+web     = "http://127.0.0.1:3552/"
+data   = ["/opt/arcane/data"]
+exclude_data = ["/volume1/docker"]
+
+# --- File manager (FileBrowser Quantum) ---
+# Candidate for "auto"; mounted user data is excluded and never restored.
+[[project]]
+name    = "dateimanager"
+folder  = "/opt/dateimanager"
+mode   = "notify"       # später: "auto"
+web     = "http://127.0.0.1:8090/health"
+data   = ["/opt/dateimanager/data"]
+exclude_data = [
+  "/volume1/share", "/volume1/homes", "/volume1/photo", "/volume1/docker", "/volume1/homeassistant-backup",
+]
+
+# --- locally built projects ---
+# Do not list projects built locally (build: .): there is no registry image.

@@ -1,0 +1,46 @@
+# /etc/ananas-appupdate/config.toml - all values here are the defaults.
+# Without this file ananas-appupdate works the same way: apps from the nasportal catalogue
+# are updated automatically, nothing else. Foreign projects are only added when they are
+# listed below as [[project]] (default for those: auto as well).
+# Old German key names (katalog_dir, ordner, modus ...) are still read, with a warning.
+
+# Where the catalogue apps live (<apps_dir>/<app>/compose.yaml) and where their templates come from.
+apps_dir    = "/volume1/docker"
+catalog_dir = "/usr/share/nasportal/catalog"
+
+# Mode per source: "auto" (update), "notify" (only an event and the status file), "off".
+catalog_mode = "auto"
+foreign_mode = "auto"
+
+# Check after the new version has started: wait at most check_time, and everything must run
+# without restarts and healthy for at least "stable"; "interval" is the time between two checks.
+# Nextcloud and other apps that rebuild their database need longer on the first start:
+# set a larger check_time per project there.
+check_time = "10m"
+stable     = "90s"
+interval   = "5s"
+
+# Keep the recovery points of successful updates this many days, then delete them.
+# States of failed updates ("...-fehlgeschlagen") are never deleted by the tool itself.
+keep_days = 14
+
+state_dir      = "/var/lib/ananas-appupdate"
+status_file    = "/run/ananas/app-update.json"
+chronik_socket = "/run/ananas-chronik/api.sock"
+
+# More projects (or settings for a catalogue app: only name and what should change).
+#
+# [[project]]
+# name         = "myproject"                        # compose project name (docker compose ls)
+# folder       = "/volume1/docker/myproject"        # project folder
+# files        = ["compose.yaml"]                   # compose files; empty = from the containers or the default names
+# env_file     = ""                                 # only if not the .env in the folder
+# mode         = "notify"                           # auto | notify | off
+# data         = ["/volume1/docker/myproject/data"] # folders with the state of the app (recovery point)
+# exclude_data = ["/volume1/docker/myproject/inbox"] # writable folders that must NOT be restored
+# web          = "http://127.0.0.1:8080/"           # address that must answer after the update (any answer < 500)
+# check_time   = "20m"
+#
+# Rules for "auto": every writable folder of a container must be listed in "data" or "exclude_data",
+# otherwise it only notifies. Whoever mounts foreign user data (photos, shares) writable lists it in
+# "exclude_data": it is never touched. All "data" folders must be on Btrfs, otherwise notify only.

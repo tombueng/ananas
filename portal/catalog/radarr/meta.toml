@@ -1,0 +1,55 @@
+id = "radarr"
+name = "Radarr"
+description = "Film-Verwaltung: verfolgt Filme, benennt sie um und sortiert sie in die Mediathek. Braucht einen Download-Client und Prowlarr."
+description_en = "Movie manager: tracks movies, renames them and sorts them into the library. Needs a download client and Prowlarr."
+long_description = """Radarr ist die Film-Verwaltung der Arr-Familie: Es verfolgt gewünschte Filme, benennt sie um und sortiert sie in die Mediathek. Es ist für alle gedacht, die ihre Filmsammlung geordnet halten und fehlende Filme automatisch nachholen lassen wollen.
+
+Funktionen: Filmliste mit Metadaten und Postern, Qualitätsprofile, Suche und Übergabe an einen Download-Client, automatisches Umbenennen und Einsortieren, Import vorhandener Filme, Listen zum Beobachten, Kalender und Verlauf. Die Wiedergabe übernimmt Jellyfin oder Plex.
+
+Hinweise: Radarr braucht einen Download-Client und Prowlarr. Etwa 512 MB RAM. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Die Nutzung muss im Einklang mit dem geltenden Recht erfolgen."""
+long_description_en = """Radarr is the movie manager of the Arr family: it tracks wanted movies, renames them and sorts them into the library. It is meant for anyone who wants to keep their movie collection tidy and have missing movies fetched automatically.
+
+Features: movie list with metadata and posters, quality profiles, searching and handing over to a download client, automatic renaming and filing, importing existing movies, lists to follow, calendar and history. Playback is handled by Jellyfin or Plex.
+
+Notes: Radarr needs a download client and Prowlarr. About 512 MB of RAM. There is no sign-in with the portal account. Use must comply with applicable law."""
+category = "Medien"
+image = "lscr.io/linuxserver/radarr:7.0.3.10918-ls329"
+license = "GPL-3.0-only"
+homepage = "https://radarr.video"
+web_port = 7878
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["7878/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Das Werkzeug verwaltet nur Dateien; welche Inhalte beschafft werden, liegt in der Verantwortung des Benutzers (nur rechtmäßig erworbene oder freie Inhalte, Urheberrecht beachten). Beim ersten Aufruf Benutzer und Passwort der Anmeldung festlegen. DATA_DIR erscheint unter /data; Downloads und Mediathek müssen darunter liegen (z. B. /data/downloads und /data/filme), damit Dateien umbenannt statt kopiert werden und die Pfade im Download-Client übereinstimmen. Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "The tool only manages files; what content is obtained is the user's own responsibility (lawfully acquired or free content only, respect copyright). On first access set a user and password for the sign-in. DATA_DIR appears at /data; downloads and library must both live below it (e.g. /data/downloads and /data/movies) so files are moved instead of copied and paths match the download client. Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "DATA_DIR"
+generate = "dir:/volume1/video|./daten"
+description = "NAS-Ordner mit Downloads und Mediathek (im Container unter /data)"
+
+[customization]
+sso = "no"
+no_sso = "Radarr kennt nur Formular- oder Basic-Anmeldung (OpenID nicht vorhanden). Beim ersten Aufruf ein Passwort setzen, nur im LAN betreiben."
+no_sso_en = "Radarr only knows form or basic authentication (no OpenID). Set a password on first access and run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/radarr.db \".backup '{out}'\""
+dump_needs = "config/radarr.db"
+dump_file = "radarr.sqlite3"
+exclude = ["config/logs/", "config/MediaCover/"]

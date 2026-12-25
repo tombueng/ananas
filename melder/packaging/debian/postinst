@@ -1,0 +1,22 @@
+#!/bin/sh
+set -e
+if [ "$1" = "configure" ]; then
+    chmod 0750 /etc/nasmelder
+    chmod 0640 /etc/nasmelder/config.toml
+    if [ -d /run/systemd/system ]; then
+        systemctl daemon-reload >/dev/null || true
+        if [ -z "$2" ]; then
+            # first installation: enable and start. Without configured
+            # channels nasmelder only logs to the journal and writes
+            # state.json.
+            systemctl enable --now nasmelder.service >/dev/null || true
+        else
+            systemctl try-restart nasmelder.service >/dev/null || true
+        fi
+        # detects an unclean shutdown; never restart (stop = "ended cleanly")
+        systemctl enable --now nasmelder-startmarke.service >/dev/null || true
+        # weekly restore test of the Kopia backups (the service does nothing without /etc/kopia)
+        systemctl enable --now ananas-restore-test.timer >/dev/null || true
+    fi
+fi
+exit 0

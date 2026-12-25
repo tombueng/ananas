@@ -1,0 +1,73 @@
+#!/bin/sh
+# ananas-backup pause|resume|list [job]      (formerly ananas-sicherung pausieren|fortsetzen|liste)
+#   pause   stops the job and blocks it (schedule, resume after reboot) until "resume".
+#           Kopia continues at the last intermediate state afterwards, already transferred data is not sent again.
+#   resume  lifts the block and starts the job if it was interrupted.
+#   list    shows jobs and whether they are paused.
+# nasmelder reports a pause after 24 hours as a warning.
+# The old name ananas-sicherung and the old verbs pausieren|fortsetzen|liste still work (hint on stderr).
+# Exit codes: 1 not root, 2 unknown verb or job (the portal falls back to the old verbs on 2).
+set -eu
+D=${KOPIA_LIB_DIR:-${KOPIA_LAUF_LIB:-/var/lib/kopia}}
+UNITS=${ANANAS_BACKUP_UNITS:-/etc/systemd/system}
+SYSTEMCTL=${ANANAS_BACKUP_SYSTEMCTL:-systemctl}
+verb=${1:-list}
+case $(basename "$0") in
+ananas-sicherung) echo "ananas-backup: the name ananas-sicherung is deprecated, use ananas-backup" >&2 ;;
+esac
+case $verb in
+pausieren) echo "ananas-backup: 'pausieren' is now 'pause'" >&2; verb=pause ;;
+fortsetzen) echo "ananas-backup: 'fortsetzen' is now 'resume'" >&2; verb=resume ;;
+liste) echo "ananas-backup: 'liste' is now 'list'" >&2; verb=list ;;
+esac
+if [ "${ANANAS_BACKUP_NO_ROOT:-0}" != 1 ]; then
+	[ "$(id -u)" = 0 ] || [ "$verb" = list ] || { echo "run as root"; exit 1; }
+fi
+jobs() { for f in "$UNITS"/kopia-*.service; do [ -e "$f" ] || continue; b=${f##*/}; b=${b#kopia-}; b=${b%.service}; case $b in *-pruefen|*-fortsetzen|*-check|*-resume) ;; *) echo "$b" ;; esac; done; }
+check_job() { [ -f "$UNITS/kopia-$1.service" ] || { echo "job '$1' does not exist. Existing: $(jobs | tr '\n' ' ')"; exit 2; }; }
+# paused marker: new name .paused, old name .pausiert (symlink to the new one for older readers)
+paused_file() { if [ -e "$D/$1.paused" ]; then echo "$D/$1.paused"; elif [ -e "$D/$1.pausiert" ]; then echo "$D/$1.pausiert"; fi; }
+# interrupted marker: the name the job script of this device uses (the resume unit's condition says which)
+interrupted_marker() {
+	if grep -qs '\.unterbrochen' "$UNITS/kopia-$1-fortsetzen.service" 2>/dev/null; then echo "$D/$1.unterbrochen"
+	else echo "$D/$1.interrupted"; fi
+}
+case $verb in
+pause)
+	check_job "${2:?job missing}"; j=$2
+	d=$UNITS/kopia-$j.service.d
+	mkdir -p "$d"
+	# an old pause (old marker, old drop-in) is taken over, not doubled
+	if [ -f "$D/$j.pausiert" ] && [ ! -L "$D/$j.pausiert" ] && [ ! -e "$D/$j.paused" ]; then mv -f "$D/$j.pausiert" "$D/$j.paused"; fi
+	rm -f "$d/pausiert.conf"
+	printf '# from ananas-backup: paused as long as the file exists\n[Unit]\nConditionPathExists=!%s/%s.paused\n' "$D" "$j" > "$d/paused.conf"
+	[ -e "$D/$j.paused" ] || date +%s > "$D/$j.paused"
+	chmod 0644 "$D/$j.paused"
+	[ -L "$D/$j.pausiert" ] || [ -e "$D/$j.pausiert" ] || ln -s "$D/$j.paused" "$D/$j.pausiert"
+	touch "$(interrupted_marker "$j")"
+	"$SYSTEMCTL" daemon-reload
+	"$SYSTEMCTL" stop "kopia-$j.service"
+	"$SYSTEMCTL" reset-failed "kopia-$j.service" 2>/dev/null || true
+	echo "Backup '$j' paused since $(date '+%Y-%m-%d %H:%M'). Resume: ananas-backup resume $j" ;;
+resume)
+	check_job "${2:?job missing}"; j=$2
+	d=$UNITS/kopia-$j.service.d
+	# remove the new and the old pause (marker, symlink, drop-ins)
+	rm -f "$D/$j.paused" "$D/$j.pausiert" "$d/paused.conf" "$d/pausiert.conf"
+	rmdir "$d" 2>/dev/null || true
+	"$SYSTEMCTL" daemon-reload 2>/dev/null || true
+	if [ -e "$D/$j.interrupted" ] || [ -e "$D/$j.unterbrochen" ]; then
+		"$SYSTEMCTL" start --no-block "kopia-$j.service"
+		echo "Backup '$j' starts again and continues at the last state."
+	else
+		echo "Backup '$j' is no longer paused; it runs on schedule again."
+	fi ;;
+list)
+	for j in $(jobs); do
+		if pf=$(paused_file "$j") && [ -n "$pf" ]; then s="paused since $(date -d "@$(cat "$pf")" '+%Y-%m-%d %H:%M')"
+		elif [ "$("$SYSTEMCTL" is-active "kopia-$j.service" || true)" = activating ]; then s=running
+		else s=waiting; fi
+		echo "$j: $s"
+	done ;;
+*) sed -n '2,10p' "$0"; exit 2 ;;
+esac

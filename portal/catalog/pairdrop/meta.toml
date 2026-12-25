@@ -1,0 +1,42 @@
+id = "pairdrop"
+name = "PairDrop"
+description = "Dateien und Text direkt zwischen Geräten im selben Netz senden (wie AirDrop)."
+description_en = "Send files and text directly between devices on the same network (like AirDrop)."
+long_description = """PairDrop sendet Dateien und Text zwischen Geräten im selben Netz direkt von Browser zu Browser, ähnlich wie AirDrop, aber für alle Systeme. Es ist für Haushalte gedacht, in denen Handys, Tablets und Rechner verschiedener Hersteller mal schnell etwas austauschen wollen.
+
+Funktionen: Geräte im selben Netz erscheinen automatisch, Kopplung auch über Netzgrenzen per Code, Senden mehrerer Dateien, Text und Zwischenablage, Installation als App auf dem Handy. Die Dateien laufen Gerät zu Gerät, nicht über die NAS.
+
+Hinweise: Etwa 128 MB RAM, keine Daten auf der NAS. Einige Funktionen (Zwischenablage, Benachrichtigungen, Installation als App) verlangen eine https-Adresse; im Portal läuft das über das Gateway."""
+long_description_en = """PairDrop sends files and text between devices on the same network directly from browser to browser, like AirDrop but for every system. It is meant for households where phones, tablets and computers from different makers want to exchange something quickly.
+
+Features: devices on the same network appear automatically, pairing across networks with a code, sending several files, text and clipboard, installation as an app on the phone. Files travel device to device, not through the NAS.
+
+Notes: about 128 MB of RAM, no data on the NAS. Some functions (clipboard, notifications, installing as an app) need an https address; in the portal this works through the gateway."""
+category = "Netzwerk"
+image = "linuxserver/pairdrop:1.11.3"
+license = "GPL-3.0-only"
+homepage = "https://pairdrop.net"
+web_port = 3044
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64"]
+ports = ["3044/tcp"]
+notice = "Für Zwischenablage, Benachrichtigungen und die Installation als App braucht der Browser eine https-Adresse (über das Gateway des Portals). Die Dateien laufen von Gerät zu Gerät, nicht über die NAS."
+notice_en = "Clipboard, notifications and installing as an app need an https address in the browser (through the portal gateway). Files travel device to device, not through the NAS."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "PairDrop hat keine Benutzer; Geräte finden sich im selben Netz. Nur im LAN betreiben."
+no_sso_en = "PairDrop has no users; devices find each other on the same network. Run in the LAN only."

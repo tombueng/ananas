@@ -1,0 +1,44 @@
+id = "wallabag"
+name = "Wallabag"
+description = "Artikel zum späteren Lesen speichern, ohne Werbung, mit Apps und Markierungen."
+description_en = "Save articles to read later, ad-free, with apps and annotations."
+long_description = """Wallabag speichert Webseiten als lesbaren Artikel ohne Werbung und Ablenkung, damit man sie später in Ruhe lesen kann. Es ist für alle gedacht, die Artikel, Anleitungen und Fundstücke sammeln und von jedem Gerät aus lesen wollen, ohne einen Dienst wie Pocket zu nutzen.
+
+Funktionen: Speichern per Browser-Erweiterung, Lesezeichen oder Handy-App (Android, iOS), Schlagwörter und automatische Regeln, Markierungen und Notizen, Volltextsuche, Import aus Pocket, Instapaper und Browsern, Export als EPUB, PDF oder JSON, RSS-Feeds, mehrere Benutzer.
+
+Hinweise: Etwa 256 MB RAM, SQLite als Datenbank, läuft auch auf 32-Bit-ARM (DS213j). Beim ersten Aufruf gilt wallabag mit dem Passwort wallabag; beides sofort ändern. Die Registrierung ist aus. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Readeck ist die schlankere Alternative mit OpenID."""
+long_description_en = """Wallabag saves web pages as a readable article without ads and distraction so you can read them later in peace. It is meant for anyone who collects articles, guides and finds and wants to read them from any device without using a service such as Pocket.
+
+Features: saving with a browser extension, bookmarklet or phone app (Android, iOS), tags and automatic rules, annotations and notes, full-text search, import from Pocket, Instapaper and browsers, export as EPUB, PDF or JSON, RSS feeds, several users.
+
+Notes: about 256 MB of RAM, SQLite as database, and it also runs on 32-bit ARM (DS213j). On the first visit user wallabag with the password wallabag applies; change both immediately. Registration is off. There is no sign-in with the portal account. Readeck is the slimmer alternative with OpenID."""
+category = "Werkzeuge"
+image = "wallabag/wallabag:2.6.19"
+license = "MIT"
+homepage = "https://wallabag.org"
+web_port = 8113
+web_scheme = "http"
+memory_mb = 384
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8113/tcp"]
+folders = ["data", "images"]
+notice = "Erster Aufruf: Benutzer wallabag, Passwort wallabag; sofort ändern (Konfiguration → Benutzer). Die Adresse in PUBLIC_URL muss mit der im Browser übereinstimmen, sonst melden Apps und Erweiterungen Fehler. Läuft auch auf der DS213j."
+notice_en = "First visit: user wallabag, password wallabag; change at once (Config, User). The address in PUBLIC_URL must match the one used in the browser, otherwise apps and extensions report errors. Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:8113"
+description = "Adresse, unter der Wallabag aufgerufen wird"
+
+[[env]]
+name = "SECRET_KEY"
+generate = "secret"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (eigene Benutzer, Zwei-Faktor möglich). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (own users, two-factor possible). Run in the LAN only."

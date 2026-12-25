@@ -1,0 +1,240 @@
+#!/bin/sh
+# kopia-run <job> <source>...   (called by the backup job, part of nasmelder; formerly kopia-lauf)
+# Runs "kopia snapshot create" (under script(1): Kopia only reports progress on a terminal)
+# and records:
+#   /run/kopia/kopia-<job>.progress    last progress line of the running source (nasmelder)
+#   /run/kopia/kopia-<job>.source      "<no> TAB <count> TAB <path>" of the running source (nasmelder)
+#   /var/lib/kopia/<job>.history       per finished source "<time> TAB <path> TAB <last line>",
+#                                      follow-up runs only (the first backup does not count) (nasmelder)
+#   /run/kopia/kopia-<job>.run.json    running run: start, folders, finished sources, current source
+#                                      (ananas-chronik); removed at the end of the run
+#   /var/lib/kopia/<job>.runs          one JSON line per run, also first backup and failures:
+#     {"start","ende","rc","ordner":[..],"quellen":[{"pfad","gelesen_b","unveraendert_b",
+#      "hochgeladen_b","dateien","dateien_unveraendert","sekunden"[,"fertig":false]}]}
+#     gelesen_b = new or changed (Kopia "hashed"), unveraendert_b = unchanged ("cached"),
+#     dateien = all files of the source. "fertig":false = source aborted, numbers are the last state.
+#     NOTE: the JSON keys inside .runs and .run.json stay German for now (data format shared with
+#     ananas-chronik, which reads old and new lines); only the file names are English.
+#   /var/lib/kopia/<job>.sizes         per source "path TAB bytes TAB files TAB epoch": size according to
+#                                      "kopia snapshot estimate", determined in the background at the lowest
+#                                      priority and renewed at most every 7 days (ananas-chronik)
+#   /var/lib/kopia/<job>.done          per source backed up in the current pass
+#                                      "epoch TAB path TAB total_b TAB uploaded_b TAB files";
+#                                      deleted when a run ends with rc=0, stays after pause/abort (ananas-chronik)
+# Old file names (.verlauf .laeufe .groessen .fertig .geprueft, kopia-<job>.fortschritt .quelle .lauf.json .teile)
+# stay as symlinks to the new files (.checked is the verification stamp) for older readers (nasmelder < this, ananas-chronik 0.1.x).
+# The files in /run/kopia and /var/lib/kopia are world readable (paths and numbers only).
+# The records must never disturb the backup: every error while writing them is ignored.
+# Optional step before the run: ananas-app-dump (hw/sicherung) writes consistent database dumps to
+# <app>/.ananas-dump/ and .kopiaignore patterns for the catalogue apps; it is never fatal (result in
+# <app>/.app-dump.json). Skipped when the job script already ran it (ANANAS_APP_DUMP_DONE=1, jobs that
+# copy a Btrfs snapshot must dump before the snapshot) or when the script is missing. After the run
+# "ananas-app-dump --resume" starts containers that quiesce=stop had stopped.
+# Environment: KOPIA_APP_DUMP (default /usr/lib/ananas/ananas-app-dump), KOPIA_RUN_NO_APP_DUMP=1 (off), ANANAS_APP_DUMP_DONE.
+# Environment: KOPIA_RUN_DIR, KOPIA_LIB_DIR, KOPIA_RUN_INTERVAL, KOPIA_RUN_NO_ESTIMATE=1, KOPIA_SIZES
+# (the old KOPIA_LAUF_RUN, KOPIA_LAUF_LIB, KOPIA_LAUF_INTERVALL, KOPIA_LAUF_OHNE_SCHAETZUNG, KOPIA_GROESSEN still work).
+set -eu
+N=$1; shift
+R=${KOPIA_RUN_DIR:-${KOPIA_LAUF_RUN:-/run/kopia}}
+V=${KOPIA_LIB_DIR:-${KOPIA_LAUF_LIB:-/var/lib/kopia}}
+INTERVAL=${KOPIA_RUN_INTERVAL:-${KOPIA_LAUF_INTERVALL:-30s}}
+F=$R/kopia-$N.progress
+Q=$R/kopia-$N.source
+H=$V/$N.history
+L=$R/kopia-$N.run.json
+T=$R/kopia-$N.parts
+LA=$V/$N.runs
+G=$V/$N.sizes
+FE=$V/$N.done
+
+# legacy_link <new> <old>: the old name becomes a symlink to the new file. A regular old file
+# (written by an older kopia-lauf) is moved once. Errors are ignored.
+legacy_link() {
+	if [ -f "$2" ] && [ ! -L "$2" ]; then
+		[ -e "$1" ] || mv -f "$2" "$1" 2>/dev/null || true
+	fi
+	{ [ -L "$2" ] || [ ! -e "$2" ]; } && ln -sfn "$1" "$2" 2>/dev/null || true
+}
+mkdir -p "$R"
+rm -f "$F" "$F.rc" "$Q" "$L" "$T"
+# stale regular files of an older kopia-lauf in /run: drop, then link old names to the new ones
+for old in "$R/kopia-$N.fortschritt" "$R/kopia-$N.quelle" "$R/kopia-$N.lauf.json" "$R/kopia-$N.teile"; do
+	[ ! -f "$old" ] || [ -L "$old" ] || rm -f "$old"
+done
+legacy_link "$F" "$R/kopia-$N.fortschritt"
+legacy_link "$Q" "$R/kopia-$N.quelle"
+legacy_link "$L" "$R/kopia-$N.lauf.json"
+legacy_link "$T" "$R/kopia-$N.teile"
+chmod 0755 "$V" 2>/dev/null || true
+legacy_link "$H" "$V/$N.verlauf"
+legacy_link "$LA" "$V/$N.laeufe"
+legacy_link "$G" "$V/$N.groessen"
+legacy_link "$FE" "$V/$N.fertig"
+# weekly verification stamp (touched by kopia-<job>-pruefen.service): .checked, old name .geprueft
+legacy_link "$V/$N.checked" "$V/$N.geprueft"
+args=""
+for q in "$@"; do
+	case $q in *"'"*) echo "kopia-run: source with apostrophe not supported: $q" >&2; exit 2 ;; esac
+	args="$args '$q'"
+done
+follow_up=0
+[ -e "$V/$N.ok" ] && follow_up=1
+count=$#
+START=$(date +%s)
+
+# JSON text: escape quotes and backslashes
+jtext() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\000-\037'; }
+
+# folders_json: ["a","b"]
+folders_json() {
+	sep=""; printf '['
+	for o in "$@"; do printf '%s"%s"' "$sep" "$(jtext "$o")"; sep=","; done
+	printf ']'
+}
+FOLDERS=$(folders_json "$@")
+
+# part_json <path> <last progress line> <seconds> <finished 1|0>
+# numbers from "N hashed (X), M cached (Y), uploaded Z ..." (Kopia counts per source)
+part_json() {
+	LC_ALL=C P=$(jtext "$1") Z=$2 S=$3 FE=$4 awk '
+	function bytes(s,   a, n, m) {
+		n = split(s, a, " "); m = 1
+		if (a[2] == "KB") m = 1e3; else if (a[2] == "MB") m = 1e6; else if (a[2] == "GB") m = 1e9
+		else if (a[2] == "TB") m = 1e12; else if (a[2] == "PB") m = 1e15
+		else if (a[2] == "KiB") m = 1024; else if (a[2] == "MiB") m = 1048576
+		else if (a[2] == "GiB") m = 1073741824; else if (a[2] == "TiB") m = 1099511627776
+		return a[1] * m
+	}
+	function grab(re, tail,   s) {
+		if (!match(z, re)) return ""
+		s = substr(z, RSTART, RLENGTH); sub(tail, "", s); return s
+	}
+	BEGIN {
+		z = ENVIRON["Z"]
+		h = grab("[0-9]+ hashed \\(", " hashed \\($"); hb = grab("hashed \\([^)]*\\)", "^hashed \\("); sub(/\)$/, "", hb)
+		c = grab("[0-9]+ cached \\(", " cached \\($"); cb = grab("cached \\([^)]*\\)", "^cached \\("); sub(/\)$/, "", cb)
+		u = grab("uploaded [^,]*", "^uploaded "); sub(/ +$/, "", u)
+		printf "{\"pfad\":\"%s\",\"gelesen_b\":%.0f,\"unveraendert_b\":%.0f,\"hochgeladen_b\":%.0f,\"dateien\":%d,\"dateien_unveraendert\":%d,\"sekunden\":%d",
+			ENVIRON["P"], bytes(hb), bytes(cb), bytes(u), h + c, c + 0, ENVIRON["S"] + 0
+		if (ENVIRON["FE"] != "1") printf ",\"fertig\":false"
+		printf "}\n"
+	}' </dev/null
+}
+
+# run_json <no> <path> <source start>: write the state of the running run atomically
+run_json() {
+	{
+		printf '{"start":%s,"quellen_gesamt":%s,"ordner":%s,"quellen":[' "$START" "$count" "$FOLDERS"
+		[ ! -s "$T" ] || paste -sd, "$T" | tr -d '\n'
+		printf '],"aktuell":{"nr":%s,"pfad":"%s","start":%s}}\n' "$1" "$(jtext "$2")" "$3"
+	} > "$L.neu" 2>/dev/null && chmod 0644 "$L.neu" && mv -f "$L.neu" "$L" || true
+}
+
+# numbers <last progress line>: "total_b TAB uploaded_b TAB files" (hashed + cached)
+numbers() {
+	LC_ALL=C Z=$1 awk '
+	function bytes(s,   a, m) {
+		split(s, a, " "); m = 1
+		if (a[2] == "KB") m = 1e3; else if (a[2] == "MB") m = 1e6; else if (a[2] == "GB") m = 1e9
+		else if (a[2] == "TB") m = 1e12; else if (a[2] == "PB") m = 1e15
+		else if (a[2] == "KiB") m = 1024; else if (a[2] == "MiB") m = 1048576
+		else if (a[2] == "GiB") m = 1073741824; else if (a[2] == "TiB") m = 1099511627776
+		return a[1] * m
+	}
+	function grab(re, tail,   s) {
+		if (!match(z, re)) return ""
+		s = substr(z, RSTART, RLENGTH); sub(tail, "", s); return s
+	}
+	BEGIN {
+		z = ENVIRON["Z"]
+		h = grab("[0-9]+ hashed \\(", " hashed \\($"); hb = grab("hashed \\([^)]*\\)", "^hashed \\("); sub(/\)$/, "", hb)
+		c = grab("[0-9]+ cached \\(", " cached \\($"); cb = grab("cached \\([^)]*\\)", "^cached \\("); sub(/\)$/, "", cb)
+		u = grab("uploaded [^,]*", "^uploaded "); sub(/ +$/, "", u)
+		printf "%.0f\t%.0f\t%d\n", bytes(hb) + bytes(cb), bytes(u), h + c
+	}' </dev/null
+}
+
+# Determine source sizes in the background (kopia-sizes: only when older than 7 days or unknown,
+# lowest priority, errors are ignored).
+if [ "${KOPIA_RUN_NO_ESTIMATE:-${KOPIA_LAUF_OHNE_SCHAETZUNG:-0}}" != 1 ] && [ -x "${KOPIA_SIZES:-${KOPIA_GROESSEN:-/usr/lib/nasmelder/kopia-sizes}}" ]; then
+	( "${KOPIA_SIZES:-${KOPIA_GROESSEN:-/usr/lib/nasmelder/kopia-sizes}}" "$N" "$@" ) </dev/null >/dev/null 2>&1 &
+fi
+
+# optional dump of the app databases (see the header); the backup runs whatever happens here
+APP_DUMP=${KOPIA_APP_DUMP:-/usr/lib/ananas/ananas-app-dump}
+if [ "${KOPIA_RUN_NO_APP_DUMP:-0}" != 1 ] && [ -x "$APP_DUMP" ]; then
+	if [ "${ANANAS_APP_DUMP_DONE:-0}" != 1 ]; then
+		echo "app dump:"
+		"$APP_DUMP" </dev/null 2>&1 || echo "app dump: failed or incomplete (backup continues)"
+	fi
+else
+	APP_DUMP=
+fi
+
+# Signals: when the service stops (restart, systemctl stop) SIGTERM also hits this script.
+# It must still record the run after Kopia has ended; the output reader below therefore
+# ignores SIGTERM and ends with Kopia's output stream.
+trap : TERM INT HUP
+{ rc=0; script -qfec "kopia snapshot create --progress-update-interval=$INTERVAL $args" /dev/null </dev/null || rc=$?; echo "$rc" > "$F.rc"; } |
+	( trap '' TERM INT HUP; exec stdbuf -o0 tr '\r' '\n' ) | {
+	trap '' TERM INT HUP
+	nr=0; source=""; last=""; open_src=0; qstart=0
+	while IFS= read -r l; do
+		case $l in
+		*" hashed ("*)
+			last=$l; printf '%s\n' "$l" > "$F" ;;
+		"Snapshotting "*)
+			printf '%s\n' "$l"
+			# previous source without "Created snapshot": aborted, last state
+			if [ "$open_src" = 1 ]; then
+				part_json "$source" "$last" "$(( $(date +%s) - qstart ))" 0 >> "$T" 2>/dev/null || true
+			fi
+			nr=$((nr + 1)); source=${l#*:}; source=${source% ...}; last=""
+			rm -f "$F"
+			printf '%s\t%s\t%s\n' "$nr" "$count" "$source" > "$Q"
+			open_src=1; qstart=$(date +%s)
+			run_json "$nr" "$source" "$qstart" ;;
+		"Created snapshot "*)
+			printf '%s\n' "$l"
+			if [ "$follow_up" = 1 ] && [ -n "$last" ]; then
+				printf '%s\t%s\t%s\n' "$(date +%s)" "$source" "$last" >> "$H"
+			fi
+			if [ "$open_src" = 1 ]; then
+				part_json "$source" "$last" "$(( $(date +%s) - qstart ))" 1 >> "$T" 2>/dev/null || true
+				{
+					printf '%s\t%s\t' "$(date +%s)" "$source"; numbers "$last"
+				} >> "$FE" 2>/dev/null && chmod 0644 "$FE" 2>/dev/null || true
+				open_src=0
+				run_json "$nr" "$source" "$qstart"
+			fi
+			last="" ;;
+		*[![:space:]]*)
+			printf '%s\n' "$l" ;;
+		esac
+	done
+	if [ "$open_src" = 1 ]; then
+		part_json "$source" "$last" "$(( $(date +%s) - qstart ))" 0 >> "$T" 2>/dev/null || true
+	fi
+}
+rc=$(cat "$F.rc" 2>/dev/null || echo 1)
+rm -f "$F.rc" "$Q" "$F"
+# containers stopped for the copy (quiesce=stop) run again
+[ -z "$APP_DUMP" ] || "$APP_DUMP" --resume </dev/null 2>&1 || true
+[ "$rc" != 0 ] || rm -f "$FE"
+
+# record the run (also on failure and first backup)
+{
+	printf '{"start":%s,"ende":%s,"rc":%s,"ordner":%s,"quellen":[' "$START" "$(date +%s)" "$rc" "$FOLDERS"
+	[ ! -s "$T" ] || paste -sd, "$T" | tr -d '\n'
+	printf ']}\n'
+} >> "$LA" 2>/dev/null && chmod 0644 "$LA" 2>/dev/null || true
+rm -f "$L" "$L.neu" "$T"
+# about 90 days are enough
+if [ -f "$H" ] && [ "$(wc -l < "$H")" -gt 5000 ]; then
+	tail -n 4000 "$H" > "$H.neu" && mv "$H.neu" "$H"
+fi
+chmod 0644 "$H" 2>/dev/null || true
+if [ -f "$LA" ] && [ "$(wc -l < "$LA")" -gt 2500 ]; then
+	tail -n 2000 "$LA" > "$LA.neu" && chmod 0644 "$LA.neu" && mv "$LA.neu" "$LA" || true
+fi
+exit "$rc"

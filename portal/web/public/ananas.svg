@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="goldMain" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8D053"/>
+      <stop offset="50%" stop-color="#E5A922"/>
+      <stop offset="100%" stop-color="#B87A14"/>
+    </linearGradient>
+    <linearGradient id="goldLight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FCE48A"/>
+      <stop offset="100%" stop-color="#DDA01E"/>
+    </linearGradient>
+    <linearGradient id="nasBlueTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4AA3E8"/>
+      <stop offset="100%" stop-color="#2E86C1"/>
+    </linearGradient>
+    <clipPath id="pineappleClip">
+      <ellipse cx="235" cy="300" rx="112" ry="138"/>
+    </clipPath>
+  </defs>
+
+  <!-- Blätterkrone -->
+  <g stroke="#181C20" stroke-width="10" stroke-linejoin="round">
+    <path d="M235 162 C215 110, 218 65, 235 30 C252 65, 255 110, 235 162 Z" fill="url(#goldLight)"/>
+    <path d="M226 165 C190 120, 175 80, 175 50 C205 75, 222 115, 232 162 Z" fill="url(#goldMain)"/>
+    <path d="M244 165 C280 120, 295 80, 295 50 C265 75, 248 115, 238 162 Z" fill="url(#goldMain)"/>
+    <path d="M218 170 C175 140, 145 115, 132 95 C168 105, 198 130, 224 166 Z" fill="#C98A18"/>
+    <path d="M252 170 C295 140, 325 115, 338 95 C302 105, 272 130, 246 166 Z" fill="#C98A18"/>
+  </g>
+
+  <!-- Ananas-Körper mit Rauten-Facetten -->
+  <g clip-path="url(#pineappleClip)">
+    <rect x="115" y="155" width="240" height="290" fill="url(#goldMain)"/>
+    <polygon points="235,162 280,207 235,252 190,207" fill="url(#goldLight)" opacity="0.75"/>
+    <polygon points="190,207 235,252 190,297 145,252" fill="url(#goldLight)" opacity="0.5"/>
+    <polygon points="280,207 325,252 280,297 235,252" fill="#C58315" opacity="0.65"/>
+    <polygon points="235,252 280,297 235,342 190,297" fill="url(#goldLight)" opacity="0.6"/>
+    <polygon points="190,297 235,342 190,387 145,342" fill="#B87712" opacity="0.55"/>
+    <polygon points="235,342 280,387 235,432 190,387" fill="url(#goldLight)" opacity="0.45"/>
+
+    <g stroke="#181C20" stroke-width="11" stroke-linecap="round">
+      <line x1="120" y1="227" x2="295" y2="52"/>
+      <line x1="120" y1="317" x2="365" y2="72"/>
+      <line x1="120" y1="407" x2="365" y2="162"/>
+      <line x1="175" y1="442" x2="365" y2="252"/>
+      <line x1="265" y1="442" x2="365" y2="342"/>
+
+      <line x1="350" y1="227" x2="175" y2="52"/>
+      <line x1="350" y1="317" x2="105" y2="72"/>
+      <line x1="350" y1="407" x2="105" y2="162"/>
+      <line x1="295" y1="442" x2="105" y2="252"/>
+      <line x1="205" y1="442" x2="105" y2="342"/>
+    </g>
+  </g>
+  <ellipse cx="235" cy="300" rx="112" ry="138" fill="none" stroke="#181C20" stroke-width="11"/>
+
+  <!-- Isometrisches 3-Bay NAS-Gehäuse -->
+  <g stroke="#181C20" stroke-width="10" stroke-linejoin="round">
+    <polygon points="345,258 418,288 345,318 272,288" fill="url(#nasBlueTop)"/>
+    <polygon points="272,288 345,318 345,356 272,326" fill="#2E86C1"/>
+    <polygon points="272,326 345,356 345,394 272,364" fill="#2E86C1"/>
+    <polygon points="272,364 345,394 345,432 272,402" fill="#2E86C1"/>
+    <polygon points="345,318 418,288 418,326 345,356" fill="#21618C"/>
+    <polygon points="345,356 418,326 418,364 345,394" fill="#21618C"/>
+    <polygon points="345,394 418,364 418,402 345,432" fill="#21618C"/>
+    <line x1="286" y1="308" x2="302" y2="315" stroke="#181C20" stroke-width="7" stroke-linecap="round"/>
+    <line x1="286" y1="346" x2="302" y2="353" stroke="#181C20" stroke-width="7" stroke-linecap="round"/>
+    <line x1="286" y1="384" x2="302" y2="391" stroke="#181C20" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>

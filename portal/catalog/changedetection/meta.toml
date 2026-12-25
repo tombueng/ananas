@@ -1,0 +1,36 @@
+id = "changedetection"
+name = "changedetection.io"
+description = "Webseiten auf Änderungen prüfen und benachrichtigen."
+description_en = "Watch web pages for changes and get notified."
+long_description = """changedetection.io beobachtet Webseiten und meldet, wenn sich etwas ändert. Es ist nützlich für Preise, Verfügbarkeit, Ankündigungen, Behördenseiten oder alles, wofür es keinen Newsfeed gibt.
+
+Funktionen: Seiten oder einzelne Bereiche per CSS- oder XPath-Auswahl überwachen, Textunterschiede farbig anzeigen, Prüfintervalle pro Seite, Filter für Rauschen, Benachrichtigung per E-Mail, ntfy, Gotify und vielen weiteren Wegen. Es ersetzt Online-Dienste wie Visualping.
+
+Hinweise: Etwa 384 MB RAM. Seiten, die erst per JavaScript aufgebaut werden, brauchen einen zusätzlichen Browser-Dienst. Es gibt keine Benutzerverwaltung und keine Anmeldung mit dem Portal-Konto, höchstens ein einfaches Passwort für die Oberfläche."""
+long_description_en = """changedetection.io watches web pages and tells you when something changes. It is useful for prices, availability, announcements, official pages or anything without a news feed.
+
+Features: watch whole pages or single areas using CSS or XPath selection, show text differences in colour, check intervals per page, filters for noise, notifications by email, ntfy, Gotify and many other channels. It replaces online services such as Visualping.
+
+Notes: about 384 MB of RAM. Pages built by JavaScript need an additional browser service. There are no user accounts and no sign-in with the portal account, at most a simple password for the interface."""
+category = "Werkzeuge"
+image = "ghcr.io/dgtlmoon/changedetection.io:0.71.1"
+license = "Apache-2.0"
+homepage = "https://changedetection.io"
+web_port = 8094
+web_scheme = "http"
+memory_mb = 384
+arch = ["amd64", "arm64"]
+ports = ["8094/tcp"]
+folders = ["data"]
+notice = "Ab Werk ohne Passwort; gleich unter Einstellungen eines setzen."
+notice_en = "No password by default; set one under settings right away."
+needs_ack = true
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (nur ein Passwort). Das Passwort setzen und nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (a single password). Set the password and run in the LAN only."

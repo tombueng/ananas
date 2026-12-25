@@ -1,0 +1,56 @@
+id = "linkwarden"
+name = "Linkwarden"
+description = "Gemeinsame Lesezeichen-Sammlung mit Archivierung: speichert Seiten als Screenshot und PDF, mit Sammlungen, Schlagwörtern und Freigabe."
+description_en = "Shared bookmark collection with archiving: saves pages as screenshot and PDF, with collections, tags and sharing."
+long_description = """Linkwarden ist eine gemeinsame Lesezeichen-Sammlung mit Archivierung: Jede gespeicherte Seite wird als Screenshot und PDF festgehalten, damit sie auch lesbar bleibt, wenn sie online verschwindet. Es ist für Familien, Teams oder Rechercheprojekte gedacht.
+
+Funktionen: Sammlungen und Unter-Sammlungen, Schlagwörter, Volltextsuche, Freigabe für andere Benutzer oder öffentlich, Browser-Erweiterung, Import von Lesezeichen und Lesemodus. Es ersetzt zum Beispiel Raindrop.io.
+
+Hinweise: Das Limit liegt bei 2 GB RAM, weil zum Archivieren ein Browser im Hintergrund läuft. Archive brauchen Speicherplatz. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine Handy-App gibt es, die Oberfläche funktioniert aber auch im mobilen Browser."""
+long_description_en = """Linkwarden is a shared bookmark collection with archiving: every saved page is kept as a screenshot and PDF, so it stays readable even if it disappears online. It is meant for families, teams or research projects.
+
+Features: collections and sub-collections, tags, full-text search, sharing with other users or publicly, browser extension, bookmark import and a reader mode. It replaces services such as Raindrop.io.
+
+Notes: the limit is 2 GB of RAM because a browser runs in the background for archiving. Archives need storage. Sign-in with the portal account (SSO) is set up. A phone app exists, but the interface also works in a mobile browser."""
+category = "Werkzeuge"
+image = "ghcr.io/linkwarden/linkwarden:v2.17.0"
+license = "AGPL-3.0-only"
+homepage = "https://linkwarden.app"
+web_port = 3036
+web_scheme = "http"
+memory_mb = 2048
+arch = ["amd64", "arm64"]
+ports = ["3036/tcp"]
+folders = ["data"]
+notice = "Beim ersten Aufruf ein Konto anlegen (das erste Konto ist Administrator). Das Archivieren (Browser im Container, Screenshots, PDFs) braucht Speicher und Zeit: nur DS218+. Läuft nicht auf der DS213j; dort ist linkding die kleine Alternative."
+notice_en = "Create an account on first access (the first account is the administrator). Archiving (browser in the container, screenshots, PDFs) needs memory and time: DS218+ only. Does not run on the DS213j; linkding is the small alternative there."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "NEXTAUTH_SECRET"
+generate = "secret"
+description = "Geheimer Schlüssel der Anmeldung (nicht ändern)"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:3036"
+description = "Adresse, unter der Linkwarden aufgerufen wird"
+
+[[env]]
+name = "DB_PASSWORD"
+generate = "password"
+description = "Passwort der Datenbank (nur intern)"
+
+[customization]
+adapter = "linkwarden"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto (Knopf „Portal“); Konten werden beim ersten Anmelden angelegt, eine Zuordnung von Administratoren gibt es nicht. Die Registrierung per E-Mail bleibt offen (sie legt auch das erste Konto an) und das Konto der Einrichtung bleibt als Notzugang."
+notice_sso_en = "Sign in with your portal account (\"Portal\" button); accounts are created at first sign-in, there is no administrator mapping. Registration by e-mail stays open (it also creates the first account) and the set-up account stays as emergency access."
+
+[backup]
+dump_service = "db"
+dump_command = "pg_dumpall -U \"$POSTGRES_USER\""
+dump_file = "postgres.sql"

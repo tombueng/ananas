@@ -1,0 +1,51 @@
+id = "aria2"
+name = "Aria2 mit AriaNg"
+description = "Leichter Download-Manager für HTTP, FTP und BitTorrent mit der Weboberfläche AriaNg."
+description_en = "Lightweight download manager for HTTP, FTP and BitTorrent with the AriaNg web interface."
+long_description = """Aria2 ist ein schlanker Download-Manager für HTTP, FTP und BitTorrent. Die Weboberfläche AriaNg macht ihn im Browser bedienbar. Er passt für alle, die große Dateien direkt auf dem NAS herunterladen wollen, statt dafür einen PC laufen zu lassen.
+
+Funktionen: mehrere Downloads parallel, Aufteilung einer Datei in mehrere Verbindungen, Fortsetzen abgebrochener Downloads, Torrents und Magnet-Links, Geschwindigkeitsbegrenzung und Fernsteuerung über einen RPC-Schlüssel, den man in AriaNg einträgt.
+
+Hinweise: Sehr sparsam, etwa 128 MB RAM. Es gibt keine Benutzerverwaltung und keine Anmeldung mit dem Portal-Konto; der Zugang wird über den RPC-Schlüssel geschützt. Eine eigene Handy-App gibt es nicht, die Oberfläche läuft im Browser."""
+long_description_en = """Aria2 is a lean download manager for HTTP, FTP and BitTorrent. The AriaNg web interface makes it usable from the browser. It suits anyone who wants to download large files directly on the NAS instead of leaving a PC running.
+
+Features: several downloads in parallel, splitting a file over multiple connections, resuming interrupted downloads, torrents and magnet links, speed limits, and remote control through an RPC secret that you enter in AriaNg.
+
+Notes: very frugal, about 128 MB of RAM. There are no user accounts and no sign-in with the portal account; access is protected by the RPC secret. There is no dedicated phone app; the interface runs in the browser."""
+category = "Netzwerk"
+image = "hurlenko/aria2-ariang:1.3.15"
+license = "GPL-2.0-or-later"
+homepage = "https://github.com/hurlenko/aria2-ariang-docker"
+web_port = 8105
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64"]
+ports = ["8105/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "AriaNg verbindet sich mit dem aria2-Dienst über die Adresse dieser App; den RPC-Schlüssel (RPC_SECRET, steht in der .env) in AriaNg unter AriaNg-Einstellungen → RPC eintragen. Heruntergeladen wird nach DOWNLOAD_DIR (Vorgabe /volume1/downloads). Welche Inhalte geladen werden, liegt in der Verantwortung des Benutzers. Das Image wird von einem Einzelentwickler gepflegt (aria2 selbst selten aktualisiert). Läuft auch auf der DS213j."
+notice_en = "AriaNg connects to the aria2 service through the address of this app; enter the RPC key (RPC_SECRET, in the .env) in AriaNg under AriaNg Settings → RPC. Downloads go to DOWNLOAD_DIR (default /volume1/downloads). What gets downloaded is the user's own responsibility. The image is maintained by a single developer (aria2 itself is updated rarely). Also runs on the DS213j."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "RPC_SECRET"
+generate = "password"
+description = "Schlüssel für die Fernsteuerung von aria2 (in AriaNg einzutragen)"
+show = true
+
+[[env]]
+name = "DOWNLOAD_DIR"
+generate = "dir:/volume1/downloads|./downloads"
+description = "Ordner für die heruntergeladenen Dateien"
+
+[customization]
+sso = "no"
+no_sso = "Die Oberfläche selbst hat keine Anmeldung; geschützt ist nur die Fernsteuerung durch den RPC-Schlüssel. Nur im LAN betreiben."
+no_sso_en = "The interface itself has no sign-in; only the remote control is protected by the RPC key. Run in the LAN only."

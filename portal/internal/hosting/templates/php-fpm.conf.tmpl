@@ -1,0 +1,21 @@
+; Written by nasportal (hosting). Do not edit.
+[global]
+error_log = /proc/self/fd/2
+daemonize = no
+
+[www]
+listen = 9000
+pm = ondemand
+pm.max_children = @@CHILDREN@@
+pm.process_idle_timeout = 10s
+pm.max_requests = 500
+clear_env = no
+catch_workers_output = yes
+decorate_workers_output = no
+php_admin_value[open_basedir] = /www:/data:/tmp
+php_admin_value[upload_tmp_dir] = /tmp
+php_admin_value[session.save_path] = /tmp
+php_admin_value[error_log] = /proc/self/fd/2
+php_admin_flag[log_errors] = on
+php_admin_flag[expose_php] = off
+php_admin_value[disable_functions] = exec,passthru,shell_exec,system,proc_open,popen,pcntl_exec

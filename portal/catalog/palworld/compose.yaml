@@ -1,0 +1,29 @@
+# Palworld Server (thijsvanloef/palworld-server-docker, MIT), https://github.com/thijsvanloef/palworld-server-docker
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# Keine Weboberfläche: nur der Spielport (UDP). Braucht mindestens 8 GB Arbeitsspeicher.
+services:
+  palworld:
+    image: thijsvanloef/palworld-server-docker:v2.8.1-linux
+    restart: unless-stopped
+    ports:
+      - "8211:8211/udp"
+    environment:
+      TZ: ${TZ}
+      PUID: "1000"
+      PGID: "1000"
+      PORT: "8211"
+      SERVER_NAME: ${SERVER_NAME}
+      PLAYERS: ${PLAYERS}
+      SERVER_PASSWORD: ${SERVER_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      # replaces the deprecated MULTITHREADING; the DS218+ has 2 cores
+      ENABLE_PERF_THREADING_ARGS: "true"
+      WORKER_THREADS_SERVER: "2"
+      RCON_ENABLED: "true"
+      RCON_PORT: "25575"
+      COMMUNITY: "false"
+      UPDATE_ON_BOOT: "true"
+    volumes:
+      - ./data:/palworld
+    stop_grace_period: 2m
+    mem_limit: 10g

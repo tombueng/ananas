@@ -1,0 +1,22 @@
+# Navidrome – Musikserver (GPL-3.0), https://www.navidrome.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  navidrome:
+    image: deluan/navidrome:0.64.2
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:4533"
+    environment:
+      TZ: ${TZ}
+      ND_SCANSCHEDULE: 1h
+      ND_LOGLEVEL: info
+    volumes:
+      - ./data:/data
+      - type: bind
+        source: ${MUSIC_DIR}
+        target: /music
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 384m

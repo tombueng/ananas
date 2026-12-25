@@ -1,0 +1,19 @@
+# linkding – Lesezeichen (MIT), https://linkding.link
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  linkding:
+    image: sissbruecker/linkding:1.47.0
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:9090"
+    environment:
+      TZ: ${TZ}
+      LD_SUPERUSER_NAME: admin
+      LD_SUPERUSER_PASSWORD: ${ADMIN_PASSWORD}
+    volumes:
+      - ./data:/etc/linkding/data
+    mem_limit: 384m

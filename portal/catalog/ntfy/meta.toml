@@ -1,0 +1,41 @@
+id = "ntfy"
+name = "ntfy"
+description = "Benachrichtigungen per HTTP an Handy und Desktop schicken."
+description_en = "Send notifications to phones and desktops via HTTP."
+long_description = """ntfy verschickt Benachrichtigungen per einfachem HTTP-Aufruf an Handy und Desktop. Skripte, Sicherungen oder Dienste im Heimnetz melden sich mit einem Befehl wie curl, und die Nachricht erscheint sofort. Es ist für alle, die Warnungen ohne Fremdanbieter bekommen wollen.
+
+Funktionen: Themen, die man abonniert, Prioritäten, Schlagwörter und Symbole, Aktionsknöpfe, Anhänge, Zeitverzögerung, Zugriffsrechte pro Thema und eine Weboberfläche. Es ersetzt Dienste wie Pushover.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM. Es gibt Apps für Android und iOS; für zuverlässige Mitteilungen auf iOS wird meist der Relay-Dienst des Projekts benötigt. Von außerhalb muss ntfy erreichbar sein. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """ntfy sends notifications to phones and desktops through a simple HTTP call. Scripts, backups or services in the home network report with one command such as curl, and the message appears immediately. It is for anyone who wants alerts without a third-party provider.
+
+Features: topics you subscribe to, priorities, tags and icons, action buttons, attachments, delayed delivery, access rights per topic and a web interface. It replaces services such as Pushover.
+
+Notes: very frugal, about 128 MB of RAM. Apps exist for Android and iOS; reliable notifications on iOS usually need the project's relay service. ntfy must be reachable from outside to reach phones away from home. There is no sign-in with the portal account."""
+category = "Netzwerk"
+image = "binwiederhier/ntfy:v2.38.3"
+license = "Apache-2.0 OR GPL-2.0-only"
+homepage = "https://ntfy.sh"
+web_port = 8089
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8089/tcp"]
+folders = ["data"]
+notice = "Ab Werk darf jeder im Netz Nachrichten senden und lesen. Für Zugriffsschutz NTFY_AUTH_DEFAULT_ACCESS=deny-all in compose.yaml setzen und Benutzer mit ntfy user add anlegen."
+notice_en = "By default anyone on the network may publish and read. To restrict, set NTFY_AUTH_DEFAULT_ACCESS=deny-all in compose.yaml and add users with ntfy user add."
+needs_ack = true
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:8089"
+description = "Adresse, unter der ntfy aufgerufen wird"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (eigene Benutzer und Zugriffstoken). Nur im LAN betreiben, Zugriffsschutz mit deny-all setzen."
+no_sso_en = "No OpenID sign-in (own users and access tokens). Run in the LAN only, set deny-all access."

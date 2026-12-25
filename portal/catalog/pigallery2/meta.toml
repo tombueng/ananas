@@ -1,0 +1,43 @@
+id = "pigallery2"
+name = "PiGallery2"
+description = "Fotogalerie, die einen vorhandenen Bilderordner ohne Umbau anzeigt."
+description_en = "Photo gallery that shows an existing picture folder without reorganising it."
+long_description = """PiGallery2 ist eine Fotogalerie, die einen bestehenden Ordnerbaum so anzeigt, wie er ist. Es ist für alle gedacht, die ihre Bilder schon in Ordnern sortiert haben und diese im Browser durchsehen wollen, ohne dass ein Programm sie umbaut oder verschiebt.
+
+Funktionen: Ordneransicht mit Vorschaubildern, Suche und Filter (Ort, Person, Datum, Stichwörter aus den Bilddaten), Kartenansicht, Diashow, Freigabe per Link, Videos, mehrere Benutzer mit Rechten. Die Originale werden nur gelesen.
+
+Hinweise: Etwa 512 MB RAM; das erste Einlesen großer Sammlungen dauert. Die Bilder werden nur lesend eingebunden, Vorschaubilder und Datenbank liegen im App-Ordner. Eine KI-Gesichtserkennung gibt es nicht; dafür ist PhotoPrism da."""
+long_description_en = """PiGallery2 is a photo gallery that shows an existing folder tree as it is. It is meant for anyone who has already sorted their pictures in folders and wants to browse them in the browser without a program reorganising or moving them.
+
+Features: folder view with thumbnails, search and filters (place, person, date, keywords from the image data), map view, slideshow, sharing by link, videos, several users with permissions. The originals are only read.
+
+Notes: about 512 MB of RAM; the first scan of large collections takes a while. The pictures are mounted read-only; thumbnails and database live in the app folder. There is no AI face recognition; use PhotoPrism for that."""
+category = "Medien"
+image = "bpatrik/pigallery2:3.5.2"
+license = "MIT"
+homepage = "https://bpatrik.github.io/pigallery2/"
+web_port = 8118
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8118/tcp"]
+folders = ["config", "db", "tmp"]
+notice = "Erster Aufruf: Benutzer admin mit Passwort admin, sofort ändern. Die Bilder (IMAGES_DIR) werden nur lesend eingebunden. Das erste Einlesen großer Sammlungen dauert."
+notice_en = "First visit: user admin with password admin, change it immediately. The pictures (IMAGES_DIR) are mounted read-only. The first scan of large collections takes a while."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "IMAGES_DIR"
+generate = "dir:/volume1/photo|./images"
+description = "Ordner mit den Bildern (wird nur lesend eingebunden)"
+
+[customization]
+sso = "no"
+no_sso = "PiGallery2 hat eigene Benutzer ohne OpenID. Nur im LAN betreiben."
+no_sso_en = "PiGallery2 has its own users without OpenID. Run in the LAN only."
+
+[backup]
+exclude = ["tmp/"]

@@ -1,0 +1,60 @@
+id = "rclone"
+name = "rclone Cloud-Sync"
+description = "Dropbox, Google Drive, OneDrive und über 70 weitere Clouds mit den NAS-Ordnern verbinden: Weboberfläche, Kopieren, Spiegeln und zeitgesteuerter Abgleich in beide Richtungen."
+description_en = "Connect Dropbox, Google Drive, OneDrive and 70+ other clouds with the NAS folders: web interface, copy, mirror and scheduled two-way sync."
+long_description = """rclone verbindet Dropbox, Google Drive, OneDrive und über 70 weitere Cloud-Speicher mit den NAS-Ordnern. Es ist für alle gedacht, die Daten aus der Cloud auf dem NAS spiegeln oder umgekehrt sichern wollen.
+
+Funktionen: Weboberfläche zum Einrichten der Verbindungen, Kopieren und Spiegeln von Ordnern, zeitgesteuerter Abgleich in beide Richtungen, Verschlüsselung der Ablage in der Cloud, Prüfsummenvergleich und Bandbreitenbegrenzung.
+
+Hinweise: Das Limit liegt bei 640 MB RAM. Die Anmeldung bei den Cloud-Anbietern muss pro Dienst selbst autorisiert werden. Ein beidseitiger Abgleich kann bei Fehlbedienung Dateien löschen, daher erst mit Probeläufen testen. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """rclone connects Dropbox, Google Drive, OneDrive and more than 70 other cloud storages with the NAS folders. It is meant for anyone who wants to mirror cloud data to the NAS or back up the other way round.
+
+Features: a web interface for setting up connections, copying and mirroring folders, scheduled two-way sync, encryption of what is stored in the cloud, checksum comparison and bandwidth limits.
+
+Notes: the limit is 640 MB of RAM. Each cloud provider must be authorised separately. A two-way sync can delete files if used wrongly, so test with dry runs first. There is no sign-in with the portal account."""
+category = "Dateien"
+image = "rclone/rclone:1.76.0"
+license = "MIT"
+homepage = "https://rclone.org"
+web_port = 5572
+web_scheme = "http"
+memory_mb = 640
+arch = ["amd64", "arm64"]
+ports = ["5572/tcp", "5573/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Die Weboberfläche (Port 5572) fragt beim Anmelden die Adresse der Schnittstelle (http://<NAS>:5573), den Benutzer admin und das Startpasswort ab; die Schnittstelle ist durch dieses Passwort geschützt, die Seite selbst nicht. Clouds mit OAuth (Dropbox, Google, OneDrive) brauchen ein Token: auf einem Rechner mit Browser `rclone authorize \"dropbox\"` ausführen und das Token beim Anlegen der Verbindung einfügen. Der Ordner DATA_DIR erscheint im Container unter /data (Vorgabe /volume1, also /data/<Freigabe>). Zeitgesteuerter Abgleich in beide Richtungen: Zeilen `<Verbindung>:<Pfad> /data/<Ordner>` in config/abgleich.conf (stündlich, Löschschutz 25 %). Läuft auch auf der DS213j."
+notice_en = "The web interface (port 5572) asks at sign-in for the address of the API (http://<NAS>:5573), user admin and the initial password; the API is protected by that password, the page itself is not. OAuth clouds (Dropbox, Google, OneDrive) need a token: run `rclone authorize \"dropbox\"` on a computer with a browser and paste the token when creating the remote. DATA_DIR appears in the container as /data (default /volume1, so /data/<share>). Scheduled two-way sync: lines `<remote>:<path> /data/<folder>` in config/abgleich.conf (hourly, delete guard 25 %). Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "RC_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin der Weboberfläche (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "DATA_DIR"
+generate = "dir:/volume1|./daten"
+description = "NAS-Ordner, der im Container unter /data liegt (Vorgabe: ganzes Datenvolume; für nur eine Freigabe z. B. /volume1/Cloud eintragen)"
+
+[[env]]
+name = "SYNC_MINUTES"
+default = "60"
+description = "Abstand des zeitgesteuerten Abgleichs (Minuten)"
+
+[customization]
+sso = "no"
+no_sso = "Die Weboberfläche kennt nur Benutzer und Passwort (Anmeldung an der Schnittstelle). Startpasswort behalten und nur im LAN betreiben; Zugriff von außen nur über das Portal-Gateway."
+no_sso_en = "The web interface only knows user and password (sign-in at the API). Keep the start password and run in the LAN only; access from outside only through the portal gateway."

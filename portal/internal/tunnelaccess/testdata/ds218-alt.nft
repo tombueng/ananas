@@ -1,0 +1,19 @@
+# Sicherungstunnel Remote (hw/tunnel/nas1-einrichten.sh)
+table inet tunnel_nas2
+delete table inet tunnel_nas2
+table inet tunnel_nas2 {
+	chain input {
+		type filter hook input priority filter - 5; policy accept;
+		iifname != "wg-nas2" accept
+		ct state established,related accept
+		ip saddr 10.213.218.2 tcp dport 22 accept comment "SFTP nas2-backup (Käfig)"
+		ip saddr 10.213.218.2 tcp dport 8099 accept comment "APT-Repository AnaNAS"
+		ip saddr 10.213.218.2 icmp type echo-request accept
+		counter drop
+	}
+	chain forward {
+		type filter hook forward priority filter - 5; policy accept;
+		iifname "wg-nas2" counter drop comment "kein Weg ins LAN"
+		oifname "wg-nas2" counter drop
+	}
+}

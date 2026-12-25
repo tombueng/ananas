@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload >/dev/null || true
+fi
+if [ "$1" = "purge" ]; then
+    # State (pinned versions, backups of compose.yaml). Restore points
+    # (<drive>/.ananas/appupdate) are kept on purpose: they contain user data.
+    rm -rf /var/lib/ananas-appupdate
+    rmdir /etc/ananas-appupdate 2>/dev/null || true
+fi
+exit 0

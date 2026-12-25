@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="ClamAV" fill="currentColor">
+<rect width="512" height="512" fill="none" style="fill:var(--logo-background,none);rx:var(--logo-radius,0px)"/>
+<g fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"><path d="M256 80l144 56v112c0 88-60 144-144 184-84-40-144-96-144-184V136z"/><path d="M192 256l48 48 80-96"/></g>
+</svg>

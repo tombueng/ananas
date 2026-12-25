@@ -1,0 +1,44 @@
+id = "apprise-api"
+name = "Apprise API"
+description = "Ein Eingang für Benachrichtigungen, der sie an über 100 Dienste weiterleitet."
+description_en = "One endpoint for notifications that forwards them to more than 100 services."
+long_description = """Apprise API ist ein Verteiler für Benachrichtigungen: Programme und Skripte senden eine Meldung an einen Webhook, und Apprise leitet sie an Dienste wie Telegram, Signal, ntfy, Gotify, E-Mail, Matrix oder Discord weiter. Es ist für alle gedacht, die in vielen Skripten und Programmen nicht jeden Zugang einzeln eintragen wollen.
+
+Funktionen: Konfigurationen mit Schlüssel (mehrere Ziele hinter einer Adresse), Schlagwörter zur Auswahl, Anhänge, Weboberfläche zum Anlegen und Testen, HTTP-Aufruf aus Skripten (curl). Ergänzt ntfy und Gotify im Katalog.
+
+Hinweise: Etwa 128 MB RAM. Ohne Anmeldung: wer die Adresse kennt, kann Meldungen auslösen und Konfigurationen lesen. Nur im LAN betreiben."""
+long_description_en = """Apprise API is a distributor for notifications: programs and scripts send a message to a webhook, and Apprise forwards it to services such as Telegram, Signal, ntfy, Gotify, e-mail, Matrix or Discord. It is meant for anyone who does not want to enter every account separately in many scripts and programs.
+
+Features: configurations with a key (several targets behind one address), tags for selection, attachments, a web interface for creating and testing, HTTP calls from scripts (curl). It complements ntfy and Gotify in the catalogue.
+
+Notes: about 128 MB of RAM. No sign-in: anyone who knows the address can trigger messages and read configurations. Run in the LAN only."""
+category = "Werkzeuge"
+image = "caronc/apprise:2.2.0"
+license = "MIT"
+homepage = "https://github.com/caronc/apprise-api"
+web_port = 8121
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64"]
+ports = ["8121/tcp"]
+folders = ["config", "plugin", "attach"]
+needs_ack = true
+notice = "Ohne Anmeldung: wer die Adresse kennt, kann Meldungen auslösen und Konfigurationen lesen. Nur im LAN betreiben. Die Konfigurationen enthalten Zugangsdaten der Zieldienste."
+notice_en = "No sign-in: anyone who knows the address can trigger messages and read configurations. Run in the LAN only. The configurations contain credentials of the target services."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Apprise API hat keine Benutzer und keine Anmeldung. Nur im LAN betreiben."
+no_sso_en = "Apprise API has no users and no sign-in. Run in the LAN only."

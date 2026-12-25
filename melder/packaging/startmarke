@@ -1,0 +1,30 @@
+#!/bin/sh
+# startmarke start|stop (nasmelder-startmarke.service): detects an unclean end of the previous run.
+# At start the marker is set, at a clean shutdown it is removed. If the marker of an earlier run is
+# still there at start, that run ended without a shutdown (power loss, crash, watchdog, hard
+# reset); this is then recorded in "unclean" for nasmelder (older versions: file "unsauber" with
+# the keys vorher/zuletzt; nasmelder reads both).
+set -eu
+D=${STARTMARKE_DIR:-/var/lib/nasmelder}
+M=$D/startmarke
+U=$D/unclean
+boot=$(cat "${STARTMARKE_BOOTID:-/proc/sys/kernel/random/boot_id}")
+case ${1:-} in
+start)
+	mkdir -p -m 0700 "$D"
+	if [ -s "$M" ]; then
+		before=$(head -n 1 "$M")
+		if [ "$before" != "$boot" ]; then
+			last=$(journalctl -q --no-pager -o short-unix -n 1 "_BOOT_ID=$(echo "$before" | tr -d -)" 2>/dev/null | awk '{print int($1)}') || last=""
+			printf 'boot=%s\nbefore=%s\nlast=%s\n' "$boot" "$before" "$last" > "$U"
+			echo "The previous run ended without a clean shutdown (power loss, crash or hard reset)"
+		fi
+	fi
+	echo "$boot" > "$M"
+	sync ;;
+stop)
+	rm -f "$M"
+	sync ;;
+*)
+	echo "usage: startmarke start|stop" >&2; exit 2 ;;
+esac

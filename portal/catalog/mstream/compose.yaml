@@ -1,0 +1,16 @@
+# mStream – Musik-Streaming (GPL-3.0-only), https://mstream.io
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  mstream:
+    image: linuxserver/mstream:6.35.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:3000"
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    volumes:
+      - ./config:/config
+      - ${MUSIC_DIR}:/music:ro
+    mem_limit: 384m

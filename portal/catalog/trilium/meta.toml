@@ -1,0 +1,50 @@
+id = "trilium"
+name = "Trilium Next"
+description = "Notizen als Baum mit Verknüpfungen, Markdown, Code, Skizzen und Skripten – für große Wissenssammlungen."
+description_en = "Notes as a tree with links, Markdown, code, sketches and scripts – for large knowledge collections."
+long_description = """Trilium Next ist eine Notiz-Anwendung für große Wissenssammlungen. Notizen liegen in einem Baum und können an mehreren Stellen erscheinen und miteinander verknüpft werden. Es ist für Schreibende, Forschende und alle gedacht, die ein persönliches Wiki aufbauen wollen.
+
+Funktionen: Notizbaum mit Klonen, Verknüpfungen und Attributen, Markdown und Textverarbeitung, Code-Notizen, Skizzen, Karten, Versionen, Verschlüsselung einzelner Notizen, Suche sowie Skripte zur Automatisierung. Es ersetzt Evernote oder Notion für den privaten Gebrauch.
+
+Hinweise: Etwa 512 MB RAM. Der Funktionsumfang macht die Einarbeitung aufwendiger als bei einfachen Notiz-Apps. Eine Anmeldung mit dem Portal-Konto (OpenID) ist möglich, muss aber manuell eingerichtet werden. Eine eigene Handy-App gibt es nicht, nur die mobile Oberfläche im Browser."""
+long_description_en = """Trilium Next is a note-taking application for large knowledge collections. Notes live in a tree and can appear in several places and be linked to each other. It is meant for writers, researchers and anyone who wants to build a personal wiki.
+
+Features: note tree with clones, links and attributes, Markdown and rich text, code notes, sketches, maps, versions, encryption of single notes, search and scripts for automation. It replaces Evernote or Notion for private use.
+
+Notes: about 512 MB of RAM. The wide feature set makes it harder to learn than simple note apps. Sign-in with the portal account (OpenID) is possible but must be set up manually. There is no dedicated phone app, only the mobile interface in the browser."""
+category = "Haushalt"
+image = "ghcr.io/triliumnext/trilium:v0.108.0"
+license = "AGPL-3.0-only"
+homepage = "https://triliumnext.github.io/Docs/"
+web_port = 8095
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+tenant_ok = true
+ports = ["8095/tcp"]
+folders = ["data"]
+owner = "1000:1000"
+notice = "Beim ersten Aufruf ein neues Notizbuch anlegen und das Passwort setzen. Läuft auf der DS213j nur bei kleinen Notizbüchern (viel Speicher bei Synchronisation und Suche)."
+notice_en = "On first access create a new document and set the password. On the DS213j only for small note collections (memory-hungry for sync and search)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[customization]
+sso = "manual"
+no_sso = "Trilium kann OpenID (TRILIUM_OAUTH_*), kennt aber nur einen einzigen Benutzer; Konten oder Gruppen des Portals lassen sich nicht abbilden. Bis dahin gilt das eigene Passwort."
+no_sso_en = "Trilium can do OpenID (TRILIUM_OAUTH_*) but knows a single user only; portal accounts or groups cannot be mapped. The own password applies until then."
+
+[backup]
+dump_command = "sqlite3 data/document.db \".backup '{out}'\""
+dump_needs = "data/document.db"
+dump_file = "trilium.sqlite3"

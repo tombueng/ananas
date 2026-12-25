@@ -1,0 +1,20 @@
+# Homebox – Haushaltsinventar (AGPL-3.0), https://homebox.software
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  homebox:
+    image: sysadminsmedia/homebox:0.27.1
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:7745"
+    environment:
+      TZ: ${TZ}
+      HBOX_MODE: production
+      HBOX_OPTIONS_ALLOW_REGISTRATION: "true"
+    volumes:
+      - ./data:/data
+    mem_limit: 256m

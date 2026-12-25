@@ -1,0 +1,55 @@
+id = "sonarr"
+name = "Sonarr"
+description = "Serien-Verwaltung: verfolgt Serien, benennt Folgen um und sortiert sie in die Mediathek. Braucht einen Download-Client und Prowlarr."
+description_en = "TV series manager: tracks shows, renames episodes and sorts them into the library. Needs a download client and Prowlarr."
+long_description = """Sonarr ist die Serien-Verwaltung der Arr-Familie: Es verfolgt Serien, erkennt neue Folgen, benennt sie um und sortiert sie in die Mediathek. Es ist für alle gedacht, die ihre Serien geordnet haben und neue Folgen automatisch nachholen lassen wollen.
+
+Funktionen: Serienliste mit Metadaten und Postern, Staffel- und Folgenübersicht, Qualitätsprofile, Suche und Übergabe an einen Download-Client, automatisches Umbenennen und Einsortieren, Import vorhandener Serien, Kalender und Verlauf. Die Wiedergabe übernimmt Jellyfin oder Plex.
+
+Hinweise: Sonarr braucht einen Download-Client und Prowlarr. Etwa 512 MB RAM. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Die Nutzung muss im Einklang mit dem geltenden Recht erfolgen."""
+long_description_en = """Sonarr is the TV series manager of the Arr family: it tracks shows, detects new episodes, renames them and sorts them into the library. It is meant for anyone who wants their series tidy and new episodes fetched automatically.
+
+Features: series list with metadata and posters, season and episode overview, quality profiles, searching and handing over to a download client, automatic renaming and filing, importing existing series, calendar and history. Playback is handled by Jellyfin or Plex.
+
+Notes: Sonarr needs a download client and Prowlarr. About 512 MB of RAM. There is no sign-in with the portal account. Use must comply with applicable law."""
+category = "Medien"
+image = "lscr.io/linuxserver/sonarr:4.0.20.3014-ls7"
+license = "GPL-3.0-only"
+homepage = "https://sonarr.tv"
+web_port = 8989
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8989/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Das Werkzeug verwaltet nur Dateien; welche Inhalte beschafft werden, liegt in der Verantwortung des Benutzers (nur rechtmäßig erworbene oder freie Inhalte, Urheberrecht beachten). Beim ersten Aufruf Benutzer und Passwort der Anmeldung festlegen. DATA_DIR erscheint unter /data; Downloads und Mediathek müssen darunter liegen (z. B. /data/downloads und /data/serien), damit Dateien umbenannt statt kopiert werden und die Pfade im Download-Client übereinstimmen. Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "The tool only manages files; what content is obtained is the user's own responsibility (lawfully acquired or free content only, respect copyright). On first access set a user and password for the sign-in. DATA_DIR appears at /data; downloads and library must both live below it (e.g. /data/downloads and /data/series) so files are moved instead of copied and paths match the download client. Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "DATA_DIR"
+generate = "dir:/volume1/video|./daten"
+description = "NAS-Ordner mit Downloads und Mediathek (im Container unter /data)"
+
+[customization]
+sso = "no"
+no_sso = "Sonarr kennt nur Formular- oder Basic-Anmeldung (OpenID nicht vorhanden). Beim ersten Aufruf ein Passwort setzen, nur im LAN betreiben."
+no_sso_en = "Sonarr only knows form or basic authentication (no OpenID). Set a password on first access and run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/sonarr.db \".backup '{out}'\""
+dump_needs = "config/sonarr.db"
+dump_file = "sonarr.sqlite3"
+exclude = ["config/logs/", "config/MediaCover/"]

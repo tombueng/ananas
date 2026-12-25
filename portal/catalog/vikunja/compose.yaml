@@ -1,0 +1,22 @@
+# Vikunja – Aufgaben (AGPL-3.0-or-later), https://vikunja.io
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  vikunja:
+    image: vikunja/vikunja:2.8.0
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:3456"
+    environment:
+      TZ: ${TZ}
+      VIKUNJA_SERVICE_PUBLICURL: ${PUBLIC_URL}
+      VIKUNJA_SERVICE_SECRET: ${SECRET_KEY}
+      VIKUNJA_DATABASE_PATH: /db/vikunja.db
+    volumes:
+      - ./db:/db
+      - ./files:/app/vikunja/files
+    mem_limit: 384m

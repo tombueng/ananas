@@ -1,0 +1,52 @@
+id = "lyrion"
+name = "Lyrion Music Server"
+description = "Musikserver für Netzwerk-Player (früher Logitech Media Server) mit Weboberfläche."
+description_en = "Music server for network players (formerly Logitech Media Server) with a web interface."
+long_description = """Lyrion Music Server (früher Logitech Media Server oder Squeezebox Server) spielt die Musiksammlung der NAS auf Netzwerk-Playern im ganzen Haus, auch synchron in mehreren Räumen. Er ist für alle gedacht, die Squeezebox-Geräte, Raspberry-Pi-Player (piCorePlayer, Squeezelite) oder passende Handy-Apps benutzen.
+
+Funktionen: Bibliothek mit Tags und Cover, Radio und Streaming-Dienste über Plugins, Wiedergabelisten, Wecker, mehrere Player synchron, Weboberfläche und Apps wie Material Skin für Handy und Browser. Es ergänzt Navidrome, das vor allem Handy-Apps im Subsonic-Stil bedient.
+
+Hinweise: Etwa 512 MB RAM, der erste Suchlauf einer großen Sammlung dauert. Player finden den Server über UDP-Rundruf, der im Docker-Netz nicht ankommt: die Adresse der NAS (Port 3483) muss in den Playern von Hand eingetragen werden. Läuft auch auf 32-Bit-ARM (DS213j), dort aber langsam. Eine Anmeldung mit dem Portal-Konto gibt es nicht."""
+long_description_en = """Lyrion Music Server (formerly Logitech Media Server or Squeezebox Server) plays the music collection of the NAS on network players throughout the house, also in sync in several rooms. It is meant for anyone who uses Squeezebox devices, Raspberry Pi players (piCorePlayer, Squeezelite) or matching phone apps.
+
+Features: a library with tags and cover art, radio and streaming services through plugins, playlists, alarms, several players in sync, a web interface and apps such as Material Skin for phone and browser. It complements Navidrome, which mainly serves Subsonic-style phone apps.
+
+Notes: about 512 MB of RAM, the first scan of a large collection takes a while. Players find the server by a UDP broadcast that does not arrive in the Docker network: enter the NAS address (port 3483) by hand in the players. Also runs on 32-bit ARM (DS213j), but slowly. There is no sign-in with the portal account."""
+category = "Medien"
+image = "lmscommunity/lyrionmusicserver:9.2.0"
+license = "GPL-2.0-only"
+homepage = "https://lyrion.org"
+web_port = 9000
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64", "armv7"]
+ports = ["9000/tcp", "3483/tcp", "3483/udp"]
+folders = ["config", "playlist"]
+owner = "1000:1000"
+notice = "Die Musik wird nur gelesen (aus /volume1/music, sonst aus dem App-Ordner music). Im Player die Adresse der NAS (Port 3483) von Hand eintragen, weil der Rundruf im Docker-Netz nicht ankommt. Die Weboberfläche ist ab Werk ohne Passwort: unter Einstellungen → Erweitert → Sicherheit eines setzen."
+notice_en = "The music is mounted read-only (/volume1/music, otherwise the app folder music). Enter the NAS address (port 3483) in the player by hand because the broadcast does not arrive in the Docker network. The web interface starts without a password: set one under Settings, Advanced, Security."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "MUSIC_DIR"
+generate = "dir:/volume1/music|./music"
+description = "Ordner mit der Musiksammlung (nur lesend eingebunden)"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (höchstens ein einfaches Passwort der Weboberfläche). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (at most one simple password for the web interface). Run in the LAN only."
+
+[backup]
+exclude = ["config/cache/"]

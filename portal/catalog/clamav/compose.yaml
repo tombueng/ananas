@@ -1,0 +1,47 @@
+# ClamAV – Virenscanner (GPL-2.0-only), https://www.clamav.net
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# clamav: clamd + freshclam (Signaturen). pruefen: regelmäßiger Lauf von clamscan über /scan,
+#         Bericht nach /berichte (nichts wird gelöscht).
+services:
+  clamav:
+    image: clamav/clamav:1.5.5
+    restart: unless-stopped
+    ports:
+      - "${CLAMD_BIND}:3310:3310"
+    environment:
+      TZ: ${TZ}
+      CLAMAV_NO_FRESHCLAMD: "false"
+    volumes:
+      - ./db:/var/lib/clamav
+    mem_limit: 1536m
+
+  pruefen:
+    image: clamav/clamav:1.5.5
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        until ls /var/lib/clamav/main.c*d /var/lib/clamav/daily.c*d >/dev/null 2>&1; do echo "warte auf die Signaturen"; sleep 30; done
+        while true; do
+          sleep 120
+          d=$$(date +%F_%H%M)
+          echo "Prüflauf $$d: /scan" > /berichte/letzter.log
+          clamscan -r -i --database=/var/lib/clamav --exclude-dir='^/scan/@' --exclude-dir='/\.snapshots' --exclude-dir='/@eaDir' /scan >> /berichte/letzter.log 2>&1
+          rc=$$?
+          echo "Ende: $$(date +%F_%T), Ergebnis $$rc (0 = nichts gefunden, 1 = Funde)" >> /berichte/letzter.log
+          cp /berichte/letzter.log "/berichte/bericht-$$d.log"
+          sleep $$(( $$SCAN_DAYS * 86400 ))
+        done
+    environment:
+      TZ: ${TZ}
+      SCAN_DAYS: ${SCAN_DAYS}
+    volumes:
+      - ./db:/var/lib/clamav:ro
+      - ./berichte:/berichte
+      - type: bind
+        source: ${SCAN_DIR}
+        target: /scan
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 1536m

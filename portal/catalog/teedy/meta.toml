@@ -1,0 +1,43 @@
+id = "teedy"
+name = "Teedy"
+description = "Dokumentenverwaltung mit Volltextsuche, Schlagwörtern und Texterkennung."
+description_en = "Document management with full-text search, tags and text recognition."
+long_description = """Teedy (früher Sismics Docs) ist eine schlanke Dokumentenverwaltung. Sie ist für Haushalte und kleine Büros gedacht, die Rechnungen, Verträge und Briefe ablegen und per Volltext wiederfinden wollen, und bietet mehr Handarbeit, aber weniger Voraussetzungen als Paperless-ngx.
+
+Funktionen: Dokumente mit mehreren Dateien, Schlagwörter, Volltextsuche auch in PDFs und Bildern (Texterkennung), Versionen, Zugriffsrechte pro Dokument, mehrere Benutzer, Zweifaktor-Anmeldung, Apps für Android, Import per E-Mail und Ordner.
+
+Hinweise: Etwa 768 MB RAM (Java). Nur für 64-Bit-Intel/AMD (amd64); läuft nicht auf ARM. Die Datenbank (H2) liegt als Datei im Datenordner; die Sicherung hält die App kurz an."""
+long_description_en = """Teedy (formerly Sismics Docs) is a lean document management system. It is meant for households and small offices who want to file invoices, contracts and letters and find them again by full text; it needs more manual work but fewer prerequisites than Paperless-ngx.
+
+Features: documents with several files, tags, full-text search also in PDFs and images (text recognition), versions, access rights per document, several users, two-factor sign-in, an Android app, import by e-mail and folder.
+
+Notes: about 768 MB of RAM (Java). For 64-bit Intel/AMD (amd64) only; does not run on ARM. The database (H2) lives as a file in the data folder; the backup stops the app briefly."""
+category = "Dateien"
+image = "sismics/docs:v1.12"
+license = "GPL-2.0-only"
+homepage = "https://teedy.io"
+web_port = 8120
+web_scheme = "http"
+memory_mb = 768
+arch = ["amd64"]
+ports = ["8120/tcp"]
+folders = ["data"]
+notice = "Erster Aufruf: Benutzer admin mit Passwort admin, sofort ändern (Einstellungen). Nur amd64; läuft nicht auf 32-Bit-ARM."
+notice_en = "First visit: user admin with password admin, change it immediately (settings). amd64 only; does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:8120"
+description = "Adresse, unter der Teedy aufgerufen wird"
+
+[customization]
+sso = "no"
+no_sso = "Teedy hat eigene Benutzer (mit Zweifaktor) ohne OpenID. Nur im LAN betreiben."
+no_sso_en = "Teedy has its own users (with two-factor) without OpenID. Run in the LAN only."
+
+[backup]
+quiesce = "stop"

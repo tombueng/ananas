@@ -1,0 +1,55 @@
+id = "karakeep"
+name = "Karakeep"
+description = "Lesezeichen, Notizen und Bilder sammeln, mit Volltextsuche und KI-Verschlagwortung."
+description_en = "Collect bookmarks, notes and images with full-text search and AI tagging."
+long_description = """Karakeep (früher Hoarder) ist ein Ablageort für alles, was man später wiederfinden will: Links, Notizen, Bilder und PDFs. Es speichert Seiten als Archiv und Vorschau und durchsucht den Inhalt mit Volltextsuche. Es richtet sich an alle, die ihre Lesezeichen selbst verwalten wollen.
+
+Funktionen: Listen und Schlagwörter, Volltextsuche (Meilisearch), Seitenarchiv und Bildschirmfoto durch einen Browser im Hintergrund, Browser-Erweiterung und Apps für Android und iOS, RSS-Quellen, Teilen, Regeln. Automatische Schlagwörter mit einem KI-Modell sind optional und brauchen einen eigenen Anbieter oder Ollama.
+
+Hinweise: Drei Container, zusammen etwa 1,5 GB RAM (Web, Chrome, Meilisearch). Die Registrierung ist offen, bis sie in compose.yaml mit DISABLE_SIGNUPS abgeschaltet wird. Die Anmeldung mit dem Portal-Konto (OpenID, OAUTH_*) richtet das Anpassungssystem ein. Läuft nicht auf 32-Bit-ARM."""
+long_description_en = """Karakeep (formerly Hoarder) is a place for everything you want to find again later: links, notes, images and PDFs. It stores pages as an archive and preview and searches their content with full-text search. It is meant for anyone who wants to manage their bookmarks themselves.
+
+Features: lists and tags, full-text search (Meilisearch), page archive and screenshot by a browser in the background, browser extension and apps for Android and iOS, RSS feeds, sharing, rules. Automatic tags with an AI model are optional and need a provider of your own or Ollama.
+
+Notes: three containers, about 1.5 GB of RAM together (web, Chrome, Meilisearch). Sign-up is open until switched off in compose.yaml with DISABLE_SIGNUPS. Sign-in with the portal account (OpenID, OAUTH_*) is set up by the customisation system. Does not run on 32-bit ARM."""
+category = "Werkzeuge"
+image = "ghcr.io/karakeep-app/karakeep:0.35.0"
+license = "AGPL-3.0-only"
+homepage = "https://karakeep.app"
+web_port = 3041
+web_scheme = "http"
+memory_mb = 1536
+arch = ["amd64", "arm64"]
+ports = ["3041/tcp"]
+folders = ["data", "meili"]
+notice = "Ohne Anmeldedienst im Portal: gleich nach dem Installieren ein Konto registrieren (das erste wird Administrator), danach in compose.yaml DISABLE_SIGNUPS auf \"true\" setzen. Das Archivieren von Seiten braucht einen Browser im Hintergrund und Speicher. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Without the portal sign-in service: register an account right after installing (the first becomes administrator), then set DISABLE_SIGNUPS to \"true\" in compose.yaml. Archiving pages needs a browser in the background and memory. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:3041"
+description = "Adresse, unter der Karakeep aufgerufen wird"
+
+[[env]]
+name = "NEXTAUTH_SECRET"
+generate = "secret"
+
+[[env]]
+name = "MEILI_MASTER_KEY"
+generate = "secret"
+
+[customization]
+adapter = "karakeep"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto (Knopf „Portal“); beim ersten Anmelden wird ein Konto angelegt oder ein vorhandenes mit gleicher E-Mail-Adresse verknüpft. Der erste Benutzer der Installation ist Administrator, eine Zuordnung aus Portal-Gruppen gibt es nicht. Registrierung und Passwort-Anmeldung bleiben, bis Sie sie abschalten (Anpassung mit --lokal-aus schaltet die Passwort-Anmeldung ab)."
+notice_sso_en = "Sign in with your portal account (\"Portal\" button); an account is created at first sign-in or an existing one with the same e-mail address is linked. The first user of the installation is administrator, there is no mapping from portal groups. Registration and password sign-in stay until you switch them off (customisation with --lokal-aus switches password sign-in off)."
+
+[backup]
+dump_command = "sqlite3 data/db.db \".backup '{out}'\""
+dump_needs = "data/db.db"
+dump_file = "karakeep.sqlite3"
+exclude = ["meili/"]

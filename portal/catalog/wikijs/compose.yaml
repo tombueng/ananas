@@ -1,0 +1,35 @@
+# Wiki.js – Wiki (AGPL-3.0-only), https://js.wiki
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  wikijs:
+    image: requarks/wiki:2.5.317
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:3000"
+    environment:
+      TZ: ${TZ}
+      DB_TYPE: postgres
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: wikijs
+      DB_PASS: ${DB_PASSWORD}
+      DB_NAME: wikijs
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: wikijs
+      POSTGRES_DB: wikijs
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-U", "wikijs", "-d", "wikijs"]
+      interval: 10s
+      retries: 12
+    mem_limit: 256m

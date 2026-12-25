@@ -1,0 +1,19 @@
+Package: ananas-appupdate
+Version: @VERSION@
+Section: admin
+Priority: optional
+Architecture: @ARCH@
+Maintainer: ananas project <ananas@localhost>
+Depends: systemd, coreutils, docker.io | docker-ce | docker-ce-cli
+Recommends: btrfs-progs, docker-compose | docker-compose-v2 | docker-compose-plugin | docker-ce
+Suggests: nasportal, ananas-chronik, nasmelder
+Installed-Size: @SIZE@
+Description: update Docker Compose apps with a recovery point and automatic rollback
+ Checks the Compose projects of the nasportal app catalogue and further
+ projects named in /etc/ananas-appupdate/config.toml for new images.
+ Per project the mode is auto, report only, or off. Before an automatic
+ update the data folders get a read-only Btrfs snapshot; if the new
+ version does not run stably, the old images and the data come back.
+ Database major versions are never changed automatically. Results go to
+ ananas-chronik (event update.app) and /run/ananas/app-update.json.
+ Single static Go binary; runs nightly via a systemd timer.

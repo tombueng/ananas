@@ -1,0 +1,15 @@
+# Shiori – Lesezeichen-Verwaltung (MIT), https://github.com/go-shiori/shiori
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  shiori:
+    image: ghcr.io/go-shiori/shiori:v1.8.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8080"
+    environment:
+      TZ: ${TZ}
+      SHIORI_DIR: /srv/shiori
+      SHIORI_HTTP_SECRET_KEY: ${SECRET_KEY}
+    volumes:
+      - ./data:/srv/shiori
+    mem_limit: 192m

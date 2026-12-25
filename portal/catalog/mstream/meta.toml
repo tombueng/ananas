@@ -1,0 +1,48 @@
+id = "mstream"
+name = "mStream"
+description = "Eigene Musiksammlung im Browser und per App streamen."
+description_en = "Stream your own music collection in the browser and with apps."
+long_description = """mStream ist ein einfacher Musikserver: Er liest einen Musikordner und spielt die Titel im Browser oder in Handy-Apps ab. Er ist für alle gedacht, die ihre Sammlung ohne Streamingdienst hören wollen und eine schlanke Lösung suchen.
+
+Funktionen: Ordneransicht und Suche nach Interpret, Album und Titel, Wiedergabelisten, Cover-Anzeige, Teilen von Titeln per Link, Apps für Android und iOS, mehrere Benutzer. Es ist schneller eingerichtet als Navidrome, kennt aber weniger Schnittstellen.
+
+Hinweise: Etwa 256 MB RAM. Der Musikordner wird nur lesend eingebunden. Solange kein Benutzer angelegt ist, ist die Weboberfläche offen."""
+long_description_en = """mStream is a simple music server: it reads a music folder and plays the tracks in the browser or in phone apps. It is meant for anyone who wants to listen to their collection without a streaming service and is looking for a lean solution.
+
+Features: folder view and search by artist, album and title, playlists, cover display, sharing tracks by link, apps for Android and iOS, several users. It is quicker to set up than Navidrome but supports fewer interfaces.
+
+Notes: about 256 MB of RAM. The music folder is mounted read-only. As long as no user has been created, the web interface is open."""
+category = "Medien"
+image = "linuxserver/mstream:6.35.0"
+license = "GPL-3.0-only"
+homepage = "https://mstream.io"
+web_port = 3043
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["3043/tcp"]
+folders = ["config"]
+notice = "Solange kein Benutzer angelegt ist, ist die Oberfläche offen: gleich nach dem Installieren in der Verwaltung (Schaltfläche „Admin“) einen Benutzer anlegen. Der Musikordner (MUSIC_DIR) wird nur lesend eingebunden."
+notice_en = "As long as no user exists the interface is open: create a user in the admin area right after installing. The music folder (MUSIC_DIR) is mounted read-only."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "MUSIC_DIR"
+generate = "dir:/volume1/music|./music"
+description = "Ordner mit der Musiksammlung (wird nur lesend eingebunden)"
+
+[customization]
+sso = "no"
+no_sso = "mStream hat eigene Benutzer ohne OpenID. Nur im LAN betreiben."
+no_sso_en = "mStream has its own users without OpenID. Run in the LAN only."

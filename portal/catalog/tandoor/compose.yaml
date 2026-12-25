@@ -1,0 +1,45 @@
+# Tandoor Recipes – Rezepte (AGPL-3.0), https://tandoor.dev
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  tandoor:
+    image: vabene1111/recipes:2.7.9
+    restart: unless-stopped
+    env_file:
+      - anpassung.env
+    extra_hosts:
+      - "${SSO_HOST}:host-gateway"
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8080"
+    environment:
+      TZ: ${TZ}
+      SECRET_KEY: ${SECRET_KEY}
+      ALLOWED_HOSTS: "*"
+      DB_ENGINE: django.db.backends.postgresql
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: tandoor
+      POSTGRES_USER: tandoor
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      GUNICORN_MEDIA: "1"
+    volumes:
+      - ./media:/opt/recipes/mediafiles
+      - ./static:/opt/recipes/staticfiles
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tandoor
+      POSTGRES_DB: tandoor
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-q", "-U", "tandoor", "-d", "tandoor"]
+      interval: 10s
+      retries: 12
+    mem_limit: 256m

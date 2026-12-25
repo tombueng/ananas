@@ -1,0 +1,55 @@
+id = "bazarr"
+name = "Bazarr"
+description = "Holt und verwaltet Untertitel für die Filme und Serien aus Radarr und Sonarr."
+description_en = "Fetches and manages subtitles for the movies and series from Radarr and Sonarr."
+long_description = """Bazarr holt und verwaltet Untertitel für die Filme und Serien, die Radarr und Sonarr verwalten. Es ist für alle gedacht, die ihre Mediathek mit Untertiteln in den gewünschten Sprachen vollständig haben wollen.
+
+Funktionen: Suche bei mehreren Untertitel-Anbietern, Sprachprofile pro Film oder Serie, automatisches Nachholen fehlender Untertitel, Verlauf, Synchronisation der Zeitangaben und manuelle Suche. Die Untertitel landen neben den Videodateien und werden von Jellyfin oder Plex automatisch erkannt.
+
+Hinweise: Bazarr arbeitet nur zusammen mit Radarr und Sonarr und braucht Zugriff auf deren Mediathek-Ordner. Etwa 384 MB RAM. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Konten bei den Untertitel-Anbietern müssen selbst angelegt werden."""
+long_description_en = """Bazarr fetches and manages subtitles for the movies and series handled by Radarr and Sonarr. It is for anyone who wants their library to have subtitles in the languages they need.
+
+Features: searching several subtitle providers, language profiles per movie or series, automatically catching up on missing subtitles, history, timing synchronisation and manual search. The subtitles are stored next to the video files, where Jellyfin or Plex pick them up automatically.
+
+Notes: Bazarr only works together with Radarr and Sonarr and needs access to their library folders. About 384 MB of RAM. There is no sign-in with the portal account. Accounts at the subtitle providers must be created yourself."""
+category = "Medien"
+image = "lscr.io/linuxserver/bazarr:v1.6.2-ls374"
+license = "GPL-3.0-only"
+homepage = "https://www.bazarr.media"
+web_port = 6767
+web_scheme = "http"
+memory_mb = 384
+arch = ["amd64", "arm64"]
+ports = ["6767/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Beim ersten Aufruf Benutzer und Passwort der Anmeldung festlegen (Einstellungen → Allgemein → Sicherheit). Radarr und Sonarr unter Einstellungen eintragen. MEDIA_DIR muss dieselben Pfade zeigen wie in Radarr und Sonarr (dort /data, hier ebenfalls /data). Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "On first access set a user and password (Settings → General → Security). Add Radarr and Sonarr under Settings. MEDIA_DIR must show the same paths as in Radarr and Sonarr (there /data, here /data too). Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "MEDIA_DIR"
+generate = "dir:/volume1/video|./daten"
+description = "NAS-Ordner mit der Mediathek (im Container unter /data, wie bei Radarr und Sonarr)"
+
+[customization]
+sso = "no"
+no_sso = "Bazarr kennt nur Formular- oder Basic-Anmeldung (OpenID nicht vorhanden). Beim ersten Aufruf ein Passwort setzen, nur im LAN betreiben."
+no_sso_en = "Bazarr only knows form or basic authentication (no OpenID). Set a password on first access and run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/db/bazarr.db \".backup '{out}'\""
+dump_needs = "config/db/bazarr.db"
+dump_file = "bazarr.sqlite3"
+exclude = ["config/log/"]

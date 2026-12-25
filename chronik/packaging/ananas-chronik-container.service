@@ -1,0 +1,34 @@
+[Unit]
+Description=ananas-chronik – container table and network counters for the measurement
+Documentation=file:///usr/share/doc/ananas-chronik/README.md
+ConditionPathExists=/run/docker.sock
+After=docker.service
+
+[Service]
+Type=oneshot
+# only this one task: read "docker ps" (every 5 min) and the network counters of the containers (every minute),
+# write them to /run/ananas-chronik-namen (a directory owned by root; the service ananas-chronik only reads)
+ExecStart=/usr/lib/ananas-chronik/container-namen
+RuntimeDirectory=ananas-chronik-namen
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+LogLevelMax=warning
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+# docker.sock only
+RestrictAddressFamilies=AF_UNIX
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+MemoryMax=64M
+Nice=15

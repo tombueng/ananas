@@ -1,0 +1,54 @@
+id = "forgejo"
+name = "Forgejo"
+description = "Gemeinschaftlich entwickelter Git-Server (Gitea-Abkömmling)."
+description_en = "Community-run Git forge (derived from Gitea)."
+long_description = """Forgejo ist ein gemeinschaftlich entwickelter Git-Server, ein Abkömmling von Gitea. Er eignet sich für Privatpersonen, Familien und kleine Teams, die ihren Quellcode, Skripte oder Konfigurationen auf dem eigenen NAS verwalten wollen.
+
+Funktionen: Git-Repositories per Weboberfläche, HTTPS und SSH, Issues, Pull Requests, Wiki, Organisationen und Teams, Webhooks und Actions für Automatisierung. Er ersetzt GitHub oder GitLab für den privaten Gebrauch.
+
+Hinweise: Etwa 512 MB RAM. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Der SSH-Zugang nutzt Port 2223. Forgejo und Gitea erfüllen ähnliche Aufgaben, man braucht in der Regel nur eines von beiden."""
+long_description_en = """Forgejo is a community-run Git server, derived from Gitea. It suits individuals, families and small teams who want to manage source code, scripts or configurations on their own NAS.
+
+Features: Git repositories with a web interface, HTTPS and SSH, issues, pull requests, wiki, organisations and teams, webhooks and Actions for automation. It replaces GitHub or GitLab for private use.
+
+Notes: about 512 MB of RAM. Sign-in with the portal account (SSO) is set up. SSH access uses port 2223. Forgejo and Gitea do similar jobs, so you normally need only one of them."""
+category = "Werkzeuge"
+image = "codeberg.org/forgejo/forgejo:17.0.2"
+license = "GPL-3.0-or-later"
+homepage = "https://forgejo.org"
+web_port = 3032
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["3032/tcp", "2223/tcp"]
+owner = "1000:1000"
+notice = "Gleich nach dem Installieren die Einrichtungsseite öffnen und dort das Administratorkonto anlegen; bis dahin kann das jeder im Netz. Git über SSH läuft auf Port 2223. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Open the setup page right after installing and create the administrator account there; until then anyone on the network can. Git over SSH uses port 2223. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:3032"
+description = "Adresse, unter der Forgejo aufgerufen wird"
+
+[customization]
+adapter = "forgejo"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto (Knopf „portal“ auf der Anmeldeseite). Portal-Administratoren werden Forgejo-Administratoren; die Registrierung ist abgeschaltet, das lokale Konto bleibt als Notzugang."
+notice_sso_en = "Sign in with your portal account (button \"portal\"). Portal administrators become Forgejo administrators; registration is off, the local account stays as emergency access."
+
+[backup]
+dump_command = "sqlite3 data/gitea/gitea.db \".backup '{out}'\""
+dump_needs = "data/gitea/gitea.db"
+dump_file = "forgejo.sqlite3"

@@ -1,0 +1,19 @@
+# qBittorrent – BitTorrent (GPL-2.0-or-later), https://www.qbittorrent.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:5.3.1
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8086"
+      - "6881:6881"
+      - "6881:6881/udp"
+    environment:
+      TZ: ${TZ}
+      PUID: ${PUID}
+      PGID: ${PGID}
+      WEBUI_PORT: "8086"
+    volumes:
+      - ./config:/config
+      - ./downloads:/downloads
+    mem_limit: 1024m

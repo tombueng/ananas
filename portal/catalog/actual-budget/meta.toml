@@ -1,0 +1,39 @@
+id = "actual-budget"
+name = "Actual Budget"
+description = "Haushaltsbuch nach dem Umschlagprinzip, mit Synchronisation zwischen Geräten."
+description_en = "Envelope budgeting with sync between devices."
+long_description = """Actual Budget ist ein Haushaltsbuch nach dem Umschlagprinzip: Jeder Euro bekommt eine Kategorie, und man sieht jederzeit, wie viel davon noch übrig ist. Es richtet sich an Privatpersonen und Paare, die ihre Finanzen selbst in der Hand behalten wollen.
+
+Funktionen: Konten und Buchungen erfassen, Kontoauszüge importieren, Regeln zum automatischen Kategorisieren, Budget pro Monat, Berichte sowie Synchronisation zwischen mehreren Geräten über den Server. Die Daten bleiben auf dem NAS statt bei einem Online-Dienst und ersetzen damit zum Beispiel YNAB.
+
+Hinweise: Das Speicherlimit liegt bei 512 MB. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine eigene Handy-App gibt es nicht, die Oberfläche läuft im Browser."""
+long_description_en = """Actual Budget is an envelope-style budgeting app: every euro gets a category, and you can always see how much of it is left. It is meant for individuals and couples who want to keep their finances under their own control.
+
+Features: record accounts and transactions, import bank statements, rules for automatic categorising, a monthly budget, reports, and sync between several devices through the server. The data stays on your NAS instead of with an online service, making it a replacement for tools like YNAB.
+
+Notes: the memory limit is 512 MB. Sign-in with the portal account (SSO) is set up. There is no dedicated phone app; the interface runs in the browser."""
+category = "Haushalt"
+image = "actualbudget/actual-server:26.12.0"
+license = "MIT"
+homepage = "https://actualbudget.org"
+web_port = 5006
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["5006/tcp"]
+folders = ["data"]
+notice = "Gleich nach dem Installieren das Serverpasswort setzen. Die Oberfläche braucht außerhalb von localhost meist HTTPS (Reverse-Proxy). Läuft nicht auf 32-Bit-ARM."
+notice_en = "Set the server password right after installing. Outside localhost the web UI usually needs HTTPS (reverse proxy). Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+adapter = "actual-budget"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto; der erste Portal-Nutzer wird Eigentümer des Servers. Die App stellt die Anmeldeart selbst um; eine bestehende Passwort-Einrichtung wird nur auf Anforderung umgestellt."
+notice_sso_en = "Sign in with your portal account; the first portal user becomes the server owner. The app switches its login method itself; an existing password set-up is only converted on request."
+
+[backup]
+quiesce = "snapshot"

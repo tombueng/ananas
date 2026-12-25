@@ -1,0 +1,448 @@
+#!/usr/bin/env bash
+# ananas-cloud-backup test|setup|disable [forget]      (hw/sicherung; called by the portal helper, root)
+#
+# One additional Kopia target in the cloud next to the Remote repository. Job name: "cloud"
+# (kopia-cloud.service/.timer like every other job, run by kopia-run, so the history service,
+# Pulse and the backup page show it without any extra work).
+#
+#   test     connect to the storage with a throw-away Kopia config and report what is there.
+#            stdout: RESULT=new|existing|password_needed|wrong_password|auth|bucket|network|tls|ssh_key|other
+#                    DETAIL=<short text without secrets>   [PUBLIC_KEY=<ssh public key>] (sftp)
+#            Writes nothing below /etc except the SFTP key pair (sftp only).
+#   setup    write the credentials file, create or connect the repository, set retention and
+#            throttle, write job script, units and timers, enable the timers.
+#            stdout: STATE=created|connected  and, only when generated now, REPO_PASSWORD=<password>
+#   disable  stop and remove timers and units. Keeps repository password and repository.config
+#            (without them the data in the cloud is lost). "forget" also deletes the credentials file
+#            and the SFTP key.
+#
+# Input only through the environment, never as arguments (not visible in the process list):
+#   CLOUD_PROVIDER   s3 | b2 | wasabi | minio | sftp | rclone
+#   CLOUD_ENDPOINT   host[:port] or https://host[:port]; http:// is refused. s3/b2/wasabi: empty = provider default
+#                    (needs CLOUD_REGION for b2 and wasabi); sftp: the server
+#   CLOUD_BUCKET, CLOUD_PREFIX, CLOUD_REGION      object storage
+#   CLOUD_SFTP_USER, CLOUD_SFTP_PATH, CLOUD_SFTP_PORT, CLOUD_SFTP_HOSTKEY (known_hosts lines, required)
+#   CLOUD_RCLONE_REMOTE   name:path of a remote that root's rclone.conf already has
+#   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY      object storage credentials (the only secrets)
+#   REPO_PASSWORD    password of an EXISTING cloud repository (connect from another machine); empty = use
+#                    /etc/kopia/cloud/passwort or generate one
+#   CLOUD_MODE       auto (default) | create | connect
+#   CLOUD_SOURCES    folders, one per line (setup)
+#   CLOUD_DAY        daily | mon..sun (default sun), CLOUD_TIME HH:MM (default 03:00)
+#   CLOUD_THROTTLE_MBIT  upload limit in Mbit/s, 1..10000 (default 20)
+#   CLOUD_LABEL      short target name for the unit description, e.g. "Backblaze B2 mybucket"
+# Test and path overrides: ANANAS_CLOUD_ENV_FILE, ANANAS_CLOUD_KOPIA_DIR, ANANAS_CLOUD_UNITS, KOPIA_LIB_DIR,
+#   ANANAS_CLOUD_KOPIA, ANANAS_CLOUD_SYSTEMCTL, ANANAS_CLOUD_KOPIA_RUN, ANANAS_CLOUD_RUN, ANANAS_CLOUD_CACHE,
+#   ANANAS_CLOUD_LOG, ANANAS_CLOUD_TIMEOUT (seconds, default 45), ANANAS_CLOUD_NO_ROOT=1.
+# Exit codes: 0 ok, 1 error, 2 invalid input, 3 SFTP key not yet accepted by the server,
+#   4 no repository there (CLOUD_MODE=connect), 5 repository exists but the password is wrong or missing,
+#   6 storage not reachable or credentials rejected.
+set -euo pipefail
+umask 077
+
+ENVFILE=${ANANAS_CLOUD_ENV_FILE:-/etc/ananas/cloud-backup.env}
+ETC_DIR=$(dirname "$ENVFILE")
+KOPIA_DIR=${ANANAS_CLOUD_KOPIA_DIR:-/etc/kopia}
+UNITS=${ANANAS_CLOUD_UNITS:-/etc/systemd/system}
+LIB=${KOPIA_LIB_DIR:-/var/lib/kopia}
+KOPIA=${ANANAS_CLOUD_KOPIA:-kopia}
+SYSTEMCTL=${ANANAS_CLOUD_SYSTEMCTL:-systemctl}
+KOPIA_RUN=${ANANAS_CLOUD_KOPIA_RUN:-/usr/lib/nasmelder/kopia-run}
+RUNDIR=${ANANAS_CLOUD_RUN:-/run/ananas}
+CACHE=${ANANAS_CLOUD_CACHE:-/var/cache/kopia/cloud}
+LOGDIR=${ANANAS_CLOUD_LOG:-/var/log/kopia/cloud}
+TMO=${ANANAS_CLOUD_TIMEOUT:-45}
+TMPD=; OUTF=
+JOB=cloud
+K=$KOPIA_DIR/$JOB
+SSH_KEY=$ETC_DIR/cloud-backup.id_ed25519
+SSH_KNOWN=$ETC_DIR/cloud-backup.known_hosts
+
+die() { echo "ananas-cloud-backup: $2" >&2; exit "$1"; }
+verb=${1:-}
+[ -n "$verb" ] || { sed -n '2,6p' "$0" >&2; exit 2; }
+if [ "${ANANAS_CLOUD_NO_ROOT:-0}" != 1 ] && [ "$(id -u)" != 0 ]; then die 1 "run as root"; fi
+
+# ---------------------------------------------------------------- validation
+re() { printf '%s' "$2" | grep -Eq -- "$1"; }
+validate() {
+	PROVIDER=${CLOUD_PROVIDER:-}
+	case $PROVIDER in s3|b2|wasabi|minio|sftp|rclone) ;; *) die 2 "invalid provider" ;; esac
+	ENDPOINT=${CLOUD_ENDPOINT:-}
+	case $ENDPOINT in
+	http://*) die 2 "endpoint must use https (http is refused)" ;;
+	https://*) ENDPOINT=${ENDPOINT#https://} ;;
+	esac
+	ENDPOINT=${ENDPOINT%/}
+	if [ -n "$ENDPOINT" ]; then
+		re '^[A-Za-z0-9]([A-Za-z0-9.-]{0,251}[A-Za-z0-9])?(:[0-9]{1,5})?$' "$ENDPOINT" || die 2 "invalid endpoint"
+	fi
+	BUCKET=${CLOUD_BUCKET:-}
+	PREFIX=${CLOUD_PREFIX:-}
+	REGION=${CLOUD_REGION:-}
+	if [ -n "$PREFIX" ]; then
+		re '^[A-Za-z0-9][A-Za-z0-9._/-]{0,198}$' "$PREFIX" || die 2 "invalid prefix (letters, digits, . _ - /)"
+		case $PREFIX in *..*|*//*) die 2 "invalid prefix" ;; esac
+		case $PREFIX in */) ;; *) PREFIX=$PREFIX/ ;; esac
+	fi
+	[ -z "$REGION" ] || re '^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$' "$REGION" || die 2 "invalid region"
+	case $PROVIDER in
+	s3|b2|wasabi|minio)
+		re '^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$' "$BUCKET" || die 2 "invalid bucket name (3-63 characters: a-z 0-9 . -)"
+		case $BUCKET in *..*|*.-*|*-.*) die 2 "invalid bucket name" ;; esac
+		if [ -z "$ENDPOINT" ]; then
+			case $PROVIDER in
+			s3) ENDPOINT=s3.amazonaws.com ;;
+			b2) [ -n "$REGION" ] || die 2 "Backblaze B2 needs the region (e.g. us-west-004)"; ENDPOINT=s3.$REGION.backblazeb2.com ;;
+			wasabi) [ -n "$REGION" ] || die 2 "Wasabi needs the region (e.g. eu-central-1)"; ENDPOINT=s3.$REGION.wasabisys.com ;;
+			minio) die 2 "MinIO needs the endpoint" ;;
+			esac
+		fi
+		[ -n "${AWS_ACCESS_KEY_ID:-}" ] && [ -n "${AWS_SECRET_ACCESS_KEY:-}" ] || die 2 "access key and secret key are required"
+		re '^[A-Za-z0-9/+=_.:@-]{4,256}$' "$AWS_ACCESS_KEY_ID" || die 2 "invalid access key"
+		re '^[A-Za-z0-9/+=_.:@-]{8,256}$' "$AWS_SECRET_ACCESS_KEY" || die 2 "invalid secret key"
+		;;
+	sftp)
+		[ -n "$ENDPOINT" ] || die 2 "sftp needs the server"
+		SFTP_HOST=${ENDPOINT%%:*}; SFTP_PORT=22
+		case $ENDPOINT in *:*) SFTP_PORT=${ENDPOINT##*:} ;; esac
+		[ -z "${CLOUD_SFTP_PORT:-}" ] || SFTP_PORT=$CLOUD_SFTP_PORT
+		re '^[0-9]{1,5}$' "$SFTP_PORT" || die 2 "invalid port"
+		SFTP_USER=${CLOUD_SFTP_USER:-}
+		re '^[a-z_][a-z0-9_-]{0,31}$' "$SFTP_USER" || die 2 "invalid user name"
+		SFTP_PATH=${CLOUD_SFTP_PATH:-}
+		re '^/?[A-Za-z0-9._/-]{1,200}$' "$SFTP_PATH" || die 2 "invalid path"
+		case $SFTP_PATH in *..*) die 2 "invalid path" ;; esac
+		HOSTKEY=${CLOUD_SFTP_HOSTKEY:-}
+		[ -n "$HOSTKEY" ] || die 2 "the server host key is required (known_hosts format)"
+		HOSTKEY_LINES=$(printf '%s\n' "$HOSTKEY" | awk -v h="$SFTP_HOST" 'NF >= 2 && $1 ~ /^(ssh-|ecdsa-)[A-Za-z0-9@.-]*$/ && $2 ~ /^[A-Za-z0-9+\/=]+$/ { print h, $1, $2 }')
+		[ -n "$HOSTKEY_LINES" ] || die 2 "invalid host key (expected: type base64key)"
+		;;
+	rclone)
+		RCLONE_REMOTE=${CLOUD_RCLONE_REMOTE:-}
+		re '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,40}:[A-Za-z0-9._/-]{0,200}$' "$RCLONE_REMOTE" || die 2 "invalid rclone remote (name:path)"
+		case $RCLONE_REMOTE in *..*) die 2 "invalid rclone remote" ;; esac
+		;;
+	esac
+	MODE=${CLOUD_MODE:-auto}
+	case $MODE in auto|create|connect) ;; *) die 2 "invalid mode" ;; esac
+}
+
+validate_plan() {
+	DAY=${CLOUD_DAY:-sun}
+	case $DAY in daily|mon|tue|wed|thu|fri|sat|sun) ;; *) die 2 "invalid weekday" ;; esac
+	TIME=${CLOUD_TIME:-03:00}
+	re '^([01][0-9]|2[0-3]):[0-5][0-9]$' "$TIME" || die 2 "invalid time (HH:MM)"
+	MBIT=${CLOUD_THROTTLE_MBIT:-20}
+	re '^[0-9]{1,5}$' "$MBIT" && [ "$MBIT" -ge 1 ] && [ "$MBIT" -le 10000 ] || die 2 "invalid upload limit (1-10000 Mbit/s)"
+	SOURCES=()
+	while IFS= read -r q; do
+		[ -n "$q" ] || continue
+		re '^/[A-Za-z0-9._/ +@=,()-]{1,300}$' "$q" || die 2 "invalid source folder"
+		case $q in */../*|*/..|*//*) die 2 "invalid source folder" ;; esac
+		[ -d "$q" ] || die 2 "source folder does not exist: $q"
+		SOURCES+=("$q")
+	done <<<"${CLOUD_SOURCES:-}"
+	[ "${#SOURCES[@]}" -gt 0 ] || die 2 "give at least one source folder"
+	LABEL=${CLOUD_LABEL:-$PROVIDER}
+	LABEL=$(printf '%s' "$LABEL" | tr -cd 'A-Za-z0-9 ._:/-' | cut -c1-80)
+}
+
+# ------------------------------------------------------------ kopia plumbing
+# storage_args: fills STORAGE for "kopia repository create|connect <STORAGE...>"
+storage_args() {
+	case $PROVIDER in
+	s3|b2|wasabi|minio)
+		STORAGE=(s3 --bucket "$BUCKET" --endpoint "$ENDPOINT")
+		[ -z "$REGION" ] || STORAGE+=(--region "$REGION")
+		[ -z "$PREFIX" ] || STORAGE+=(--prefix "$PREFIX") ;;
+	sftp)
+		STORAGE=(sftp --host "$SFTP_HOST" --port "$SFTP_PORT" --username "$SFTP_USER" --path "$SFTP_PATH"
+			--keyfile "$SSH_KEY" --known-hosts "$SSH_KNOWN") ;;
+	rclone) STORAGE=(rclone --remote-path "$RCLONE_REMOTE") ;;
+	esac
+}
+
+# sanitize: no secrets, no signed URLs, one short line
+sanitize() {
+	local s
+	s=$(head -c 2000 | tr '\n\r\t' '   ')
+	for v in "${AWS_SECRET_ACCESS_KEY:-}" "${AWS_ACCESS_KEY_ID:-}" "${REPO_PASSWORD:-}" "${KOPIA_PASSWORD:-}"; do
+		[ -z "$v" ] || s=${s//"$v"/***}
+	done
+	printf '%s' "$s" | sed -E 's/(X-Amz-[A-Za-z-]+|Signature|Credential)=[^& ]*/\1=***/g; s/  +/ /g' | cut -c1-240
+}
+
+# classify <exit code> <output file> -> class
+classify() {
+	local rc=$1 f=$2
+	if [ "$rc" = 124 ]; then echo network; return; fi
+	if grep -qiE 'repository not initialized|not initialized in the provided storage' "$f"; then echo new
+	elif grep -qiE 'invalid repository password|unable to decrypt|password is incorrect|incorrect password' "$f"; then echo existing_password
+	elif grep -qiE 'x509|certificate' "$f"; then echo tls
+	elif grep -qiE 'NoSuchBucket|bucket does not exist|specified bucket' "$f"; then echo bucket
+	elif grep -qiE 'AccessDenied|InvalidAccessKeyId|SignatureDoesNotMatch|Forbidden|InvalidAccessKey|not authorized|status code: 403|unable to authenticate|permission denied \(publickey|handshake failed' "$f"; then
+		if [ "$PROVIDER" = sftp ]; then echo ssh_key; else echo auth; fi
+	elif grep -qiE 'no such host|dial tcp|i/o timeout|connection refused|context deadline|timed out|no route|network is unreachable' "$f"; then echo network
+	elif [ "$rc" = 0 ]; then echo existing
+	else echo other; fi
+}
+
+ensure_ssh_key() {
+	[ "$PROVIDER" = sftp ] || return 0
+	install -d -m 0700 "$ETC_DIR"
+	[ -s "$SSH_KEY" ] || ssh-keygen -q -t ed25519 -N '' -C "kopia-cloud@$(hostname)" -f "$SSH_KEY"
+	printf '%s\n' "$HOSTKEY_LINES" > "$SSH_KNOWN"
+	chmod 0600 "$SSH_KEY" "$SSH_KNOWN"
+}
+
+kopia_env() { # kopia_env <config dir> <cache dir> <log dir> <password>
+	export KOPIA_CONFIG_PATH=$1/repository.config KOPIA_CACHE_DIRECTORY=$2 KOPIA_LOG_DIR=$3 \
+		KOPIA_CHECK_FOR_UPDATES=false KOPIA_PASSWORD=$4 KOPIA_PERSIST_CREDENTIALS_ON_CONNECT=false
+}
+
+# ----------------------------------------------------------------------- test
+do_test() {
+	validate
+	ensure_ssh_key
+	mkdir -p "$RUNDIR"; chmod 0700 "$RUNDIR"
+	local out rc class pw
+	TMPD=$(mktemp -d "$RUNDIR/cloud-test.XXXXXX")
+	trap 'rm -rf "$TMPD"' EXIT
+	T=$TMPD
+	mkdir -p "$T/cfg" "$T/cache" "$T/log"
+	pw=${REPO_PASSWORD:-ananas-connection-test-only}
+	kopia_env "$T/cfg" "$T/cache" "$T/log" "$pw"
+	storage_args
+	out=$T/out
+	rc=0
+	timeout "$TMO" "$KOPIA" repository connect "${STORAGE[@]}" --override-hostname ananas-test --override-username root \
+		</dev/null >"$out" 2>&1 || rc=$?
+	class=$(classify "$rc" "$out")
+	case $class in
+	existing_password) if [ -n "${REPO_PASSWORD:-}" ]; then class=wrong_password; else class=password_needed; fi ;;
+	existing) ;;
+	esac
+	if [ "$rc" = 0 ]; then timeout 20 "$KOPIA" repository disconnect </dev/null >/dev/null 2>&1 || true; fi
+	echo "RESULT=$class"
+	printf 'DETAIL=%s\n' "$(sanitize <"$out")"
+	[ "$PROVIDER" != sftp ] || printf 'PUBLIC_KEY=%s\n' "$(awk '{print $1, $2}' "$SSH_KEY.pub")"
+	return 0
+}
+
+# ---------------------------------------------------------------------- setup
+write_env() {
+	install -d -m 0755 "$ETC_DIR"
+	local tmp
+	tmp=$(mktemp "$ETC_DIR/.cloud-backup.env.XXXXXX")
+	{
+		echo "# written by ananas-cloud-backup, root only (0600). Credentials of the cloud target; the portal never shows them."
+		case $PROVIDER in
+		s3|b2|wasabi|minio)
+			printf 'AWS_ACCESS_KEY_ID=%s\nAWS_SECRET_ACCESS_KEY=%s\n' "$AWS_ACCESS_KEY_ID" "$AWS_SECRET_ACCESS_KEY"
+			[ -z "$REGION" ] || printf 'AWS_REGION=%s\n' "$REGION" ;;
+		*) echo "# this provider has no secret here (sftp: $SSH_KEY, rclone: root's rclone.conf)" ;;
+		esac
+	} > "$tmp"
+	chmod 0600 "$tmp"
+	mv -f "$tmp" "$ENVFILE"
+}
+
+write_job() {
+	{
+		printf '#!/bin/sh\n# Kopia job %s (hw/sicherung/ananas-cloud-backup)\nset -eu\n' "$JOB"
+		printf 'touch %s/%s.interrupted\n' "$LIB" "$JOB"
+		printf '%s %s' "$KOPIA_RUN" "$JOB"
+		printf ' %q' "${SOURCES[@]}"
+		printf '\ntouch %s/%s.ok\nrm -f %s/%s.interrupted\n' "$LIB" "$JOB" "$LIB" "$JOB"
+	} > "$K/auftrag"
+	chmod 0700 "$K/auftrag"
+	local cal="*-*-* $TIME"
+	[ "$DAY" = daily ] || cal="$(printf '%s' "$DAY" | sed 's/^./\U&/') *-*-* $TIME"
+	local envs="Environment=KOPIA_CONFIG_PATH=$K/repository.config KOPIA_CACHE_DIRECTORY=$CACHE
+Environment=KOPIA_LOG_DIR=$LOGDIR KOPIA_CHECK_FOR_UPDATES=false GOMEMLIMIT=256MiB
+Environment=KOPIA_PERSIST_CREDENTIALS_ON_CONNECT=false
+EnvironmentFile=-$ENVFILE
+EnvironmentFile=-$K/umgebung"
+	install -d -m 0755 "$UNITS"
+	cat > "$UNITS/kopia-$JOB.service" <<EOF
+[Unit]
+Description=Backup $JOB (Kopia to $LABEL)
+After=network-online.target
+Wants=network-online.target
+# a broken connection or wrong credentials are retried slowly (every request to the cloud can cost money)
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+$envs
+ExecStart=$K/auftrag
+ExecStopPost=-/usr/lib/ananas/ananas-app-dump --resume
+Nice=15
+IOSchedulingClass=idle
+CPUSchedulingPolicy=batch
+CPUWeight=10
+IOWeight=10
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=30min
+EOF
+	cat > "$UNITS/kopia-$JOB.timer" <<EOF
+[Unit]
+Description=Backup $JOB ($DAY $TIME)
+
+[Timer]
+OnCalendar=$cal
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+	# monthly sample (reading data from the cloud can cost download fees): 0.2 % of the files
+	cat > "$UNITS/kopia-$JOB-pruefen.service" <<EOF
+[Unit]
+Description=Backup $JOB check (sample)
+After=kopia-$JOB.service
+
+[Service]
+Type=oneshot
+$envs
+ExecStart=/usr/bin/kopia snapshot verify --verify-files-percent=0.2 --file-parallelism=2
+ExecStartPost=/usr/bin/touch $LIB/$JOB.checked
+Nice=15
+IOSchedulingClass=idle
+EOF
+	cat > "$UNITS/kopia-$JOB-pruefen.timer" <<EOF
+[Unit]
+Description=Backup $JOB check monthly
+
+[Timer]
+OnCalendar=*-*-01 05:00
+RandomizedDelaySec=2h
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
+	cat > "$UNITS/kopia-$JOB-fortsetzen.service" <<EOF
+[Unit]
+Description=Backup $JOB resume after reboot
+ConditionPathExists=$LIB/$JOB.interrupted
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl start --no-block kopia-$JOB.service
+EOF
+	cat > "$UNITS/kopia-$JOB-fortsetzen.timer" <<EOF
+[Unit]
+Description=Resume interrupted backup $JOB after boot
+
+[Timer]
+OnBootSec=5min
+
+[Install]
+WantedBy=timers.target
+EOF
+}
+
+do_setup() {
+	validate
+	validate_plan
+	local pw gen=0 out rc class state created
+	install -d -m 0700 "$K" "$ETC_DIR"
+	ensure_ssh_key
+	# password: given (existing repository) > already stored > generate
+	if [ -n "${REPO_PASSWORD:-}" ]; then
+		printf '%s' "$REPO_PASSWORD" > "$K/passwort"
+	elif [ ! -s "$K/passwort" ]; then
+		head -c 32 /dev/urandom | base64 | tr -d '=+/' | cut -c1-40 > "$K/passwort"
+		gen=1
+	fi
+	chmod 0600 "$K/passwort"
+	pw=$(cat "$K/passwort")
+	write_env
+	(umask 077; printf 'KOPIA_PASSWORD=%s\n' "$pw" > "$K/umgebung")
+	mkdir -p "$CACHE" "$LOGDIR"
+	kopia_env "$K" "$CACHE" "$LOGDIR" "$pw"
+	storage_args
+	# a changed target: reconnect (the repository on the other side stays untouched)
+	timeout 20 "$KOPIA" repository disconnect </dev/null >/dev/null 2>&1 || true
+	mkdir -p "$RUNDIR"; chmod 0700 "$RUNDIR"
+	OUTF=$(mktemp "$RUNDIR/cloud-setup.XXXXXX")
+	trap 'rm -f "$OUTF"' EXIT
+	out=$OUTF
+	rc=0
+	timeout "$TMO" "$KOPIA" repository connect "${STORAGE[@]}" --override-hostname "$(hostname)" --override-username root \
+		</dev/null >"$out" 2>&1 || rc=$?
+	class=$(classify "$rc" "$out")
+	if [ "$rc" = 0 ]; then
+		[ "$MODE" != create ] || die 1 "a repository already exists there (CLOUD_MODE=create)"
+		state=connected
+	else
+		case $class in
+		new)
+			[ "$MODE" != connect ] || die 4 "no repository there"
+			if ! timeout 300 "$KOPIA" repository create "${STORAGE[@]}" --override-hostname "$(hostname)" --override-username root \
+				--block-hash BLAKE3-256 --encryption AES256-GCM-HMAC-SHA256 </dev/null >"$out" 2>&1; then
+				die 6 "creating the repository failed: $(sanitize <"$out")"
+			fi
+			state=created ;;
+		existing_password)
+			# a password we generated just now cannot be right for an existing repository
+			[ "$gen" = 0 ] || rm -f "$K/passwort" "$K/umgebung"
+			die 5 "a repository exists there; its password is missing or wrong" ;;
+		ssh_key) die 3 "the server does not accept the key yet ($(sanitize <"$out"))" ;;
+		auth|bucket|network|tls) die 6 "$class: $(sanitize <"$out")" ;;
+		*) die 1 "connect failed: $(sanitize <"$out")" ;;
+		esac
+	fi
+	"$KOPIA" policy set --global --keep-latest 4 --keep-hourly 0 --keep-daily 7 --keep-weekly 12 \
+		--keep-monthly 12 --keep-annual 3 --compression zstd-fastest \
+		--add-ignore '@eaDir' --add-ignore '#recycle' --add-ignore '#snapshot' --add-ignore '.snapshots' \
+		--add-ignore '.DS_Store' --add-ignore 'Thumbs.db' --one-file-system true </dev/null >/dev/null
+	"$KOPIA" repository throttle set --upload-bytes-per-second $((MBIT * 125000)) </dev/null >/dev/null
+	"$KOPIA" maintenance set --owner=me </dev/null >/dev/null 2>&1 || true
+	write_job
+	# status files for the history service (same names as every other job)
+	install -d -m 0755 "$LIB"
+	printf '%s\n' "${SOURCES[@]}" > "$LIB/$JOB.ordner"
+	chmod 0644 "$LIB/$JOB.ordner"
+	created=$(date +%s)
+	{
+		printf '{"provider":"%s","endpoint":"%s","bucket":"%s","prefix":"%s","region":"%s","user":"%s","path":"%s","remote":"%s",' \
+			"$PROVIDER" "$ENDPOINT" "$BUCKET" "$PREFIX" "$REGION" "${SFTP_USER:-}" "${SFTP_PATH:-}" "${RCLONE_REMOTE:-}"
+		printf '"day":"%s","time":"%s","throttle_mbit":%s,"label":"%s","updated":%s,"sources":[' "$DAY" "$TIME" "$MBIT" "$LABEL" "$created"
+		local sep= q
+		for q in "${SOURCES[@]}"; do printf '%s"%s"' "$sep" "$(printf '%s' "$q" | sed 's/\\/\\\\/g; s/"/\\"/g')"; sep=,; done
+		printf ']}\n'
+	} > "$LIB/$JOB.target.json"
+	chmod 0644 "$LIB/$JOB.target.json"
+	"$SYSTEMCTL" daemon-reload
+	"$SYSTEMCTL" enable --now "kopia-$JOB.timer" "kopia-$JOB-pruefen.timer" "kopia-$JOB-fortsetzen.timer" >/dev/null
+	echo "STATE=$state"
+	[ "$gen" = 0 ] || printf 'REPO_PASSWORD=%s\n' "$pw"
+}
+
+# -------------------------------------------------------------------- disable
+do_disable() {
+	local forget=${2:-}
+	case $forget in ""|forget) ;; *) die 2 "unknown option" ;; esac
+	"$SYSTEMCTL" disable --now "kopia-$JOB.timer" "kopia-$JOB-pruefen.timer" "kopia-$JOB-fortsetzen.timer" >/dev/null 2>&1 || true
+	"$SYSTEMCTL" stop "kopia-$JOB.service" >/dev/null 2>&1 || true
+	rm -f "$UNITS/kopia-$JOB.service" "$UNITS/kopia-$JOB.timer" "$UNITS/kopia-$JOB-pruefen.service" "$UNITS/kopia-$JOB-pruefen.timer" \
+		"$UNITS/kopia-$JOB-fortsetzen.service" "$UNITS/kopia-$JOB-fortsetzen.timer"
+	rm -rf "$UNITS/kopia-$JOB.service.d"
+	rm -f "$LIB/$JOB.interrupted" "$LIB/$JOB.paused" "$LIB/$JOB.pausiert"
+	"$SYSTEMCTL" daemon-reload
+	if [ "$forget" = forget ]; then rm -f "$ENVFILE" "$SSH_KEY" "$SSH_KEY.pub" "$SSH_KNOWN"; fi
+	echo "STATE=disabled"
+	echo "NOTE=the repository password stays in $K/passwort; without it the data in the cloud cannot be read"
+}
+
+case $verb in
+test) do_test ;;
+setup) do_setup ;;
+disable) do_disable "$@" ;;
+*) die 2 "unknown verb $verb" ;;
+esac

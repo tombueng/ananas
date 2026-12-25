@@ -1,0 +1,19 @@
+# MeTube – Downloads mit yt-dlp (AGPL-3.0), https://github.com/alexta69/metube
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  metube:
+    image: ghcr.io/alexta69/metube:2026.11.24
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8081"
+    environment:
+      TZ: ${TZ}
+      UID: ${PUID}
+      GID: ${PGID}
+      DOWNLOAD_DIR: /downloads
+      STATE_DIR: /state
+      TEMP_DIR: /downloads/.tmp
+    volumes:
+      - ${DOWNLOADS_DIR}:/downloads
+      - ./state:/state
+    mem_limit: 512m

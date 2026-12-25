@@ -1,0 +1,40 @@
+id = "docuseal"
+name = "DocuSeal"
+description = "PDF-Formulare ausfüllen lassen und digital unterschreiben (Alternative zu DocuSign)."
+description_en = "Have PDF forms filled in and signed digitally (alternative to DocuSign)."
+long_description = """DocuSeal ist eine Unterschriften-Plattform: Man lädt ein PDF hoch, legt Felder fest und schickt den Empfängern einen Link zum Ausfüllen und Unterschreiben. Es ist für Vereine, kleine Betriebe und Vermieter gedacht, die Verträge und Formulare nicht über DocuSign laufen lassen wollen.
+
+Funktionen: PDF-Formularbauer mit Text-, Datums-, Unterschrifts- und Dateifeldern, Vorlagen, mehrere Unterzeichner mit Reihenfolge, Prüfprotokoll, E-Mail-Versand, Einbettung in Webseiten, API. Fertige Dokumente liegen im Datenordner.
+
+Hinweise: Etwa 768 MB RAM. Für E-Mail-Versand und Erinnerungen ist ein SMTP-Zugang nötig (Einstellungen in der Oberfläche); ohne ihn lassen sich Links von Hand weitergeben. Links zum Unterschreiben sollten nur im LAN oder über das Gateway mit https erreichbar sein. Die Unterschriften sind einfache elektronische Signaturen."""
+long_description_en = """DocuSeal is a signing platform: you upload a PDF, define fields and send recipients a link to fill in and sign. It is meant for clubs, small businesses and landlords who do not want to run contracts and forms through DocuSign.
+
+Features: PDF form builder with text, date, signature and file fields, templates, several signers with order, audit log, e-mail sending, embedding in web sites, an API. Finished documents live in the data folder.
+
+Notes: about 768 MB of RAM. E-mail sending and reminders need an SMTP account (settings in the interface); without it links can be passed on by hand. Signing links should only be reachable in the LAN or through the gateway with https. The signatures are simple electronic signatures."""
+category = "Dateien"
+image = "docuseal/docuseal:3.4.1"
+license = "AGPL-3.0-only"
+homepage = "https://www.docuseal.com"
+web_port = 3045
+web_scheme = "http"
+memory_mb = 768
+arch = ["amd64", "arm64"]
+ports = ["3045/tcp"]
+folders = ["data"]
+notice = "Erster Aufruf: Administratorkonto in der Einrichtungsmaske anlegen. E-Mail-Versand braucht einen SMTP-Zugang (Einstellungen in der Oberfläche). Läuft nicht auf 32-Bit-ARM."
+notice_en = "First visit: create the administrator account in the set-up form. Sending e-mail needs an SMTP account (settings in the interface). Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "manual"
+no_sso = "DocuSeal kennt SSO nur in der kostenpflichtigen Pro-Ausgabe; in der freien Ausgabe gilt die lokale Anmeldung. Im Portal ist nichts eingerichtet."
+no_sso_en = "DocuSeal offers SSO only in the paid Pro edition; the free edition uses local sign-in. Nothing is set up in the portal."
+
+[backup]
+dump_command = "sqlite3 data/docuseal.db \".backup '{out}'\""
+dump_needs = "data/docuseal.db"
+dump_file = "docuseal.sqlite3"

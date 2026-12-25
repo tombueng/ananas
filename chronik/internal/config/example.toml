@@ -1,0 +1,59 @@
+# ananas-chronik configuration (/etc/ananas-chronik/config.toml)
+# All values show the default. After changes: systemctl restart ananas-chronik
+# The retention (maximum age, maximum size) is not set here but in the database
+# (user interface or PUT /v1/retention); default 365 days, 10 GiB.
+# Old German key names are still read, with one warning per key in the journal.
+
+# Data directory. When you change it, adjust ReadWritePaths of the unit too
+# (systemctl edit ananas-chronik).
+#data = "/volume1/.ananas/chronik"
+#socket = "/run/ananas-chronik/api.sock"
+
+# TCP for foreign apps, only with a token. Append more addresses, e.g. the
+# Docker bridge "172.17.0.1:8790". [] switches TCP off.
+#tcp = ["127.0.0.1:8790"]
+
+#interval = "1m"          # distance of the measurements
+#write_interval = "5m"    # write the measurements to disk in batches
+
+# Display names of the backup targets (address from the description of the service)
+[targets]
+#"10.213.218.2" = "nas2 (Standort B)"
+#"10.213.218.1" = "nas1 (Standort A)"
+
+# Backed-up folders of a job, if they do not follow from the files
+#[[job]]
+#name = "nach-nas2"
+#folders = ["/volume1/homes", "/volume1/photo"]
+
+# Tunnel interface per backup target for rate and throttle. Per job also: interface = "wg-..." in [[job]].
+#[interfaces]
+#"10.213.218.2" = "wg-nas2"
+
+# Limits for foreign apps (per token)
+[limits]
+#points_per_request = 1000
+#requests_per_minute = 120
+#points_per_minute = 3000
+#series_per_app = 200
+#events_per_day = 5000
+
+# Consumption per service or container: only the largest are stored
+[processes]
+#enabled = true
+#min_cpu = 1.0      # percent of the whole machine
+#min_mem_mb = 0     # 0 = 1.5 % of the memory, at least 8 MiB
+#max_count = 10     # the largest by CPU and by memory
+
+# Consumption per compose project (= catalogue app): app.<project>.cpu|mem|net_rx|net_tx|io_read|io_write.
+# Needs ananas-chronik-container.timer (root helper: container table and network counters, every minute).
+[apps]
+#enabled = true
+#max_count = 64     # projects measured at most
+
+# Memory of libvirt VMs: vm.<name>.mem_assigned (given to the VM), mem_rss (qemu process on the host) and mem_used
+# (what the guest really uses: available - usable; only when the guest sends balloon statistics).
+# Needs ananas-chronik-container.timer (the root helper asks `virsh -r dommemstat`).
+[vms]
+#enabled = true
+#max_count = 16

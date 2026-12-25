@@ -1,0 +1,56 @@
+#!/bin/sh
+# kopia-lauf <auftrag> <quelle>...   (vom Sicherungsauftrag aufgerufen, Teil von nasmelder)
+# Führt "kopia snapshot create" aus (unter script(1), nur auf einem Terminal meldet Kopia
+# Fortschritt) und hält für nasmelder fest:
+#   /run/kopia/kopia-<auftrag>.fortschritt   letzte Fortschrittszeile der laufenden Quelle
+#   /run/kopia/kopia-<auftrag>.quelle        "<nr> TAB <anzahl> TAB <pfad>" der laufenden Quelle
+#   /var/lib/kopia/<auftrag>.verlauf         je fertiger Quelle "<zeit> TAB <pfad> TAB <letzte Zeile>",
+#                                            nur bei Folgeläufen (die Erstsicherung zählt nicht)
+set -eu
+N=$1; shift
+R=${KOPIA_LAUF_RUN:-/run/kopia}
+V=${KOPIA_LAUF_LIB:-/var/lib/kopia}
+INTERVALL=${KOPIA_LAUF_INTERVALL:-30s}
+F=$R/kopia-$N.fortschritt
+Q=$R/kopia-$N.quelle
+H=$V/$N.verlauf
+mkdir -p "$R"
+rm -f "$F" "$F.rc" "$Q"
+args=""
+for q in "$@"; do
+	case $q in *"'"*) echo "kopia-lauf: Quelle mit Apostroph nicht unterstützt: $q" >&2; exit 2 ;; esac
+	args="$args '$q'"
+done
+folge=0
+[ -e "$V/$N.ok" ] && folge=1
+anzahl=$#
+{ rc=0; script -qfec "kopia snapshot create --progress-update-interval=$INTERVALL $args" /dev/null </dev/null || rc=$?; echo "$rc" > "$F.rc"; } |
+	stdbuf -o0 tr '\r' '\n' | {
+	nr=0; quelle=""; letzte=""
+	while IFS= read -r l; do
+		case $l in
+		*" hashed ("*)
+			letzte=$l; printf '%s\n' "$l" > "$F" ;;
+		"Snapshotting "*)
+			printf '%s\n' "$l"
+			nr=$((nr + 1)); quelle=${l#*:}; quelle=${quelle% ...}; letzte=""
+			rm -f "$F"
+			printf '%s\t%s\t%s\n' "$nr" "$anzahl" "$quelle" > "$Q" ;;
+		"Created snapshot "*)
+			printf '%s\n' "$l"
+			if [ "$folge" = 1 ] && [ -n "$letzte" ]; then
+				printf '%s\t%s\t%s\n' "$(date +%s)" "$quelle" "$letzte" >> "$H"
+			fi
+			letzte="" ;;
+		*[![:space:]]*)
+			printf '%s\n' "$l" ;;
+		esac
+	done
+}
+rc=$(cat "$F.rc" 2>/dev/null || echo 1)
+rm -f "$F.rc" "$Q" "$F"
+# rund 90 Tage reichen
+if [ -f "$H" ] && [ "$(wc -l < "$H")" -gt 5000 ]; then
+	tail -n 4000 "$H" > "$H.neu" && mv "$H.neu" "$H"
+fi
+exit "$rc"

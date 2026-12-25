@@ -1,0 +1,50 @@
+id = "kitchenowl"
+name = "KitchenOwl"
+description = "Gemeinsame Einkaufslisten, Rezepte, Essensplan und Haushaltsausgaben."
+description_en = "Shared shopping lists, recipes, meal plan and household expenses."
+long_description = """KitchenOwl ist eine App für den gemeinsamen Haushalt: Einkaufslisten, Rezepte, Essensplan und Ausgaben. Sie ist für Familien und Wohngemeinschaften gedacht, die Einkäufe und Kochen zusammen planen wollen.
+
+Funktionen: Einkaufslisten mit Vorschlägen und Kategorien, Rezeptsammlung mit Import aus Webseiten, Wochenplaner, Ausgaben teilen und verrechnen, mehrere Haushalte, Apps für Android und iOS sowie die Weboberfläche. Es ergänzt oder ersetzt Bring! und Tandoor für den Einkauf.
+
+Hinweise: Etwa 256 MB RAM, Datenbank als Datei (SQLite). Die Registrierung ist offen; das erste Konto wird Administrator. Eine Anmeldung mit dem Portal-Konto gibt es nicht (OpenID wird von der App selbst unterstützt, aber nicht automatisch eingerichtet)."""
+long_description_en = """KitchenOwl is an app for a shared household: shopping lists, recipes, a meal plan and expenses. It is meant for families and shared flats who want to plan shopping and cooking together.
+
+Features: shopping lists with suggestions and categories, a recipe collection with import from web pages, a weekly planner, splitting and settling expenses, several households, apps for Android and iOS as well as the web interface. It complements or replaces Bring! and Tandoor for shopping.
+
+Notes: about 256 MB of RAM, database as a file (SQLite). Sign-up is open; the first account becomes administrator. There is no sign-in with the portal account (the app supports OpenID itself, but it is not set up automatically)."""
+category = "Haushalt"
+image = "tombursch/kitchenowl:v0.8.1"
+license = "AGPL-3.0-only"
+homepage = "https://kitchenowl.org"
+web_port = 8112
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["8112/tcp"]
+folders = ["data"]
+notice = "Gleich nach dem Installieren registrieren: das erste Konto wird Administrator. Weitere Registrierungen sperrt der Administrator in den Servereinstellungen der App. Die Handy-Apps tragen die Adresse http://<NAS>:8112 als Server ein."
+notice_en = "Register right after installing: the first account becomes administrator. The administrator blocks further sign-ups in the server settings of the app. The phone apps use http://<NAS>:8112 as the server address."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "JWT_SECRET_KEY"
+generate = "secret"
+description = "Schlüssel für die Anmeldetoken (nicht ändern)"
+
+[[env]]
+name = "PUBLIC_URL"
+generate = "host_url:8112"
+description = "Adresse, unter der KitchenOwl aufgerufen wird"
+
+[customization]
+sso = "manual"
+no_sso = "KitchenOwl unterstützt OpenID (Umgebung OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET); die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "KitchenOwl supports OpenID (environment OIDC_ISSUER, OIDC_CLIENT_ID, OIDC_CLIENT_SECRET); set-up is not automatic; local sign-in applies."
+
+[backup]
+dump_command = "sqlite3 data/database.db \".backup '{out}'\""
+dump_needs = "data/database.db"
+dump_file = "kitchenowl.sqlite3"

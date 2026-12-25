@@ -1,0 +1,75 @@
+id = "valheim"
+name = "Valheim Server"
+description = "Eigener Valheim-Server für bis zu zehn Mitspieler."
+description_en = "Your own Valheim server for up to ten players."
+long_description = """Ein eigener Server für das Wikinger-Überlebensspiel Valheim. Die Welt läuft rund um die Uhr auf der NAS, und Mitspieler können beitreten, auch wenn du selbst nicht spielst. Das Image kommt von lloesche und lädt die Server-Software beim ersten Start über SteamCMD (mehrere GB, das dauert).
+
+Funktionen: bis zu zehn Spieler, Weltname und Serverkennwort einstellbar, automatische Updates der Server-Software, automatische Sicherungskopien der Welt im Ordner `config/backups`, Welt im Ordner `config`. Die Server-Software selbst (`server`) wird nicht gesichert, sie lässt sich neu laden.
+
+Hinweise: Der Server hat keine Weboberfläche, deshalb gibt es hier keinen Weblink und kein Gateway. Spieler brauchen Valheim und das Serverkennwort (wird bei der Installation einmal angezeigt, mindestens fünf Zeichen). Für Mitspieler außerhalb des Heimnetzes ist eine Portfreigabe für UDP 2456 bis 2458 in der Fritzbox nötig. Der Server ist nicht öffentlich gelistet (SERVER_PUBLIC=false); Mitspieler tragen die Adresse unter „Mit IP beitreten“ ein. Die Steam-Abfrage auf UDP 2457 antwortet bei einem nicht öffentlichen Server nicht (getestet); das ist gewollt und kein Fehler. Etwa 4 GB Arbeitsspeicher einplanen. Das Image gibt es nur für amd64 (DS218+), nicht für die DS213j."""
+long_description_en = """Your own server for the Viking survival game Valheim. The world runs around the clock on the NAS and friends can join even when you are not playing. The image comes from lloesche and downloads the server software at the first start through SteamCMD (several GB, this takes a while).
+
+Features: up to ten players, world name and server password adjustable, automatic updates of the server software, automatic backup copies of the world in the folder `config/backups`, world in the folder `config`. The server software itself (`server`) is not backed up, it can be downloaded again.
+
+Notes: the server has no web interface, so there is no web link and no gateway here. Players need Valheim and the server password (shown once during installation, at least five characters). Players outside your home network need a port forward for UDP 2456 to 2458 in the Fritzbox. The server is not publicly listed (SERVER_PUBLIC=false); players enter the address under "Join by IP". The Steam query on UDP 2457 does not answer for a non-public server (tested); this is intended and not a fault. Plan for about 4 GB of RAM. The image exists for amd64 only (DS218+), not for the DS213j."""
+category = "Spiele"
+image = "lloesche/valheim-server:sha-0ab6cdcc16dd"
+license = "MIT"
+homepage = "https://github.com/lloesche/valheim-server-docker"
+memory_mb = 4096
+arch = ["amd64"]
+ports = ["2456/udp", "2457/udp", "2458/udp"]
+folders = ["config", "server"]
+notice = "Läuft nur auf amd64 (nicht auf der DS213j). Der Server hat keine Weboberfläche: Spieler treten mit <NAS>:2456 bei (Serverkennwort wird einmal angezeigt). Der erste Start lädt mehrere GB über Steam. Für Mitspieler außerhalb des Heimnetzes ist eine Portfreigabe für UDP 2456 bis 2458 in der Fritzbox nötig. Etwa 4 GB Arbeitsspeicher."
+notice_en = "Runs on amd64 only (not on the DS213j). The server has no web interface: players join with <NAS>:2456 (the server password is shown once). The first start downloads several GB through Steam. Players outside the home network need a port forward for UDP 2456 to 2458 in the Fritzbox. About 4 GB of RAM."
+
+[service]
+kind = "game"
+
+[[service.ports]]
+proto = "udp"
+port = 2456
+hint = "Spielport: in Valheim „Mit IP beitreten“ <NAS>:2456"
+hint_en = "Game port: in Valheim use \"Join by IP\" <NAS>:2456"
+
+[[service.ports]]
+proto = "udp"
+port = 2457
+hint = "Abfrageport (Steam), zusammen mit 2456 freigeben"
+hint_en = "Query port (Steam), forward together with 2456"
+
+[[service.ports]]
+proto = "udp"
+port = 2458
+hint = "Zusatzport, zusammen mit 2456 freigeben"
+hint_en = "Extra port, forward together with 2456"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "SERVER_NAME"
+default = "NAS Valheim"
+description = "Name des Servers"
+
+[[env]]
+name = "WORLD_NAME"
+default = "Dedicated"
+description = "Name der Welt (Dateiname)"
+
+[[env]]
+name = "SERVER_PASS"
+generate = "password"
+show = true
+description = "Serverkennwort der Spieler (mindestens 5 Zeichen)"
+
+[customization]
+sso = "no"
+no_sso = "Ein Spiele-Server hat keine Weboberfläche und keine Anmeldung über das Portal; Zugang regeln das Spiel und das Serverkennwort."
+no_sso_en = "A game server has no web interface and no portal sign-in; the game and the server password control access."
+
+[backup]
+# the game files (several GB) can be downloaded again; the world is in config/ (the image also keeps its own copies in config/backups)
+exclude = ["server/"]
+quiesce = "snapshot"

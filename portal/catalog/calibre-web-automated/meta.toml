@@ -1,0 +1,53 @@
+id = "calibre-web-automated"
+name = "Calibre-Web Automated"
+description = "E-Book-Bibliothek im Browser, die abgelegte Bücher selbst einliest und umwandelt."
+description_en = "E-book library in the browser that imports and converts dropped books by itself."
+long_description = """Calibre-Web Automated ist eine Weiterentwicklung von Calibre-Web mit Automatik: Bücher, die man in einen Eingangsordner legt, werden selbst in die Calibre-Bibliothek übernommen, ins gewünschte Format umgewandelt (z. B. EPUB), mit Metadaten versehen und gesichert. Es ist für alle gedacht, die E-Books sammeln und ohne den Calibre-Desktop pflegen wollen.
+
+Funktionen: alles von Calibre-Web (Regale, Suche, Lesen im Browser, OPDS, Versand an Kindle, Kobo-Sync, mehrere Benutzer) plus Eingangsordner mit Auto-Import und Auto-Umwandlung, Metadaten-Holen, Dublettenprüfung, Bibliotheksreparatur.
+
+Hinweise: Etwa 512 MB RAM. Die Bibliothek (Ordner mit metadata.db, auch eine leere) und ein Eingangsordner werden beschreibbar eingebunden. Nicht zusammen mit dem Katalog-Eintrag Calibre-Web auf derselben Bibliothek betreiben. Läuft nicht auf 32-Bit-ARM."""
+long_description_en = """Calibre-Web Automated is a further development of Calibre-Web with automation: books placed in an ingest folder are taken into the Calibre library by themselves, converted to the wanted format (for example EPUB), given metadata and backed up. It is meant for anyone who collects e-books and wants to manage them without the Calibre desktop.
+
+Features: everything from Calibre-Web (shelves, search, reading in the browser, OPDS, send to Kindle, Kobo sync, several users) plus an ingest folder with auto-import and auto-convert, metadata fetching, duplicate check, library repair.
+
+Notes: about 512 MB of RAM. The library (a folder with metadata.db, an empty one will do) and an ingest folder are mounted writable. Do not run it together with the Calibre-Web catalogue entry on the same library. Does not run on 32-bit ARM."""
+category = "Medien"
+image = "crocodilestick/calibre-web-automated:v4.0.8"
+license = "GPL-3.0-or-later"
+homepage = "https://github.com/crocodilestick/Calibre-Web-Automated"
+web_port = 8125
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8125/tcp"]
+folders = ["config", "ingest"]
+notice = "Erster Aufruf: Benutzer admin, Passwort admin123 sofort ändern. Bücher in den Ordner ingest legen, sie landen selbst in der Bibliothek (LIBRARY_DIR). Nicht zusammen mit Calibre-Web auf derselben Bibliothek betreiben. Läuft nicht auf 32-Bit-ARM."
+notice_en = "First visit: user admin, change the password admin123 immediately. Put books in the folder ingest and they land in the library (LIBRARY_DIR) by themselves. Do not run together with Calibre-Web on the same library. Does not run on 32-bit ARM."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "LIBRARY_DIR"
+generate = "dir:/volume1/books|./library"
+description = "Ordner mit der Calibre-Bibliothek (metadata.db, auch leer), wird beschreibbar eingebunden"
+
+[customization]
+sso = "no"
+no_sso = "Calibre-Web Automated hat eigene Benutzer, LDAP und Proxy-Kopfzeile, aber kein OpenID. Nur im LAN betreiben."
+no_sso_en = "Calibre-Web Automated has its own users, LDAP and a proxy header but no OpenID. Run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/app.db \".backup '{out}'\""
+dump_needs = "config/app.db"
+dump_file = "calibre-web-automated.sqlite3"

@@ -1,0 +1,35 @@
+[wasabi]
+type = s3
+env_auth = false
+provider = Wasabi
+endpoint = https://s3.eu-central-1.wasabisys.com
+region = eu-central-1
+access_key_id = AKIAIOSFODNN7EXAMPLE
+secret_access_key = wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+[b2]
+type = b2
+account = 0012345abcdef
+key = K001abcdefSECRETapplicationkey0123456789
+
+[cloud]
+type = webdav
+url = https://cloud.example.org/remote.php/dav/files/alice/
+vendor = nextcloud
+user = alice
+pass = OBSc4bbcb1fbec9
+
+[vps]
+type = sftp
+host = backup.example.org
+port = 2222
+user = nas
+key_pem = -----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZWQyNTUxOQAAACDsecretkeybody\n-----END OPENSSH PRIVATE KEY-----
+known_hosts_file = /etc/ananas/rclone-hosts/vps
+
+[gdrive]
+type = drive
+token = {"access_token":"ya29.a0AfH6SMBsecretaccesstoken0123456789","token_type":"Bearer","refresh_token":"1//0gSECRETrefreshtoken0123456789abcdef","expiry":"2026-12-03T12:00:00.123456789+01:00"}
+client_id = 123-abc.apps.googleusercontent.com
+client_secret = GOCSPX-clientsecret0123456789
+scope = drive

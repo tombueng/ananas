@@ -1,0 +1,24 @@
+# Stalwart Mail Server – E-Mail-Server (AGPL-3.0), https://stalw.art
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# Mail-Ports (993, 587, 465) lauschen nur auf der LAN-Adresse (LAN_BIND).
+# Port 25 (SMTP-Empfang aus dem Internet) wird bewusst NICHT veröffentlicht;
+# erst nach der Mail-Bereitschaftsprüfung im Portal und mit eigener Portfreigabe
+# der Fritzbox sinnvoll.
+services:
+  stalwart:
+    image: stalwartlabs/stalwart:v1.2.3
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8080"
+      - "${LAN_BIND}:993:993/tcp"
+      - "${LAN_BIND}:587:587/tcp"
+      - "${LAN_BIND}:465:465/tcp"
+    environment:
+      TZ: ${TZ}
+      # fixed administrator for the web interface (first start without config.json)
+      STALWART_RECOVERY_ADMIN: admin:${ADMIN_PASSWORD}
+      STALWART_HEALTHCHECK_URL: http://127.0.0.1:8080/healthz/live
+    volumes:
+      - ./config:/etc/stalwart
+      - ./data:/var/lib/stalwart
+    mem_limit: 768m

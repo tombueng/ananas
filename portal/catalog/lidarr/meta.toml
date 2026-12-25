@@ -1,0 +1,55 @@
+id = "lidarr"
+name = "Lidarr"
+description = "Musik-Verwaltung: verfolgt Künstler und Alben, benennt Dateien um und sortiert sie in die Musiksammlung. Braucht einen Download-Client und Prowlarr."
+description_en = "Music manager: tracks artists and albums, renames files and sorts them into the music collection. Needs a download client and Prowlarr."
+long_description = """Lidarr ist die Musik-Verwaltung der Arr-Familie: Es verfolgt Künstler und Alben, benennt Dateien um und sortiert sie in die Musiksammlung. Es ist für Musiksammler gedacht, die ihre Bibliothek geordnet und lückenlos halten wollen.
+
+Funktionen: Künstler beobachten und neue Alben erkennen, Qualitätsprofile, Umbenennen und Einsortieren nach Vorlage, Metadaten und Cover, Import vorhandener Musik sowie Kalender und Verlauf. Die Wiedergabe übernimmt ein Musikserver wie Navidrome.
+
+Hinweise: Lidarr braucht einen Download-Client und Prowlarr, sonst holt es nichts. Etwa 512 MB RAM. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Eine eigene Handy-App existiert nicht."""
+long_description_en = """Lidarr is the music manager of the Arr family: it tracks artists and albums, renames files and sorts them into the music collection. It is meant for music collectors who want their library tidy and complete.
+
+Features: following artists and detecting new albums, quality profiles, renaming and filing by template, metadata and cover art, importing existing music, plus calendar and history. Playback is handled by a music server such as Navidrome.
+
+Notes: Lidarr needs a download client and Prowlarr, otherwise it fetches nothing. About 512 MB of RAM. There is no sign-in with the portal account. There is no dedicated phone app."""
+category = "Medien"
+image = "lscr.io/linuxserver/lidarr:3.1.6.5079-ls50"
+license = "GPL-3.0-only"
+homepage = "https://lidarr.audio"
+web_port = 8686
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8686/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Das Werkzeug verwaltet nur Dateien; welche Inhalte beschafft werden, liegt in der Verantwortung des Benutzers (nur rechtmäßig erworbene oder freie Inhalte, Urheberrecht beachten). Beim ersten Aufruf Benutzer und Passwort der Anmeldung festlegen. DATA_DIR erscheint unter /data; Downloads und Musiksammlung müssen darunter liegen (z. B. /data/downloads und /data/musik). Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "The tool only manages files; what content is obtained is the user's own responsibility (lawfully acquired or free content only, respect copyright). On first access set a user and password for the sign-in. DATA_DIR appears at /data; downloads and music collection must both live below it (e.g. /data/downloads and /data/music). Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "DATA_DIR"
+generate = "dir:/volume1/music|./daten"
+description = "NAS-Ordner mit Downloads und Musiksammlung (im Container unter /data)"
+
+[customization]
+sso = "no"
+no_sso = "Lidarr kennt nur Formular- oder Basic-Anmeldung (OpenID nicht vorhanden). Beim ersten Aufruf ein Passwort setzen, nur im LAN betreiben."
+no_sso_en = "Lidarr only knows form or basic authentication (no OpenID). Set a password on first access and run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/lidarr.db \".backup '{out}'\""
+dump_needs = "config/lidarr.db"
+dump_file = "lidarr.sqlite3"
+exclude = ["config/logs/", "config/MediaCover/"]

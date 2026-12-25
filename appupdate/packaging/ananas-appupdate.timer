@@ -1,0 +1,11 @@
+[Unit]
+Description=ananas-appupdate – nächtliche Prüfung auf neue App-Versionen
+
+[Timer]
+# After the nightly backup (Kopia runs around 1 a.m.), before the package updates in the morning.
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

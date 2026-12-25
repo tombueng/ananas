@@ -1,0 +1,54 @@
+id = "transmission"
+name = "Transmission"
+description = "Schlanker BitTorrent-Client mit Weboberfläche."
+description_en = "Lean BitTorrent client with web UI."
+long_description = """Transmission ist ein schlanker BitTorrent-Client mit Weboberfläche. Er läuft dauerhaft auf dem NAS, sodass Downloads und Seeds nicht von einem eingeschalteten PC abhängen. Er ist für alle gedacht, die einen einfachen Torrent-Client ohne viele Einstellungen wünschen.
+
+Funktionen: Warteschlange und Prioritäten, Geschwindigkeitsbegrenzung mit Zeitplan, Auswahl einzelner Dateien eines Torrents, Seed-Verhältnis, Fernsteuerung über eine RPC-Schnittstelle, die Sonarr, Radarr und Lidarr als Download-Client nutzen können.
+
+Hinweise: Sehr genügsam, etwa 256 MB RAM. Der Funktionsumfang ist kleiner als bei qBittorrent. Eine Anmeldung mit dem Portal-Konto gibt es nicht, der Zugang läuft über Benutzername und Passwort der Weboberfläche. Für gute Verbindungen sollte Port 51413 von außen erreichbar sein."""
+long_description_en = """Transmission is a lean BitTorrent client with a web interface. It runs permanently on the NAS, so downloads and seeding do not depend on a PC being switched on. It is meant for anyone who wants a simple torrent client without many settings.
+
+Features: queue and priorities, speed limits with a schedule, selecting single files within a torrent, seed ratio, remote control through an RPC interface that Sonarr, Radarr and Lidarr can use as a download client.
+
+Notes: very frugal, about 256 MB of RAM. Its feature set is smaller than qBittorrent's. There is no sign-in with the portal account; access uses the username and password of the web interface. For good connectivity, port 51413 should be reachable from outside."""
+category = "Netzwerk"
+image = "lscr.io/linuxserver/transmission:4.1.4"
+license = "GPL-2.0-or-later"
+homepage = "https://transmissionbt.com"
+web_port = 9091
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["9091/tcp", "51413/tcp", "51413/udp"]
+folders = ["config", "downloads"]
+owner = "1000:1000"
+notice = "Anmeldung: admin mit dem Startpasswort. Downloads liegen im App-Ordner downloads. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Log in as admin with the initial password. Downloads are stored in the app folder downloads. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "WEB_USER"
+default = "admin"
+
+[[env]]
+name = "WEB_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (Benutzer und Passwort der Oberfläche). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (user and password of the web UI). Run in the LAN only."

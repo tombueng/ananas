@@ -1,0 +1,74 @@
+id = "palworld"
+name = "Palworld Server"
+description = "Eigener Palworld-Server für bis zu 16 Spieler (braucht viel Arbeitsspeicher)."
+description_en = "Your own Palworld server for up to 16 players (needs a lot of RAM)."
+long_description = """Ein eigener Server für Palworld. Die Welt läuft auf der NAS, Mitspieler können jederzeit beitreten. Das Image kommt von thijsvanloef und lädt die Server-Software beim Start über SteamCMD (mehrere GB, das dauert).
+
+Funktionen: Spielerzugang über Port 8211 (UDP), Serverkennwort und Administratorkennwort (beide werden bei der Installation einmal angezeigt), Höchstzahl der Spieler, Fernsteuerung über RCON (nur im Container erreichbar), die Welt im Ordner `data`. Die Sicherung ruft vor dem Kopieren `save` auf; die Server-Software selbst wird nicht gesichert.
+
+Hinweise: Der Server hat keine Weboberfläche, deshalb gibt es hier keinen Weblink und kein Gateway. Palworld braucht viel Arbeitsspeicher: mindestens 8 GB, empfohlen 16 GB, und der Bedarf wächst mit der Spielzeit. Die DS218+ hat 10 GB, die schon von Paperless, Home Assistant und anderen Apps genutzt werden: Prüfe vorher die freie Menge, sonst werden andere Dienste verdrängt. Das Image läuft hier nur auf amd64 (nicht auf der DS213j). Für Mitspieler außerhalb des Heimnetzes ist eine Portfreigabe für UDP 8211 in der Fritzbox nötig."""
+long_description_en = """Your own server for Palworld. The world runs on the NAS and friends can join at any time. The image comes from thijsvanloef and downloads the server software at start through SteamCMD (several GB, this takes a while).
+
+Features: players connect on port 8211 (UDP), server password and administrator password (both shown once during installation), maximum number of players, remote control through RCON (reachable only inside the container), the world in the folder `data`. Before copying, the backup runs `save`; the server software itself is not backed up.
+
+Notes: the server has no web interface, so there is no web link and no gateway here. Palworld needs a lot of RAM: at least 8 GB, 16 GB recommended, and the need grows with playing time. The DS218+ has 10 GB, which Paperless, Home Assistant and other apps already use: check the free amount first, or other services get pushed out. The image only runs on amd64 here (not on the DS213j). Players outside your home network need a port forward for UDP 8211 in the Fritzbox."""
+category = "Spiele"
+image = "thijsvanloef/palworld-server-docker:v2.8.1-linux"
+license = "MIT"
+homepage = "https://github.com/thijsvanloef/palworld-server-docker"
+memory_mb = 8192
+arch = ["amd64"]
+ports = ["8211/udp"]
+folders = ["data"]
+owner = "1000:1000"
+notice = "Achtung, viel Arbeitsspeicher: mindestens 8 GB, empfohlen 16 GB. Die DS218+ hat 10 GB, die zum großen Teil schon belegt sind; vorher die freie Menge prüfen. Läuft nur auf amd64. Der Server hat keine Weboberfläche: Spieler verbinden sich mit <NAS>:8211 (UDP) und brauchen das Serverkennwort (wird einmal angezeigt). Für Mitspieler außerhalb des Heimnetzes ist eine Portfreigabe für UDP 8211 in der Fritzbox nötig."
+notice_en = "Heavy on RAM: at least 8 GB, 16 GB recommended. The DS218+ has 10 GB, much of which is already in use; check the free amount first. Runs on amd64 only. The server has no web interface: players connect to <NAS>:8211 (UDP) and need the server password (shown once). Players outside the home network need a port forward for UDP 8211 in the Fritzbox."
+needs_ack = true
+
+[service]
+kind = "game"
+
+[[service.ports]]
+proto = "udp"
+port = 8211
+hint = "Spieler verbinden sich mit <NAS>:8211"
+hint_en = "Players connect to <NAS>:8211"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "SERVER_NAME"
+default = "NAS Palworld"
+description = "Name des Servers"
+
+[[env]]
+name = "PLAYERS"
+default = "8"
+description = "Höchstzahl der Spieler (jeder Spieler braucht mehr Arbeitsspeicher)"
+
+[[env]]
+name = "SERVER_PASSWORD"
+generate = "password"
+show = true
+description = "Serverkennwort der Spieler"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+show = true
+description = "Administratorkennwort (Befehle im Spiel, RCON)"
+
+[customization]
+sso = "no"
+no_sso = "Ein Spiele-Server hat keine Weboberfläche und keine Anmeldung über das Portal; Zugang regeln das Spiel und das Serverkennwort."
+no_sso_en = "A game server has no web interface and no portal sign-in; the game and the server password control access."
+
+[backup]
+# RCON: write the world to disk before the copy; the game files (steamapps, engine, content) can be downloaded again
+dump_service = "palworld"
+dump_command = "rcon-cli save"
+dump_file = "save.txt"
+exclude = ["data/steamapps/", "data/Engine/", "data/linux64/", "data/Pal/Content/", "data/Pal/Binaries/", "data/Pal/Plugins/", "data/Manifest_*.txt", "data/*.so", "data/PalServer.sh", "data/DefaultPalWorldSettings.ini"]
+quiesce = "snapshot"

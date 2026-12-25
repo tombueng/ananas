@@ -1,0 +1,17 @@
+# Pinchflat – Videoportale archivieren (AGPL-3.0), https://github.com/kieraneglin/pinchflat
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  pinchflat:
+    image: ghcr.io/kieraneglin/pinchflat:v2025.6.6
+    user: "${PUID}:${PGID}"
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8945"
+    environment:
+      TZ: ${TZ}
+      BASIC_AUTH_USERNAME: admin
+      BASIC_AUTH_PASSWORD: ${PASSWORD}
+    volumes:
+      - ./config:/config
+      - ${DOWNLOADS_DIR}:/downloads
+    mem_limit: 640m

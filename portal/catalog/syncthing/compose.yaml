@@ -1,0 +1,19 @@
+# Syncthing – Dateisynchronisation (MPL-2.0), https://syncthing.net
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  syncthing:
+    image: syncthing/syncthing:2.1.7
+    hostname: ${HOSTNAME}
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID}
+      PGID: ${PGID}
+      TZ: ${TZ}
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8384"
+      - "22000:22000/tcp"
+      - "22000:22000/udp"
+      - "21027:21027/udp"
+    volumes:
+      - ./data:/var/syncthing
+    mem_limit: 512m

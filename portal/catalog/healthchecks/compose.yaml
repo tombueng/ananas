@@ -1,0 +1,36 @@
+# Healthchecks – Überwachung geplanter Aufgaben (BSD-3-Clause), https://healthchecks.io
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  healthchecks:
+    image: healthchecks/healthchecks:v5.0.3
+    restart: unless-stopped
+    # Das Image legt keinen Benutzer aus der Umgebung an: im Hintergrund wird nach den
+    # Datenbank-Migrationen einmalig der erste Benutzer erzeugt (bei vorhandenem nichts).
+    command:
+      - sh
+      - -c
+      - |
+        (i=0; while [ $$i -lt 60 ]; do
+          sleep 5; i=$$((i+1))
+          out=$$(python /opt/healthchecks/manage.py createsuperuser --email "$$SUPERUSER_EMAIL" --password "$$SUPERUSER_PASSWORD" 2>&1) && break
+          echo "$$out" | grep -q "already taken" && break
+        done) &
+        exec /opt/healthchecks/run.sh
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8000"
+    environment:
+      TZ: ${TZ}
+      DEBUG: "False"
+      ALLOWED_HOSTS: "*"
+      SECRET_KEY: ${SECRET_KEY}
+      SITE_ROOT: ${PUBLIC_URL}
+      SITE_NAME: Healthchecks
+      DB: sqlite
+      DB_NAME: /data/hc.sqlite
+      REGISTRATION_OPEN: "False"
+      DEFAULT_FROM_EMAIL: healthchecks@localhost
+      SUPERUSER_EMAIL: ${SUPERUSER_EMAIL}
+      SUPERUSER_PASSWORD: ${SUPERUSER_PASSWORD}
+    volumes:
+      - ./data:/data
+    mem_limit: 384m

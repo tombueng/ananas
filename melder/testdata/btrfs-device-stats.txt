@@ -1,0 +1,5 @@
+[/dev/mapper/volume1].write_io_errs    0
+[/dev/mapper/volume1].read_io_errs     0
+[/dev/mapper/volume1].flush_io_errs    0
+[/dev/mapper/volume1].corruption_errs  0
+[/dev/mapper/volume1].generation_errs  0

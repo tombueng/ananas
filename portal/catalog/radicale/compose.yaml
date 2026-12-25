@@ -1,0 +1,13 @@
+# Radicale – Kalender- und Kontakteserver (GPL-3.0-or-later), https://radicale.org
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  radicale:
+    image: tomsquest/docker-radicale:3.9.2.0
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:5232"
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./data:/data
+    mem_limit: 128m

@@ -1,0 +1,49 @@
+id = "autobrr"
+name = "autobrr"
+description = "Reagiert auf neue Veröffentlichungen in Indexern und schickt Treffer an Download-Programme."
+description_en = "Reacts to new releases in indexers and sends matches to download clients."
+long_description = """autobrr beobachtet Ankündigungen neuer Veröffentlichungen (IRC, RSS, Torznab, Newznab) und schickt Treffer nach eigenen Filtern an Download-Programme wie qBittorrent, Transmission, SABnzbd oder an Sonarr und Radarr. Es ist für Nutzer der *arr-Programme gedacht, die Treffer sofort und automatisch haben wollen.
+
+Funktionen: Filter nach Name, Größe, Auflösung, Gruppe und mehr, mehrere Indexer, Aktionen pro Filter, Verlauf, Benachrichtigungen (ntfy, Gotify, Telegram, Discord und andere), Weboberfläche.
+
+Hinweise: Etwa 128 MB RAM. Es ist ein Werkzeug; welche Inhalte geladen werden dürfen, hängt von Filtern und Rechten ab, und das liegt in der Verantwortung des Betreibers. Läuft auch auf der DS213j."""
+long_description_en = """autobrr watches announcements of new releases (IRC, RSS, Torznab, Newznab) and sends matches, filtered by your own rules, to download clients such as qBittorrent, Transmission, SABnzbd or to Sonarr and Radarr. It is meant for users of the *arr programs who want matches immediately and automatically.
+
+Features: filters by name, size, resolution, group and more, several indexers, actions per filter, history, notifications (ntfy, Gotify, Telegram, Discord and others), web interface.
+
+Notes: about 128 MB of RAM. It is a tool; which content may be downloaded depends on the filters and your rights, and that is the operator's responsibility. Also runs on the DS213j."""
+category = "Medien"
+image = "ghcr.io/autobrr/autobrr:v1.53.1"
+license = "GPL-2.0-or-later"
+homepage = "https://autobrr.com"
+web_port = 7474
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["7474/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Erster Aufruf: Benutzer und Passwort in der Einrichtung festlegen (nur ein Konto). Nur Inhalte laden, die Sie laden dürfen. Läuft auch auf der DS213j."
+notice_en = "First visit: set user name and password in the set-up (one account only). Only download content you are allowed to. Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[customization]
+sso = "manual"
+no_sso = "autobrr unterstützt OpenID (Umgebung AUTOBRR__OIDC_ENABLED, _ISSUER, _CLIENT_ID, _CLIENT_SECRET, _REDIRECT_URL); die Einrichtung geschieht nicht automatisch; es gilt das lokale Konto."
+no_sso_en = "autobrr supports OpenID (environment AUTOBRR__OIDC_ENABLED, _ISSUER, _CLIENT_ID, _CLIENT_SECRET, _REDIRECT_URL); set-up is not automatic; the local account applies."
+
+[backup]
+dump_command = "sqlite3 config/autobrr.db \".backup '{out}'\""
+dump_needs = "config/autobrr.db"
+dump_file = "autobrr.sqlite3"

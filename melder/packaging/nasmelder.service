@@ -1,0 +1,54 @@
+[Unit]
+Description=nasmelder – Zustandsüberwachung und Benachrichtigungen der NAS
+Documentation=file:///usr/share/doc/nasmelder/README.md
+After=network-online.target local-fs.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/nasmelder run --config /etc/nasmelder/config.toml
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=30
+
+# Runs as root: smartctl (ATA commands), btrfs ioctls, journal, docker.sock
+# and libvirt need it. Everything else is locked down.
+# Runs as root (smartctl, btrfs, journal, docker.sock, libvirt); everything
+# else is locked down.
+StateDirectory=nasmelder
+StateDirectoryMode=0700
+RuntimeDirectory=nasmelder
+RuntimeDirectoryMode=0755
+ReadWritePaths=/var/lib/nasmelder /run/nasmelder
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+NoNewPrivileges=yes
+# smartctl: CAP_SYS_RAWIO (SATA), CAP_SYS_ADMIN (NVMe, btrfs-ioctls);
+# CAP_DAC_READ_SEARCH for reading certificates and snapshot directories.
+CapabilityBoundingSet=CAP_SYS_RAWIO CAP_SYS_ADMIN CAP_DAC_READ_SEARCH
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0022
+# Memory: nasmelder itself needs about 10 MB. apt-get and journalctl run
+# via "systemd-run --scope" in their own unit (setting isolate).
+MemoryMax=64M
+Nice=10
+CPUWeight=20
+IOWeight=20
+
+[Install]
+WantedBy=multi-user.target

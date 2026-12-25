@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload >/dev/null || true
+fi
+if [ "$1" = "purge" ]; then
+    rm -rf /var/lib/nasmelder /var/lib/ananas-restore-test
+    rm -f /etc/nasmelder/smtp-passwort /etc/nasmelder/ntfy-token
+    rmdir /etc/nasmelder 2>/dev/null || true
+fi
+exit 0

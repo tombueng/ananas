@@ -1,0 +1,45 @@
+id = "node-red"
+name = "Node-RED"
+description = "Automatisierungen grafisch zusammenstecken (MQTT, HTTP und mehr)."
+description_en = "Wire automations visually (MQTT, HTTP and more)."
+long_description = """Node-RED ist ein grafischer Baukasten für Automatisierungen. Man steckt Bausteine zu Abläufen zusammen, die Daten aus MQTT, HTTP, Dateien oder Datenbanken verarbeiten und weiterleiten. Es ist für Bastler und Hausautomatisierer gedacht, die ohne viel Programmieren Abläufe bauen wollen.
+
+Funktionen: Ablaufeditor im Browser, Bausteine für MQTT, HTTP, WebSocket, E-Mail, Zeitsteuerung und vieles mehr, Erweiterungen aus einer großen Sammlung, eigene Funktionen in JavaScript, Export und Import von Abläufen. Es ergänzt oder ersetzt Dienste wie IFTTT.
+
+Hinweise: Etwa 256 MB RAM. Die Oberfläche hat von sich aus keinen Schutz und keine Anmeldung mit dem Portal-Konto, deshalb sollte sie nur im Heimnetz erreichbar sein. Eine Handy-App gibt es nicht."""
+long_description_en = """Node-RED is a graphical toolkit for automations. You wire blocks into flows that process and forward data from MQTT, HTTP, files or databases. It is meant for tinkerers and home automation fans who want to build flows without much programming.
+
+Features: a flow editor in the browser, nodes for MQTT, HTTP, WebSocket, email, timers and much more, extensions from a large collection, custom functions in JavaScript, export and import of flows. It complements or replaces services such as IFTTT.
+
+Notes: about 256 MB of RAM. The interface has no protection of its own and no sign-in with the portal account, so it should be reachable only inside the home network. There is no phone app."""
+category = "Werkzeuge"
+image = "nodered/node-red:5.0.10"
+license = "Apache-2.0"
+homepage = "https://nodered.org"
+web_port = 1880
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["1880/tcp"]
+folders = ["data"]
+owner = "1000:1000"
+notice = "Achtung: Node-RED hat ab Werk keine Anmeldung. Jeder im Netz kann Abläufe ändern und damit Code ausführen, bis adminAuth in data/settings.js eingerichtet ist. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Caution: Node-RED has no login by default. Anyone on the network can edit flows and thereby run code until adminAuth is set in data/settings.js. Does not run on 32-bit ARM."
+needs_ack = true
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung eingebaut (nur über zusätzliche Pakete). adminAuth in data/settings.js einrichten und nur im LAN betreiben."
+no_sso_en = "No built-in OpenID sign-in (only via extra packages). Set up adminAuth in data/settings.js and run in the LAN only."

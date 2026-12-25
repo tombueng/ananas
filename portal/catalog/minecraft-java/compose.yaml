@@ -1,0 +1,22 @@
+# Minecraft Java Server (itzg/docker-minecraft-server, Apache-2.0), https://github.com/itzg/docker-minecraft-server
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+# Keine Weboberfläche: nur der Spielport. Der RCON-Port (25575) bleibt im Container.
+services:
+  minecraft:
+    image: itzg/minecraft-server:2026.11.1-java25
+    restart: unless-stopped
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      TZ: ${TZ}
+      TYPE: ${MC_TYPE}
+      VERSION: ${MC_VERSION}
+      MEMORY: ${MEMORY}
+      ENABLE_RCON: "true"
+      RCON_PASSWORD: ${RCON_PASSWORD}
+    volumes:
+      - ./data:/data
+    stdin_open: true
+    tty: true
+    mem_limit: ${MEMORY_LIMIT}

@@ -1,0 +1,87 @@
+# AnaNAS
+
+**A web desktop and toolset that turns a Debian machine into a complete home NAS.** Files, shares, snapshots, storage, containers, VMs, a catalog of 104 one-click apps, single sign-on, backup between two sites, monitoring and more, in one fast interface that runs happily on a 2-core Celeron.
+
+> [!CAUTION]
+> **Have a backup. Make a backup of your data before you install or change anything, and keep a copy on another device.**
+> AnaNAS manages users, shares, disks and the network of a whole machine. The installation itself formats nothing and deletes nothing: your existing disks and data stay as they are and are taken over as they are. Still, mistakes and bugs happen, and a backup you have never restored is not a backup. Details and the way back: [INSTALL.md](INSTALL.md).
+
+> **Early access.** AnaNAS runs in production on two small NAS devices (DS218+ and DS213j) and has been tested only there. Everything else is expected to need adjustments.
+
+<p align="center">
+  <img src="portal/docs/bilder/en/dark/dashboard.webp" alt="Desktop with widgets" width="900">
+</p>
+
+## What you get
+
+| | |
+|---|---|
+| **Desktop in the browser** | Windows, taskbar, launcher, widgets, search, notifications and keyboard control; 20 themes, light and dark; German and English; installable as an app; one page at a time on phones |
+| **Files** | File manager that works with the signed-in user's own Linux rights: upload, move, preview, share links, trash, SFTP access |
+| **Shares** | SMB, NFS and Time Machine shares; Windows, macOS and Linux clients work without changes |
+| **Time travel** | Btrfs snapshots with schedule, retention and a timeline; restore single files or whole folders |
+| **Storage** | Disks, SMART health, usage, quotas, an assistant for adding a second disk and for RAID1 |
+| **Containers and VMs** | Docker stacks and libvirt VMs: start, stop, logs, resources, snapshots |
+| **App catalog** | 104 ready-made apps (photos, documents, home automation, media, notes, passwords, downloads and more), installed with one click, with folders, ports and sign-in set up for you; [the full list with links to the makers](APPS.md) |
+| **Single sign-on** | One account for all apps (OpenID Connect), passkeys, two-factor codes, trusted devices, access rules per app and per network |
+| **Gateway** | Publish apps and VMs under their own addresses with certificates, limits and access control in front |
+| **Backup** | Encrypted, deduplicated backup between two sites over WireGuard, restore tests, computer backup, cloud backup |
+| **Monitoring** | Health summary with suggested fixes, alerts by mail, ntfy and other channels, history of backups, updates and load up to a year |
+| **Hardware** | Temperatures, fan, LEDs and buttons on supported devices; power schedules, UPS, Wake-on-LAN |
+| **Multi-tenant and hosting** | Separate spaces for several households or customers; small web hosting with databases and SFTP |
+
+All of it is explained page by page in the [user manual](portal/docs/benutzerhandbuch/index.md) and the [admin manual](portal/docs/admin/index.md); the complete illustrated list is in [portal/docs/features.md](portal/docs/features.md).
+
+## Screenshots
+
+All screenshots come from the built-in demo mode with invented data.
+
+| | | |
+|---|---|---|
+| ![Files](portal/docs/bilder/en/dark/files.webp) | ![Shares](portal/docs/bilder/en/dark/shares.webp) | ![Snapshots](portal/docs/bilder/en/dark/snapshots.webp) |
+| ![Storage](portal/docs/bilder/en/dark/storage.webp) | ![Containers](portal/docs/bilder/en/dark/containers.webp) | ![App catalog](portal/docs/bilder/en/dark/catalog.webp) |
+| ![Backup](portal/docs/bilder/en/dark/backup.webp) | ![Single sign-on](portal/docs/bilder/en/dark/sign-in-service.webp) | ![Gateway](portal/docs/bilder/en/dark/gateway.webp) |
+| ![Virtual machines](portal/docs/bilder/en/dark/vms.webp) | ![Cloud sync](portal/docs/bilder/en/dark/cloud-sync.webp) | ![Memory](portal/docs/bilder/en/dark/memory.webp) |
+
+Light theme: ![Dashboard, light](portal/docs/bilder/en/light/dashboard.webp)
+
+## Supported apps
+
+104 ready-made apps, each made by an independent project: photos (PhotoPrism), documents (Paperless-ngx), files (Nextcloud, File Browser), passwords (Vaultwarden), media (Jellyfin, Plex, Navidrome), home helpers (Mealie, Grocy), media, notes, passwords, downloads, game servers and more. **[The complete list with links to the makers: APPS.md](APPS.md).**
+
+## The programs
+
+| Program | What it does |
+|---|---|
+| [nasportal](portal/README.md) | The web desktop (Go backend, Svelte frontend below 300 KB, about 15 MB RAM). An unprivileged web process plus a root helper with a fixed list of allowed operations |
+| [nasmelder (Pulse)](melder/README.md) | Checks the system and sends alerts only when something is wrong |
+| [ananas-chronik](chronik/README.md) | Keeps the history of backups, updates and load |
+| [ananas-appupdate](appupdate/README.md) | Finds and applies updates of Docker apps |
+
+## Install
+
+Short version for Debian 13 (**read the risks and make a backup first**: [INSTALL.md](INSTALL.md)):
+
+```bash
+sudo apt install ./nasportal_<version>_<arch>.deb
+```
+
+The installation does not touch disks or data and can be undone with `sudo apt remove nasportal`.
+
+Then open `https://<your-nas>:5001` and sign in with a Linux account from the `sudo` group. Try it first without touching a system: `cd portal && make mock` starts the demo mode with invented data (sign in with `admin` / `admin`).
+
+## Other hardware
+
+AnaNAS is plain Debian plus systemd. It should run on any x86-64 PC or mini server, on a Raspberry Pi 3, 4 or 5 (64-bit), and on other ARM boards and NAS devices, probably with some adjustments (paths, disk layout, device-specific functions). Only the two devices above are tested.
+
+The functions that depend on the device are LEDs, fans, temperature sensors, buttons and how disks are wired and named. **If you run AnaNAS on another device, please send in its data** so that these functions can be supported: run `tools/hardware-report.sh` and attach the output to a "Hardware report" issue. See [HARDWARE.md](HARDWARE.md).
+
+## Contributing
+
+Testers, translators, documentation writers and developers are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
+
+## License
+
+Copyright (C) 2026 tombueng and the AnaNAS contributors. Released under the GNU General Public License, version 3 or later; see [LICENSE](LICENSE) and [NOTICE](NOTICE). Licenses of bundled third-party software are listed in each program's `THIRD_PARTY.md`.
+
+This software comes without any warranty. You are responsible for your data and your backups.

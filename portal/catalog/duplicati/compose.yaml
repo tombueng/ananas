@@ -1,0 +1,22 @@
+# Duplicati – Cloud-Sicherung (LGPL-2.1-or-later), https://duplicati.com
+# Vorlage aus dem nasportal-App-Katalog. Einstellungen stehen in .env.
+services:
+  duplicati:
+    image: duplicati/duplicati:2.4.1.2-stable
+    restart: unless-stopped
+    ports:
+      - "${WEB_BIND}${WEB_PORT}:8200"
+    environment:
+      TZ: ${TZ}
+      SETTINGS_ENCRYPTION_KEY: ${SETTINGS_KEY}
+      DUPLICATI__WEBSERVICE_PASSWORD: ${UI_PASSWORD}
+      DUPLICATI__WEBSERVICE_ALLOWED_HOSTNAMES: ${ALLOWED_HOSTS}
+    volumes:
+      - ./data:/data
+      - type: bind
+        source: ${SOURCE_DIR}
+        target: /source
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 1024m

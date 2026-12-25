@@ -1,0 +1,44 @@
+[Unit]
+Description=nasportal root helper (fixed list of privileged operations)
+Documentation=file:///usr/share/doc/nasportal/README.md
+After=local-fs.target ds218plus-hw.service docker.service libvirtd.service
+Before=nasportal.service
+
+[Service]
+Type=simple
+# no User=root: together with NoNewPrivileges=yes, systemd 257 then drops
+# CAP_SETUID, and the file explorer cannot start its per-user child process
+ExecStart=/usr/bin/nasportal helper --config /etc/nasportal/config.toml
+Restart=on-failure
+RestartSec=3
+RuntimeDirectory=nasportal
+RuntimeDirectoryMode=0755
+# audit.log and job output
+LogsDirectory=nasportal
+LogsDirectoryMode=0750
+# own state (pending network changes, backup sets): root only, never in
+# /var/lib/nasportal, which belongs to the web user (0.5.2, finding H-2)
+StateDirectory=nasportal-helper
+StateDirectoryMode=0700
+
+# Since 0.3.0 the helper manages users, Samba, ACLs, snapshots and compose
+# stacks, so the file system cannot be read-only any more. Every operation is
+# on a fixed whitelist with validated arguments (see docs/admin). apt upgrades
+# run outside this unit via systemd-run.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+# docker compose pull/up (stacks, app catalogue) runs inside this unit.
+# The serial VM console (virsh console) needs /dev/ptmx, so no PrivateDevices.
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

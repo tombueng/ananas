@@ -1,0 +1,44 @@
+id = "wikijs"
+name = "Wiki.js"
+description = "Wiki für Familie oder Verein: Markdown- und visueller Editor, Verlauf, Suche und Rechte."
+description_en = "Wiki for family or club: Markdown and visual editor, history, search and permissions."
+long_description = """Wiki.js ist ein Wiki für Familie oder Verein. Es bietet einen Markdown-Editor und einen visuellen Editor, Verlauf, Suche und Rechte. Es ist für alle gedacht, die Wissen, Anleitungen oder Vereinsunterlagen gemeinsam pflegen wollen.
+
+Funktionen: Seiten mit Markdown, HTML oder visuellem Editor, Versionsverlauf, Baum und Schlagwörter, Volltextsuche, Gruppen mit Seitenrechten, Kommentare, mehrere Sprachen und Anbindung externer Anmeldedienste. Es ersetzt Confluence oder Notion für kleine Gruppen.
+
+Hinweise: Das Limit liegt bei 768 MB RAM, mit eigener Datenbank. Die Anmeldung mit dem Portal-Konto ist möglich, muss aber manuell eingerichtet werden. Eine Handy-App gibt es nicht, die Oberfläche funktioniert im mobilen Browser. Für reine Notizen ist Trilium oder Memos leichter."""
+long_description_en = """Wiki.js is a wiki for a family or club. It offers a Markdown editor and a visual editor, history, search and permissions. It is meant for anyone who wants to maintain knowledge, guides or club documents together.
+
+Features: pages in Markdown, HTML or the visual editor, version history, tree and tags, full-text search, groups with page permissions, comments, several languages and connection to external sign-in services. It replaces Confluence or Notion for small groups.
+
+Notes: the limit is 768 MB of RAM, with its own database. Sign-in with the portal account is possible but must be set up manually. There is no phone app; the interface works in a mobile browser. For plain notes, Trilium or Memos is lighter."""
+category = "Haushalt"
+image = "requarks/wiki:2.5.317"
+license = "AGPL-3.0-only"
+homepage = "https://js.wiki"
+web_port = 3034
+web_scheme = "http"
+memory_mb = 768
+arch = ["amd64", "arm64"]
+ports = ["3034/tcp"]
+notice = "Beim ersten Aufruf führt ein Einrichtungsassistent durch die Administrator-Anlage (E-Mail und Passwort wählen). Die Version 2 ist die aktuelle stabile Reihe; Wiki.js 3 ist noch nicht erschienen, Ausgaben kommen selten. Nur DS218+ (Node.js und Datenbank brauchen zu viel Speicher für die DS213j)."
+notice_en = "On first access a set-up wizard creates the administrator (choose e-mail and password). Version 2 is the current stable line; Wiki.js 3 is not released yet and releases are rare. DS218+ only (Node.js and a database need too much memory for the DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "DB_PASSWORD"
+generate = "password"
+description = "Passwort der Datenbank (nur intern)"
+
+[customization]
+sso = "manual"
+no_sso = "Wiki.js kann OpenID (Verwaltung → Authentifizierung → OpenID Connect), speichert das aber in der Datenbank und lässt sich nicht über Umgebungsvariablen einrichten; die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "Wiki.js can do OpenID (Administration → Authentication → OpenID Connect) but stores it in the database and cannot be set up through environment variables; automatic set-up is not automatic. Local sign-in applies until then."
+
+[backup]
+dump_service = "db"
+dump_command = "pg_dumpall -U \"$POSTGRES_USER\""
+dump_file = "postgres.sql"

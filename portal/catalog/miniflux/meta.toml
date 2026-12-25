@@ -1,0 +1,51 @@
+id = "miniflux"
+name = "Miniflux"
+description = "Schlanker RSS-/Atom-Reader."
+description_en = "Minimalist RSS/Atom reader."
+long_description = """Miniflux ist ein schlanker RSS- und Atom-Reader mit klarer, schneller Oberfläche. Er ist für Leser gedacht, die ihre Quellen selbst wählen und ohne Ablenkung lesen wollen.
+
+Funktionen: Feeds in Kategorien, Volltext-Abruf für gekürzte Feeds, Suche, Merken, mehrere Benutzer, Tastaturbedienung, Schutz vor Trackern, Anbindung an Lese-Apps über die eigene API und die Fever- und Google-Reader-Schnittstellen. Es ersetzt Dienste wie Feedly.
+
+Hinweise: Sehr genügsam, etwa 256 MB RAM, mit eigener Datenbank. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine eigene App gibt es nicht, aber viele Drittanbieter-Apps. Wer mehr Erweiterungen und Einstellungen möchte, nimmt FreshRSS."""
+long_description_en = """Miniflux is a lean RSS and Atom reader with a clean, fast interface. It is meant for readers who choose their own sources and want to read without distraction.
+
+Features: feeds in categories, full-text fetching for truncated feeds, search, starring, multiple users, keyboard control, tracker protection, and connection to reader apps through its own API and the Fever and Google Reader interfaces. It replaces services such as Feedly.
+
+Notes: very frugal, about 256 MB of RAM, with its own database. Sign-in with the portal account (SSO) is set up. There is no official app, but many third-party apps work. If you want more extensions and settings, use FreshRSS."""
+category = "Werkzeuge"
+image = "ghcr.io/miniflux/miniflux:2.3.6"
+license = "Apache-2.0"
+homepage = "https://miniflux.app"
+web_port = 8081
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8081/tcp"]
+notice = "Anmeldung: admin mit dem Startpasswort."
+notice_en = "Log in as admin with the initial password."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "ADMIN_PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "DB_PASSWORD"
+generate = "secret"
+description = "Passwort der Datenbank (nur intern)"
+
+[customization]
+adapter = "miniflux"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto; Portal-Administratoren werden Miniflux-Administratoren. Das lokale Konto admin (Startpasswort) bleibt als Notzugang."
+notice_sso_en = "Sign in with your portal account; portal administrators become Miniflux admins. The local admin account (start password) stays as emergency access."
+
+[backup]
+dump_service = "db"
+dump_command = "pg_dumpall -U \"$POSTGRES_USER\""
+dump_file = "postgres.sql"

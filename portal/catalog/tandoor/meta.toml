@@ -1,0 +1,50 @@
+id = "tandoor"
+name = "Tandoor Recipes"
+description = "Rezeptsammlung mit Wochenplan, Einkaufsliste und Import aus Webseiten."
+description_en = "Recipe collection with meal plan, shopping list and import from web pages."
+long_description = """Tandoor Recipes verwaltet Rezepte, plant die Woche und erzeugt daraus die Einkaufsliste. Es ist für Familien gedacht, die ihre Kochbücher, Webfunde und eigenen Rezepte an einem Ort sammeln und gemeinsam benutzen wollen.
+
+Funktionen: Rezepte importieren aus Webseiten und Apps, Zutaten mit Umrechnung der Portionen, Wochenplan, Einkaufsliste die mit anderen geteilt wird, Schlagwörter und Bücher, Nährwerte, Kommentare und Bewertungen, mehrere Räume (Familien) und eine API. Es ist eine Alternative zu Mealie.
+
+Hinweise: Zwei Container (Anwendung und PostgreSQL), zusammen etwa 768 MB RAM. Beim ersten Aufruf das Administratorkonto anlegen. Die Anmeldung mit dem Portal-Konto (OpenID über django-allauth) richtet das Anpassungssystem ein. Läuft nicht auf 32-Bit-ARM."""
+long_description_en = """Tandoor Recipes manages recipes, plans the week and builds the shopping list from it. It is meant for families who want to keep their cookbooks, web finds and own recipes in one place and share them.
+
+Features: importing recipes from web pages and apps, ingredients with portion conversion, a meal plan, a shopping list shared with others, tags and books, nutrition values, comments and ratings, several spaces (families) and an API. It is an alternative to Mealie.
+
+Notes: two containers (application and PostgreSQL), about 768 MB of RAM together. On the first visit create the administrator account. Sign-in with the portal account (OpenID through django-allauth) is set up by the customisation system. Does not run on 32-bit ARM."""
+category = "Haushalt"
+image = "vabene1111/recipes:2.7.9"
+license = "AGPL-3.0-or-later"
+homepage = "https://tandoor.dev"
+web_port = 8109
+web_scheme = "http"
+memory_mb = 768
+arch = ["amd64", "arm64"]
+ports = ["8109/tcp"]
+folders = ["media", "static", "db"]
+notice = "Gleich nach dem Installieren das erste Konto anlegen (es wird Administrator); die Registrierung weiterer Benutzer lässt sich in den Einstellungen des Raums einschränken. Läuft nicht auf 32-Bit-ARM."
+notice_en = "Create the first account right after installing (it becomes administrator); further sign-ups can be restricted in the space settings. Does not run on 32-bit ARM."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "SECRET_KEY"
+generate = "secret"
+
+[[env]]
+name = "DB_PASSWORD"
+generate = "password"
+
+[customization]
+adapter = "tandoor"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto (Knopf „Portal“ auf der Anmeldeseite). Zuerst unter /setup das lokale Administratorkonto anlegen (es bleibt als Notzugang), danach mit dem Portal anmelden: neue Benutzer kommen als „Benutzer“ in den Raum 1, Administratoren werden in Tandoor vergeben. Die Passwort-Anmeldung lässt sich nicht abschalten."
+notice_sso_en = "Sign in with your portal account (\"Portal\" button on the sign-in page). First create the local administrator account at /setup (it stays as emergency access), then sign in with the portal: new users join space 1 as \"user\", administrators are made in Tandoor. Password sign-in cannot be switched off."
+
+[backup]
+dump_service = "db"
+dump_command = "pg_dumpall -U \"$POSTGRES_USER\""
+dump_file = "postgres.sql"
+exclude = ["static/"]

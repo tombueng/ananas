@@ -1,0 +1,8 @@
+Id=libvirtd-admin.socket
+ActiveState=active
+
+Id=libvirtd-ro.socket
+ActiveState=active
+
+Id=libvirtd.socket
+ActiveState=active

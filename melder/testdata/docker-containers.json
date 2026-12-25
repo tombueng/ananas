@@ -1,0 +1,300 @@
+[
+  {
+    "Id": "4f0a6c1e2b3d4a5f6e7d8c9b0a1f2e3d4c5b6a7980f1e2d3c4b5a69788796a5b",
+    "Names": [
+      "/paperless-webserver-1"
+    ],
+    "Image": "ghcr.io/paperless-ngx/paperless-ngx:2.20",
+    "ImageID": "sha256:b5a69788796a5b4c3d2e1f0897a6b5c4d3e2f1a0b9c8d7e6f5a4d3b2e1c6a0f4",
+    "Command": "/init",
+    "Created": 1795568400,
+    "Ports": [
+      {
+        "IP": "0.0.0.0",
+        "PrivatePort": 8000,
+        "PublicPort": 8010,
+        "Type": "tcp"
+      }
+    ],
+    "Labels": {
+      "com.docker.compose.project": "paperless",
+      "com.docker.compose.service": "webserver",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/paperless",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "running",
+    "Status": "Up 3 days (healthy)",
+    "HostConfig": {
+      "NetworkMode": "paperless_default"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "7b2c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4",
+    "Names": [
+      "/paperless-db-1"
+    ],
+    "Image": "postgres:18",
+    "ImageID": "sha256:4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a2f1e0d9c2b7",
+    "Command": "/init",
+    "Created": 1795568400,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "paperless",
+      "com.docker.compose.service": "db",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/paperless",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "running",
+    "Status": "Up 3 days",
+    "HostConfig": {
+      "NetworkMode": "paperless_default"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "9c3d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5",
+    "Names": [
+      "/paperless-broker-1"
+    ],
+    "Image": "redis:8",
+    "ImageID": "sha256:5d4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a2f1e0d3c9",
+    "Command": "/init",
+    "Created": 1795568400,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "paperless",
+      "com.docker.compose.service": "broker",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/paperless",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "running",
+    "Status": "Up 3 days",
+    "HostConfig": {
+      "NetworkMode": "paperless_default"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f80",
+    "Names": [
+      "/paperless-gotenberg-1"
+    ],
+    "Image": "gotenberg/gotenberg:8",
+    "ImageID": "sha256:08f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a2f1e0d9c8b7a6f5e4d1",
+    "Command": "/init",
+    "Created": 1795568400,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "paperless",
+      "com.docker.compose.service": "gotenberg",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/paperless",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "running",
+    "Status": "Up 3 days",
+    "HostConfig": {
+      "NetworkMode": "paperless_default"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "2e5f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091",
+    "Names": [
+      "/paperless-tika-1"
+    ],
+    "Image": "apache/tika:3.2.3.0",
+    "ImageID": "sha256:1908f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a2f1e0d9c8b7a6f5e2",
+    "Command": "/init",
+    "Created": 1795568400,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "paperless",
+      "com.docker.compose.service": "tika",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/paperless",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "running",
+    "Status": "Up 3 days",
+    "HostConfig": {
+      "NetworkMode": "paperless_default"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "3f6a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2",
+    "Names": [
+      "/teddycloud"
+    ],
+    "Image": "ghcr.io/toniebox-reverse-engineering/teddycloud:latest",
+    "ImageID": "sha256:2a1908f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a2f1e0d9c8b7a6f3",
+    "Command": "/init",
+    "Created": 1795762800,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "teddycloud",
+      "com.docker.compose.service": "teddycloud",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/teddycloud",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "running",
+    "Status": "Up 26 hours (unhealthy)",
+    "HostConfig": {
+      "NetworkMode": "bridge"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "5a7b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3",
+    "Names": [
+      "/immich_server"
+    ],
+    "Image": "ghcr.io/immich-app/immich-server:v2.3.1",
+    "ImageID": "sha256:3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a2f1e0d9c8b7a5",
+    "Command": "/init",
+    "Created": 1795676400,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "immich",
+      "com.docker.compose.service": "immich-server",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/immich",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "running",
+    "Status": "Up 2 days (healthy)",
+    "HostConfig": {
+      "NetworkMode": "bridge"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "6b8c9d0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4",
+    "Names": [
+      "/immich_machine_learning"
+    ],
+    "Image": "ghcr.io/immich-app/immich-machine-learning:v2.3.1",
+    "ImageID": "sha256:4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a2f1e0d9c8b6",
+    "Command": "/init",
+    "Created": 1795676400,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "immich",
+      "com.docker.compose.service": "immich-machine-learning",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/immich",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "exited",
+    "Status": "Exited (1) 2 hours ago",
+    "HostConfig": {
+      "NetworkMode": "bridge"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6",
+    "Names": [
+      "/immich_postgres"
+    ],
+    "Image": "ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0",
+    "ImageID": "sha256:6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a1f0e9d8",
+    "Command": "/init",
+    "Created": 1795676400,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "immich",
+      "com.docker.compose.service": "database",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/immich",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "running",
+    "Status": "Up 2 days (healthy)",
+    "HostConfig": {
+      "NetworkMode": "bridge"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "0e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7",
+    "Names": [
+      "/immich_redis"
+    ],
+    "Image": "docker.io/valkey/valkey:8-bookworm",
+    "ImageID": "sha256:7f6e5d4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a1908f7e6d5c4b3a2f1e0",
+    "Command": "/init",
+    "Created": 1795676400,
+    "Ports": [],
+    "Labels": {
+      "com.docker.compose.project": "immich",
+      "com.docker.compose.service": "redis",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.project.working_dir": "/volume1/docker/immich",
+      "com.docker.compose.version": "2.40.3"
+    },
+    "State": "running",
+    "Status": "Up 2 days (healthy)",
+    "HostConfig": {
+      "NetworkMode": "bridge"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  },
+  {
+    "Id": "af01b2c3d4e5f60718293a4b5c6d7e8f9011a2b3c4d5e6f708192a3b4c5d6e7f",
+    "Names": [
+      "/paperless-consume-once"
+    ],
+    "Image": "ghcr.io/paperless-ngx/paperless-ngx:2.20",
+    "ImageID": "sha256:f7e6d5c4b3a291807f6e5d4c3b2a1109f8e7d6c5b4a39281706f5e4d3c2b10fa",
+    "Command": "/init",
+    "Created": 1795388400,
+    "Ports": [],
+    "Labels": {},
+    "State": "exited",
+    "Status": "Exited (0) 5 days ago",
+    "HostConfig": {
+      "NetworkMode": "paperless_default"
+    },
+    "NetworkSettings": {
+      "Networks": {}
+    },
+    "Mounts": []
+  }
+]

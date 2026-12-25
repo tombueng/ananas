@@ -1,0 +1,40 @@
+id = "beszel"
+name = "Beszel"
+description = "Leichte Überwachung von Servern und Containern mit Verlauf und Warnungen."
+description_en = "Lightweight monitoring of servers and containers with history and alerts."
+long_description = """Beszel überwacht Rechner und Docker-Container mit Verlauf: Prozessor, Arbeitsspeicher, Datenträger, Netzwerk, Temperaturen und Auslastung je Container. Es ist für Heimnetze mit einem oder mehreren Linux-Rechnern gedacht, denen Grafana mit Prometheus zu schwer ist.
+
+Funktionen: Weboberfläche mit Verlauf, Warnungen per E-Mail oder Mitteilungsdienst (z. B. ntfy), mehrere Benutzer, Anmeldung per OpenID möglich, kleine Agenten auf den überwachten Rechnern. Dieser Katalogeintrag startet die Zentrale (Hub); die Agenten kommen separat.
+
+Hinweise: Sehr genügsam, etwa 128 MB RAM, läuft auch auf 32-Bit-ARM. Nach dem ersten Aufruf das Administratorkonto anlegen und dann im Hub über „System hinzufügen“ den Befehl für den Agenten des jeweiligen Rechners kopieren (der Agent wird mit seinem öffentlichen Schlüssel an den Hub gebunden)."""
+long_description_en = """Beszel monitors machines and Docker containers with history: processor, memory, disks, network, temperatures and usage per container. It is meant for home networks with one or several Linux machines for which Grafana with Prometheus is too heavy.
+
+Features: a web interface with history, alerts by e-mail or notification services (e.g. ntfy), several users, OpenID sign-in possible, small agents on the monitored machines. This catalogue entry starts the central hub; the agents are installed separately.
+
+Notes: very frugal, about 128 MB of RAM, and it also runs on 32-bit ARM. After the first visit create the administrator account, then use \"Add system\" in the hub to copy the command for the agent of each machine (the agent is bound to the hub with its public key)."""
+category = "Netzwerk"
+image = "henrygd/beszel:0.21.2"
+license = "MIT"
+homepage = "https://beszel.dev"
+web_port = 8090
+web_scheme = "http"
+memory_mb = 128
+arch = ["amd64", "arm64", "armv7"]
+ports = ["8090/tcp"]
+folders = ["data"]
+notice = "Gleich nach dem Installieren das Administratorkonto anlegen (die Seite steht bis dahin offen). Dies ist nur der Hub: Agenten laufen auf den überwachten Rechnern. Läuft auch auf der DS213j."
+notice_en = "Create the administrator account right after installing (the page is open until then). This is only the hub: agents run on the monitored machines. Also runs on the DS213j."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "APP_URL"
+generate = "host_url:8090"
+description = "Adresse, unter der Beszel aufgerufen wird"
+
+[customization]
+sso = "manual"
+no_sso = "Beszel kann OpenID (Einstellungen → Authentifizierungsanbieter, in der Oberfläche); die Einrichtung geschieht nicht automatisch; es gilt die lokale Anmeldung."
+no_sso_en = "Beszel can do OpenID (Settings, authentication providers, in the interface); set-up is not automatic; local sign-in applies."

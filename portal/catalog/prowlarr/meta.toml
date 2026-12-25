@@ -1,0 +1,50 @@
+id = "prowlarr"
+name = "Prowlarr"
+description = "Zentrale Verwaltung der Indexer (Suchquellen) für Sonarr, Radarr und Lidarr."
+description_en = "Central manager of indexers (search sources) for Sonarr, Radarr and Lidarr."
+long_description = """Prowlarr verwaltet die Indexer, also die Suchquellen, an einer zentralen Stelle für Sonarr, Radarr und Lidarr. Statt jeden Indexer in jeder App einzutragen, pflegt man sie einmal in Prowlarr, und die Apps bekommen sie automatisch.
+
+Funktionen: Indexer für Torrents und Usenet hinzufügen und testen, automatische Weitergabe an Sonarr, Radarr und Lidarr, gemeinsame Suche, Statistik und Verlauf zu Abfragen sowie Unterstützung für Proxys.
+
+Hinweise: Prowlarr hat keinen Nutzen ohne die anderen Arr-Apps und ohne Download-Client. Etwa 384 MB RAM. Eine Anmeldung mit dem Portal-Konto gibt es nicht. Zugänge zu Indexern müssen selbst beschafft werden; die Nutzung muss im Einklang mit dem geltenden Recht erfolgen."""
+long_description_en = """Prowlarr manages indexers, meaning search sources, in one central place for Sonarr, Radarr and Lidarr. Instead of entering every indexer in each app, you maintain them once in Prowlarr and the apps receive them automatically.
+
+Features: adding and testing indexers for torrents and Usenet, automatic sync to Sonarr, Radarr and Lidarr, combined search, statistics and history of queries, and proxy support.
+
+Notes: Prowlarr is of no use without the other Arr apps and a download client. About 384 MB of RAM. There is no sign-in with the portal account. Access to indexers must be obtained yourself; use must comply with applicable law."""
+category = "Medien"
+image = "lscr.io/linuxserver/prowlarr:3.1.0.5799-ls170"
+license = "GPL-3.0-only"
+homepage = "https://prowlarr.com"
+web_port = 9696
+web_scheme = "http"
+memory_mb = 384
+arch = ["amd64", "arm64"]
+ports = ["9696/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Verwaltet nur Suchquellen; welche Inhalte beschafft werden, liegt in der Verantwortung des Benutzers (nur rechtmäßige oder freie Inhalte, Urheberrecht beachten). Beim ersten Aufruf Benutzer und Passwort der Anmeldung festlegen. Sonarr, Radarr und Lidarr unter Einstellungen → Apps mit der Adresse der NAS (Port 8989, 7878, 8686) und ihrem API-Schlüssel verbinden. Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "Only manages search sources; what content is obtained is the user's own responsibility (lawful or free content only, respect copyright). On first access set a user and password for the sign-in. Connect Sonarr, Radarr and Lidarr under Settings → Apps with the NAS address (port 8989, 7878, 8686) and their API key. Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[customization]
+sso = "no"
+no_sso = "Prowlarr kennt nur Formular- oder Basic-Anmeldung (OpenID nicht vorhanden). Beim ersten Aufruf ein Passwort setzen, nur im LAN betreiben."
+no_sso_en = "Prowlarr only knows form or basic authentication (no OpenID). Set a password on first access and run in the LAN only."
+
+[backup]
+dump_command = "sqlite3 config/prowlarr.db \".backup '{out}'\""
+dump_needs = "config/prowlarr.db"
+dump_file = "prowlarr.sqlite3"
+exclude = ["config/logs/"]

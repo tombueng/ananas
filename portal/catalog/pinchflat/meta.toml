@@ -1,0 +1,55 @@
+id = "pinchflat"
+name = "Pinchflat"
+description = "Kanäle und Playlists von Videoportalen automatisch als Dateien auf die NAS laden."
+description_en = "Automatically download channels and playlists from video sites to the NAS as files."
+long_description = """Pinchflat beobachtet Kanäle und Playlists von Videoportalen und lädt neue Videos automatisch als Dateien auf die NAS, mit Vorschaubildern und Metadaten, so dass Jellyfin oder Plex sie wie eine eigene Mediathek anzeigen können. Es ist für alle gedacht, die frei zugängliche Inhalte lokal archivieren wollen.
+
+Funktionen: Quellen mit Prüfintervall, Medienprofile (Auflösung, Format, nur Audio, Untertitel), Dateinamen-Vorlagen, Metadaten und NFO-Dateien für Medienserver, Filter nach Titel und Dauer, Anzeige von Aufträgen und Verlauf, Weboberfläche und Mitteilungen per Apprise. Es arbeitet mit yt-dlp.
+
+Hinweise: Etwa 512 MB RAM. Nur Inhalte laden, die man laden darf; Urheberrecht und Nutzungsbedingungen der Portale gelten. Die Oberfläche ist durch Benutzer und Passwort geschützt (Startpasswort wird einmal angezeigt). Läuft nur auf x86-64 und 64-Bit-ARM, nicht auf der DS213j."""
+long_description_en = """Pinchflat watches channels and playlists of video sites and automatically downloads new videos as files to the NAS, with thumbnails and metadata, so Jellyfin or Plex can show them like a library of your own. It is meant for anyone who wants to archive freely available content locally.
+
+Features: sources with a check interval, media profiles (resolution, format, audio only, subtitles), file name templates, metadata and NFO files for media servers, filters by title and duration, a view of jobs and history, a web interface and notifications through Apprise. It works with yt-dlp.
+
+Notes: about 512 MB of RAM. Only download content you are allowed to download; copyright and the terms of the sites apply. The interface is protected by user and password (the initial password is shown once). Runs only on x86-64 and 64-bit ARM, not on the DS213j."""
+category = "Medien"
+image = "ghcr.io/kieraneglin/pinchflat:v2025.6.6"
+license = "AGPL-3.0-only"
+homepage = "https://github.com/kieraneglin/pinchflat"
+web_port = 8945
+web_scheme = "http"
+memory_mb = 512
+arch = ["amd64", "arm64"]
+ports = ["8945/tcp"]
+folders = ["config"]
+owner = "1000:1000"
+notice = "Nur Inhalte laden, die man laden darf (Urheberrecht, Nutzungsbedingungen der Portale). Anmeldung mit Benutzer admin und dem Startpasswort (wird nur einmal angezeigt). Downloads liegen im Ordner DOWNLOADS_DIR (Vorgabe /volume1/downloads). Läuft nicht auf 32-Bit-ARM."
+notice_en = "Only download content you are allowed to (copyright, terms of the sites). Sign in with user admin and the initial password (shown once). Downloads go to DOWNLOADS_DIR (default /volume1/downloads). Does not run on 32-bit ARM."
+
+[[env]]
+name = "PUID"
+generate = "uid"
+
+[[env]]
+name = "PGID"
+generate = "gid"
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[[env]]
+name = "PASSWORD"
+generate = "password"
+description = "Startpasswort des Benutzers admin (wird nur einmal angezeigt)"
+show = true
+
+[[env]]
+name = "DOWNLOADS_DIR"
+generate = "dir:/volume1/downloads|./downloads"
+description = "Ordner für die heruntergeladenen Dateien"
+
+[customization]
+sso = "no"
+no_sso = "Keine OpenID-Anmeldung (ein Benutzer mit Passwort, Basic-Anmeldung). Nur im LAN betreiben."
+no_sso_en = "No OpenID sign-in (one user with a password, basic auth). Run in the LAN only."

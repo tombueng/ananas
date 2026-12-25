@@ -1,0 +1,41 @@
+id = "readeck"
+name = "Readeck"
+description = "Webseiten und Artikel zum späteren Lesen speichern: bereinigte Lesansicht, Markierungen, Sammlungen und Archiv – auch offline."
+description_en = "Save web pages and articles for later reading: clean reader view, highlights, collections and archive – also offline."
+long_description = """Readeck speichert Webseiten und Artikel zum späteren Lesen. Es ist für Leser gedacht, die Texte aus dem Netz in Ruhe, ohne Werbung und auch offline lesen wollen.
+
+Funktionen: bereinigte Leseansicht, Markierungen und Notizen, Schlagwörter und Sammlungen, Archiv der Seiten, Bilder und Videos als Lesezeichen, Browser-Erweiterung zum Speichern, Export als E-Book und eine API. Es ersetzt Pocket oder Instapaper.
+
+Hinweise: Sehr genügsam, etwa 256 MB RAM. Die Anmeldung mit dem Portal-Konto (SSO) ist vorbereitet. Eine offizielle Handy-App gibt es nicht; die Oberfläche lässt sich im mobilen Browser nutzen. Seiten, die sich nur mit JavaScript aufbauen, lassen sich nicht immer sauber übernehmen."""
+long_description_en = """Readeck saves web pages and articles for later reading. It is meant for readers who want to read texts from the web in peace, without ads and also offline.
+
+Features: a cleaned-up reader view, highlights and notes, tags and collections, an archive of pages, bookmarks for pictures and videos, a browser extension for saving, export as e-book and an API. It replaces Pocket or Instapaper.
+
+Notes: very frugal, about 256 MB of RAM. Sign-in with the portal account (SSO) is set up. There is no official phone app; the interface can be used in a mobile browser. Pages that are built only with JavaScript cannot always be captured cleanly."""
+category = "Werkzeuge"
+image = "codeberg.org/readeck/readeck:0.23.6"
+license = "AGPL-3.0-only"
+homepage = "https://readeck.org"
+web_port = 8104
+web_scheme = "http"
+memory_mb = 256
+arch = ["amd64", "arm64"]
+ports = ["8104/tcp"]
+folders = ["data"]
+notice = "Beim ersten Aufruf legt ein Einrichtungsformular den ersten Benutzer an (Administrator): gleich ausfüllen, solange die Seite offen ist. Ersatz für Wallabag (Lesezeichen und Lesen später); linkding und Linkwarden sind die Sammlungen für Lesezeichen. Läuft nicht auf 32-Bit-ARM (DS213j)."
+notice_en = "On first access a set-up form creates the first user (administrator): fill it in right away while the page is open. Replacement for Wallabag (read later); linkding and Linkwarden are the bookmark collections. Does not run on 32-bit ARM (DS213j)."
+
+[[env]]
+name = "TZ"
+generate = "tz"
+
+[customization]
+adapter = "readeck"
+sso = "yes"
+notice_sso = "Anmeldung mit dem Portal-Konto („Portal“-Knopf); Portal-Administratoren werden Administrator, andere Benutzer. Das lokale Konto der Einrichtung bleibt als Notzugang."
+notice_sso_en = "Sign in with your portal account (\"Portal\" button); portal administrators become administrators, others normal users. The local account from the set-up stays as emergency access."
+
+[backup]
+dump_command = "sqlite3 data/db.sqlite3 \".backup '{out}'\""
+dump_needs = "data/db.sqlite3"
+dump_file = "readeck.sqlite3"

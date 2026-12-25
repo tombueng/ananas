@@ -1,0 +1,9 @@
+/build/
+/dist/
+/run/
+node_modules/
+*.deb
+*.log
+.env
+**/web/dist/*
+!**/web/dist/.placeholder
