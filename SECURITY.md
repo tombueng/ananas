@@ -19,4 +19,4 @@ More in [portal/docs/architecture/security.md](portal/docs/architecture/security
 
 - Do not expose the portal directly to the internet. Reach it from the home network or through a VPN; if you publish apps, use the built-in gateway with access rules and two-factor sign-in.
 - Install updates regularly and keep a tested backup (see the install guide).
-- The portal is early-access software. Treat it accordingly.
+- The portal is experimental software. Treat it accordingly.

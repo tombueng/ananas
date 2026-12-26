@@ -4,9 +4,13 @@
 
 > [!CAUTION]
 > **Have a backup. Make a backup of your data before you install or change anything, and keep a copy on another device.**
-> AnaNAS manages users, shares, disks and the network of a whole machine. The installation itself formats nothing and deletes nothing: your existing disks and data stay as they are and are taken over as they are. Still, mistakes and bugs happen, and a backup you have never restored is not a backup. Details and the way back: [INSTALL.md](INSTALL.md).
+> AnaNAS manages users, shares, disks and the network of a whole machine. The installation itself formats nothing and deletes nothing: your existing disks and data stay as they are and are taken over as they are. Still, mistakes and bugs happen, and a backup you have never restored is not a backup. Details, and what "going back" does and does not mean: [INSTALL.md](INSTALL.md#going-back).
 
-> **Early access.** AnaNAS runs in production on two small NAS devices (DS218+ and DS213j) and has been tested only there. Everything else is expected to need adjustments.
+> **It replaces the vendor firmware, it does not run on top of it.** AnaNAS is the web interface of a plain Debian 13 system that runs directly on the machine. On a ready-made NAS box the original firmware is no longer in use; on a mini PC, a Raspberry Pi or any other Debian machine there never was one. Nothing of the old firmware is needed at runtime, and going back to it is not a one-click step: removing AnaNAS is easy, restoring the original firmware is device-specific and may erase disks. AnaNAS expects a working Debian installation. Getting Debian onto a particular NAS box is hardware-specific and there is no generic guide yet; [INSTALL.md](INSTALL.md) covers installing AnaNAS on an existing Debian system, and [HARDWARE.md](HARDWARE.md) explains how to contribute device reports.
+
+> [!WARNING]
+> **Experimental software.** AnaNAS is young and has been tested only on two devices (DS218+ and DS213j), both owned by the author. It has no track record, no security audit and no long-term support promise. Expect bugs, missing pieces and changes that break things between versions.
+> Use it for a home or hobby setup you can rebuild, not as the only place your data lives. Do not use it where data loss or downtime would be costly, and do not expose it to the internet without understanding the risks in [INSTALL.md](INSTALL.md). Your feedback and bug reports are what turns it into something dependable.
 
 <p align="center">
   <img src="portal/docs/bilder/en/dark/dashboard.webp" alt="Desktop with widgets" width="900">
@@ -72,7 +76,7 @@ Then open `https://<your-nas>:5001` and sign in with a Linux account from the `s
 
 ## Other hardware
 
-AnaNAS is plain Debian plus systemd. It should run on any x86-64 PC or mini server, on a Raspberry Pi 3, 4 or 5 (64-bit), and on other ARM boards and NAS devices, probably with some adjustments (paths, disk layout, device-specific functions). Only the two devices above are tested.
+AnaNAS is plain Debian plus systemd. It should run on any x86-64 PC or mini server, on a Raspberry Pi 3, 4 or 5 (64-bit), and on other ARM boards and NAS devices, probably with some adjustments (paths, disk layout, device-specific functions). Only the two devices above are tested. Older NAS models with PowerPC or ARMv5 processors cannot run it at all; the table "[Which older devices could work](HARDWARE.md#which-older-devices-could-work)" lists model by model what should work, what is unclear and what is ruled out.
 
 The functions that depend on the device are LEDs, fans, temperature sensors, buttons and how disks are wired and named. **If you run AnaNAS on another device, please send in its data** so that these functions can be supported: run `tools/hardware-report.sh` and attach the output to a "Hardware report" issue. See [HARDWARE.md](HARDWARE.md).
 

@@ -1,9 +1,12 @@
 # Installation and risks
 
-AnaNAS is early-access software that manages a whole machine: users, shares, disks, networking, containers and updates. Read this page completely before you install it on a machine that holds data you care about.
+AnaNAS is experimental software that manages a whole machine: users, shares, disks, networking, containers and updates. Read this page completely before you install it on a machine that holds data you care about.
 
 > [!CAUTION]
 > **Have a backup. Make a backup of your data before you install, and keep a copy on another device.** Nothing replaces it. The sections below make the installation safe, but they cannot protect you from a failing disk, a wrong click or a bug.
+
+> [!WARNING]
+> **Experimental software**, tested on two devices only. Read the risks below and try it on a spare machine or VM first.
 
 ## What the installation does and does not do
 
@@ -13,6 +16,12 @@ AnaNAS is early-access software that manages a whole machine: users, shares, dis
 - Settings you change later (shares, users, network, firewall, updates) write the configuration files of the matching services. For most changes a copy of the file goes to `/var/lib/nasportal-helper/backup`, and every change is recorded in `/var/log/nasportal/audit.log`. Network changes roll back by themselves unless you confirm them from the new address.
 
 ## Going back
+
+There are two different ways back. Know which one you mean before you start.
+
+**1. Back from AnaNAS to plain Debian: easy.** Removing the portal (table below) leaves the Debian system, your data, shares and users as they are.
+
+**2. Back to the original firmware of a NAS box: not automatic, and not always possible.** AnaNAS runs on a Debian system that is already installed. It cannot restore the firmware that was on the box before. How to get that back depends on the device (usually: reinstall the manufacturer's firmware with its own tools), and that reinstall may erase the data disks. This repository has no generic guide for installing Debian on a particular box or for returning to the original firmware, so do not rely on a quick way back. Keep the original firmware's configuration export, a full backup of your data, and a note of how the box is flashed or booted before you replace anything.
 
 | What | How |
 |---|---|
