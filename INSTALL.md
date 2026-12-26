@@ -15,6 +15,19 @@ AnaNAS is experimental software that manages a whole machine: users, shares, dis
 - Only the **storage assistant** can erase or format a disk. It shows what will happen and asks you to type the device name and serial number first. If you want to keep a disk's data, simply never use that assistant on it.
 - Settings you change later (shares, users, network, firewall, updates) write the configuration files of the matching services. For most changes a copy of the file goes to `/var/lib/nasportal-helper/backup`, and every change is recorded in `/var/log/nasportal/audit.log`. Network changes roll back by themselves unless you confirm them from the new address.
 
+## Trying it without risk
+
+Rank your options by how much they can break, and start at the top:
+
+| Step | What you do | Risk to your data and device |
+|---|---|---|
+| 1. Demo | `make mock` starts the portal with invented data on your computer | none |
+| 2. Virtual machine or spare PC | Install Debian 13 and AnaNAS there, use test data | none for your NAS; delete the VM to go back |
+| 3. The NAS box with its **original disks removed** | Put a spare disk or USB stick in, install Debian there, try everything; put the original disks back to return | the original disks are not touched. Only works if the box can start Debian without changing its internal flash, which depends on the model. If you have to change the flash, keep a copy of it first and treat the step as step 4 |
+| 4. The NAS box with its **original disks** | Debian replaces the firmware on the box | the point of no easy return, see "Going back" |
+
+Only step 4 is hard to undo. Everything before it can be tried and thrown away. If a device needs its boot flash rewritten to start Debian, a way back exists only if you saved the old flash content beforehand, and it is specific to the model.
+
 ## Going back
 
 There are two different ways back. Know which one you mean before you start.

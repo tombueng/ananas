@@ -4,7 +4,7 @@
 
 > [!CAUTION]
 > **Have a backup. Make a backup of your data before you install or change anything, and keep a copy on another device.**
-> AnaNAS manages users, shares, disks and the network of a whole machine. The installation itself formats nothing and deletes nothing: your existing disks and data stay as they are and are taken over as they are. Still, mistakes and bugs happen, and a backup you have never restored is not a backup. Details, and what "going back" does and does not mean: [INSTALL.md](INSTALL.md#going-back).
+> AnaNAS manages users, shares, disks and the network of a whole machine. Installing AnaNAS on a Debian system that already runs formats nothing and deletes nothing: existing disks and data stay as they are and are taken over as they are. Installing Debian itself on a NAS box is a different step and may erase its disks. Still, mistakes and bugs happen, and a backup you have never restored is not a backup. Details, and what "going back" does and does not mean: [INSTALL.md](INSTALL.md#going-back).
 
 > **It replaces the vendor firmware, it does not run on top of it.** AnaNAS is the web interface of a plain Debian 13 system that runs directly on the machine. On a ready-made NAS box the original firmware is no longer in use; on a mini PC, a Raspberry Pi or any other Debian machine there never was one. Nothing of the old firmware is needed at runtime, and going back to it is not a one-click step: removing AnaNAS is easy, restoring the original firmware is device-specific and may erase disks. AnaNAS expects a working Debian installation. Getting Debian onto a particular NAS box is hardware-specific and there is no generic guide yet; [INSTALL.md](INSTALL.md) covers installing AnaNAS on an existing Debian system, and [HARDWARE.md](HARDWARE.md) explains how to contribute device reports.
 
@@ -73,6 +73,20 @@ sudo apt install ./nasportal_<version>_<arch>.deb
 The installation does not touch disks or data and can be undone with `sudo apt remove nasportal`.
 
 Then open `https://<your-nas>:5001` and sign in with a Linux account from the `sudo` group. Try it first without touching a system: `cd portal && make mock` starts the demo mode with invented data (sign in with `admin` / `admin`).
+
+## Try it safely, and the way back
+
+| Step | What you do | Risk |
+|---|---|---|
+| 1. Demo | `cd portal && make mock` (invented data) | none |
+| 2. Virtual machine or spare PC | Debian 13 + AnaNAS with test data | none for your NAS |
+| 3. NAS box with its **original disks removed** | install Debian on a spare disk or USB stick; put the original disks back to return | original disks untouched, but only possible if the box starts Debian without changing its internal flash |
+| 4. NAS box with its **original disks** | Debian replaces the firmware | **hard to undo** |
+
+- **Removing AnaNAS from Debian is easy:** `sudo apt remove nasportal` keeps your data, shares and users.
+- **Going back to the original firmware is not a one-click step.** It is device-specific, needs a copy of the old boot flash made *before* you change anything, and the reinstall may erase the data disks. This repository has no generic guide for it.
+
+Details: [Trying it without risk](INSTALL.md#trying-it-without-risk) and [Going back](INSTALL.md#going-back).
 
 ## Other hardware
 
